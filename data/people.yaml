@@ -19,7 +19,7 @@
 - name: Andreas Horn
   role: Director
   status: current
-  photo: d0b57f54e082-horn_andreas_06293h-1-1365x2048.jpg
+  photo: portrait-andreas-horn.jpg
   photo_credit: Michael Wodak/MedizinFotoKöln
   page: '@root@people/andreas-horn/'
   links:
@@ -37,7 +37,7 @@
 - name: Jan Philipp Payonk
   role: Postdoctoral researcher
   status: current
-  photo: a909312aef04-payonk-1463x2048.jpg
+  photo: portrait-jan-philipp-payonk.jpg
   links:
     linkedin: https://de.linkedin.com/in/jan-philipp-payonk-71b791279
   bio: |
@@ -88,7 +88,7 @@
 - name: Ellen Younger
   role: Postdoctoral researcher
   status: current
-  photo: e7e57d70d846-bw_younger_ellen_00012h-1365x2048.png
+  photo: portrait-ellen-younger.jpg
   photo_credit: Michael Wodak/MedizinFotoKöln
   links:
     researchgate: https://www.researchgate.net/profile/Ellen-Younger-2
@@ -198,7 +198,7 @@
 - name: Richard Demann
   role: Medical student
   status: current
-  photo: 32a303f35201-IMG_7312-1-1536x1536.jpeg
+  photo: portrait-richard-demann.jpg
   links:
     linkedin: https://de.linkedin.com/in/richard-demann-40791b213
   bio: |

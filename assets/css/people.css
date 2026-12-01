@@ -1,10 +1,10 @@
 /* People (layouts/_partials/people-page.html, assets/js/main/people.js). One portrait treatment: a 4:5 frame,
-   the face in the upper third, black and white, so photos from different shoots read as one set.
-   The team: four across, the name and the role under it. A card opens the person in a centred dialog:
+   the face in the upper third, so photos from different shoots read as one set.
+   The team: five across, the name and the role under it. A card opens the person in a centred dialog:
    the photo on the left (it stays put), the name, role, biography and profile links on the right (they
    scroll); on a phone the photo sits on top. The alumni: the same portraits, smaller and denser. */
 .portrait-frame { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md); background: var(--surface); }
-.portrait-frame img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.04); }
+.portrait-frame img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
 /* no photo yet: the same frame, the person's initials in it */
 .portrait-frame--empty { display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: clamp(28px, 3.4vw, 44px); font-weight: 400; line-height: 1; letter-spacing: .02em; }
 /* the head of the lab: the portrait at the left, the text beside it with links aligned to the portrait's bottom */
