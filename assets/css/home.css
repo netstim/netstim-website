@@ -297,10 +297,12 @@
 [data-theme="dark"] .funder--shaded img { filter: grayscale(1) invert(1) brightness(1.25); opacity: .78; }
 [data-theme="dark"] .funder__name { opacity: .78; }
 [data-theme="dark"] .funders--past .funder__logo img { opacity: .46; }
-[data-theme="dark"] .funder:focus-visible img,
+[data-theme="dark"] .funder:focus-visible img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
+[data-theme="dark"] .funder--shaded:focus-visible img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
 [data-theme="dark"] .funder:focus-visible .funder__name { opacity: 1; }
 @media (hover: hover) {
-  [data-theme="dark"] .funder:hover img,
+  [data-theme="dark"] .funder:hover img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
+  [data-theme="dark"] .funder--shaded:hover img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
   [data-theme="dark"] .funder:hover .funder__name { opacity: 1; }
 }
 

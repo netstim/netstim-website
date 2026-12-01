@@ -1,7 +1,7 @@
 {{- /* News (the Lead-DBS newsroom's grammar, with x.ai's featured cards): the three newest posts as cards
        with their pictures (one large, two beside it); then the archive by year: a large year numeral that
        stays in view, and a row per post (date, title, its first line, an arrow). Rows carry no thumbnail;
-       on a desktop, the post's picture follows the pointer over its row (assets/js/main/news.js).
+       on a wide desktop, hovering a row shows its picture docked on the right (assets/js/main/news.js).
        Takes dict "posts" (newest first) and "featured" (whether to open with the cards). */ -}}
 {{ $arrow := partial "icon.html" "arrow" }}
 {{ $items := slice }}
