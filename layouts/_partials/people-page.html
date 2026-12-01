@@ -30,8 +30,14 @@
     </div>
   </section>
   {{ end }}
-  <ul class="people-grid" aria-label="Current members">
-  {{ range after 1 $team }}{{ $id := anchorize .name }}
+  {{ $rest := after 1 $team }}
+  {{ $n := len $rest }}
+  {{ $teamCols := 5 }}
+  {{ $rem5 := mod $n 5 }}{{ $fill5 := cond (eq $rem5 0) 1.0 (div (float $rem5) 5.0) }}
+  {{ $rem4 := mod $n 4 }}{{ $fill4 := cond (eq $rem4 0) 1.0 (div (float $rem4) 4.0) }}
+  {{ if gt $fill4 $fill5 }}{{ $teamCols = 4 }}{{ end }}
+  <ul class="people-grid" data-cols="{{ $teamCols }}" aria-label="Current members">
+  {{ range $rest }}{{ $id := anchorize .name }}
     <li><button type="button" class="person-card" data-person="person-{{ $id }}" data-slug="{{ $id }}" aria-haspopup="dialog">
       {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" "" "sizes" "(max-width: 767px) 45vw, (max-width: 1023px) 24vw, 240px") }}</span>
       {{ else }}<span class="portrait-frame portrait-frame--empty" aria-hidden="true">{{ $w := split .name " " }}{{ upper (printf "%s%s" (substr (index $w 0) 0 1) (substr (index $w (sub (len $w) 1)) 0 1)) }}</span>{{ end }}
@@ -96,11 +102,19 @@
   </section>
 </div>
 {{ with $alumni }}
+{{ $an := len . }}
+{{ $alumniCols := 6 }}
+{{ $bestFill := -1.0 }}
+{{ range slice 6 5 7 }}
+  {{ $rem := mod $an . }}
+  {{ $fill := cond (eq $rem 0) 1.0 (div (float $rem) (float .)) }}
+  {{ if gt $fill $bestFill }}{{ $bestFill = $fill }}{{ $alumniCols = . }}{{ end }}
+{{ end }}
 <section class="wrap page-body people-alumni" aria-labelledby="alumni-h">
   <h2 id="alumni-h">Alumni</h2>
-  <ul class="alumni-grid">
+  <ul class="alumni-grid" data-cols="{{ $alumniCols }}">
     {{ range . }}
-    <li class="alumnus">
+    <li class="alumnus" id="person-{{ anchorize .name }}">
       {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" "" "sizes" "(max-width: 639px) 30vw, 180px") }}</span>
       {{ else }}<span class="portrait-frame portrait-frame--empty" aria-hidden="true">{{ $w := split .name " " }}{{ upper (printf "%s%s" (substr (index $w 0) 0 1) (substr (index $w (sub (len $w) 1)) 0 1)) }}</span>{{ end }}
       <h3>{{ .name }}</h3>

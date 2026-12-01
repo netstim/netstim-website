@@ -98,23 +98,6 @@
     Ellen’s research interests include identifying disease-related brain networks and optimizing therapeutic brain stimulation, particularly in relation to movement disorders. Her current project focuses on analyzing deep brain stimulation (DBS) electrode placements for childhood dystonia, with the aim of improving treatment outcomes for patients with cerebral palsy and other dystonia-related conditions.
 
     Outside research, Ellen is excited to travel and enjoy exploring her new surroundings in Germany.
-- name: Patricia Zvarova
-  role: Postdoctoral researcher
-  status: current
-  photo: b7f8fb26f18f-zvarova_patricia_06056h-1365x2048.jpg
-  photo_credit: Michael Wodak/MedizinFotoKöln
-  links:
-    scholar: https://scholar.google.com/citations?user=moL9DN0AAAAJ&hl=en
-    orcid: https://orcid.org/0009-0004-7831-8796
-    researchgate: https://www.researchgate.net/profile/Patricia-Zvarova/
-    github: https://github.com/patrizvar
-    linkedin: https://www.linkedin.com/in/patriciazvarova/
-  bio: |
-    Patricia joined Netstim as a fast-track PhD student in October 2022, supported by the Einstein Center for Neuroscience fellowship. At the time, she was completing her MSc degree in Medical Neurosciences at Charité, while already working on her PhD project. She also holds a BSc (Hons) degree in Neuroscience, which she earned at the University of St Andrews in Scotland. In 2025, she moved to Cologne to continue her research as a postdoctoral fellow at the University of Cologne, employed by the Uniklinik Köln.
-
-    Patricia’s research interests primarily focus on understanding and developing methods for analyzing neuroimaging data. Recently, she also discovered a passion for coding. Currently, she is investigating the extent to which neuroimaging data can explain variance in clinical improvement of patients after Deep Brain Stimulation (DBS). Specifically, she is working with a sample of Parkinson’s disease patients. Her second project includes exploring the ways by which we can improve the way we study brain functional connectivity. What she enjoys the most about academia is the opportunity to delve into the knowledge that no one else might have learned before, and that there is always an opportunity to learn something new.
-
-    Beyond her academic interests, Patricia enjoys reading, playing the guitar, painting, hiking, and powerlifting (a random mix of hobbies in no particular order). As a child, her favorite book was an encyclopedia of dog breeds. Feel free to quiz her on this topic – she loves dogs.
 - name: Adriana Arrais
   role: PhD student
   status: current
@@ -179,22 +162,6 @@
     Her research interests lie in neurological and psychiatric disorders and how neural networks differ between healthy and pathological states. She plans to pursue a PhD in Neuroscience, after completing her Master’s degree.
 
     In her free time, she can often be found (not entirely successfully) trying to relearn French, enjoying dinner parties with friends, or watching handball. She enjoys exploring new sports places and appreciates a good espresso – occasionally in the form of an espresso martini.
-- name: Helen Friedrich
-  role: MD student
-  status: current
-  photo: 460a43f6a7f8-Helen_Friedrich.jpg
-  links:
-    researchgate: https://www.researchgate.net/profile/Helen-Friedrich
-  bio: |
-    Helen is an MD student who joined the lab in Boston in April 2023, where she focuses on her MD thesis project aimed at creating a detailed brain atlas for DBS imaging.
-
-    Her journey into medicine began with a foundation in psychology, where her work with neuropsychiatric patients sparked a profound interest in neurology and functional neuroanatomy. This experience led her to explore imaging research with the goal to bridge clinical practice with scientific inquiry. In her bachelor’s thesis, she used fMRI and eye-tracking to probe brain networks involved in social attention.
-
-    Working with neuropsychiatric patients was a key motivator in her decision to transition into medical school. She pursues an additional degree in translational medicine to lay the foundation for a clinician-scientist career. Her favorite topics are anatomy and intensive care medicine.
-
-    Helen is excited to immerse in Boston’s academic environment and is committed to making a meaningful contribution to the field through her atlas project.
-
-    Beyond her interest in the brain, Helen is passionate about interior design and loves spending time in the mountains, either hiking or skiing.
 - name: Richard Demann
   role: Medical student
   status: current
@@ -219,6 +186,21 @@
     Outside of her scientific endeavors, Pepsi is known for her remarkable stage presence. Acting as an unofficial double of Shakira, she demonstrates exceptional hip movements and vocal expression.
 
 # Alumni
+- name: Patricia Zvarova
+  status: alumni
+  photo: b7f8fb26f18f-zvarova_patricia_06056h-1365x2048.jpg
+  photo_credit: Michael Wodak/MedizinFotoKöln
+  links:
+    scholar: https://scholar.google.com/citations?user=moL9DN0AAAAJ&hl=en
+    orcid: https://orcid.org/0009-0004-7831-8796
+    researchgate: https://www.researchgate.net/profile/Patricia-Zvarova/
+    github: https://github.com/patrizvar
+    linkedin: https://www.linkedin.com/in/patriciazvarova/
+- name: Helen Friedrich
+  status: alumni
+  photo: 460a43f6a7f8-Helen_Friedrich.jpg
+  links:
+    researchgate: https://www.researchgate.net/profile/Helen-Friedrich
 - name: Ningfei Li
   status: alumni
   photo: 890aba146760-IMG_5434-1044x1500.jpeg
