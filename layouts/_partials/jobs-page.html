@@ -1,8 +1,9 @@
 {{- /* Jobs (/jobs/; everything from the front matter of content/jobs.md).
        Matches the house architecture of Lead-DBS and Resources:
        1. Two-column hero (5fr text / 6fr photo): title, lead, brief status line, and direct email CTA.
-       2. Open positions (4fr / 8fr ruled rows, shown automatically when `positions` is non-empty).
-       3. Career-stage guidance (`tracks`: 4fr left heading / 8fr reading column under hairlines). */ -}}
+       2. Open positions (ruled rows to the page's right edge, shown automatically when `positions` is non-empty).
+       3. How to apply (`tracks`): a soft-gray band across the window, like the gray bands on Home and
+          Research, with the career stages three abreast on desktop and stacked ruled rows on a phone. */ -}}
 {{ $p := .Params }}
 {{ $email := $p.email | default hugo.Data.contact.email }}
 {{ $arrow := partial "icon.html" "arrow" }}
@@ -40,15 +41,19 @@
     </ul>
   </section>
   {{ end }}
-
-  {{ with $p.tracks }}
-  <div class="jobs-tracks">
-    {{ range . }}
-    <section class="jobs-track" aria-labelledby="track-{{ anchorize .title }}">
-      <h2 id="track-{{ anchorize .title }}">{{ .title }}</h2>
-      <p class="jobs-track__text">{{ partial "url.html" (string ($.RenderString .text)) | safeHTML }}</p>
-    </section>
-    {{ end }}
-  </div>
-  {{ end }}
 </div>
+{{ with $p.tracks }}
+<section class="jobs-tracks" aria-labelledby="jobs-apply">
+  <div class="wrap">
+    <h2 id="jobs-apply">How to apply</h2>
+    <div class="jobs-tracks__list">
+      {{ range . }}
+      <div class="jobs-track">
+        <h3 id="track-{{ anchorize .title }}">{{ .title }}</h3>
+        <p class="jobs-track__text">{{ partial "url.html" (string ($.RenderString .text)) | safeHTML }}</p>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

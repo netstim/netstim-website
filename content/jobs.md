@@ -29,7 +29,7 @@ intro: We currently have an open funded postdoctoral position (see below), and w
 positions:
 - title: Postdoctoral Fellow — Deep Brain Stimulation & Connectomics
   url: https://jobs-uk-koeln.onlyfy.jobs/en/job/7heyfyoz
-  text: Full time (38.5 h/week) · TV-L EG 13 · 2 years · University Hospital Cologne — neuroimaging, biophysical modeling, and Lead-DBS methods development
+  text: Full time · TV-L EG 13 · 2 years · Cologne
 photo:
   src: media/team-2026-arch.jpg
   alt: Eleven members of the Netstim team smiling outdoors under a mirrored arch sculpture on the University Hospital Cologne campus
