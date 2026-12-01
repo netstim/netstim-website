@@ -53,5 +53,17 @@ uses `mod_rewrite`, `mod_headers`, and directory indexes. The build keeps manusc
 separately hosted files need to stay reachable. On the GitHub Pages preview, forwarding pages stand in for
 the 301s.
 
+### Staging preview on Hetzner (`/dev`)
+
+`.github/workflows/deploy-dev.yml` builds a `noindex`, password-protected preview for
+`https://www.netstim.org/dev/` on every push to `main` and syncs it with `rsync` over SSH once these
+GitHub repository secrets are set:
+
+- `HETZNER_HOST` (e.g. `fq9k.your-vhost.de`)
+- `HETZNER_USER` (SSH user from konsoleH)
+- `HETZNER_SSH_KEY` (private SSH key for deploys)
+- `HETZNER_HTPASSWD_PATH` (absolute path to `.htpasswd` outside `public_html`, e.g. `/usr/home/<user>/.htpasswd-dev`)
+- Optional: `HETZNER_PORT` (defaults to `222`), `HETZNER_DEV_PATH` (defaults to `public_html/dev`), `HETZNER_KNOWN_HOSTS`, and repository variable `HETZNER_DEV_URL` (defaults to `https://www.netstim.org/dev/`).
+
 See [editing](docs/editing.md) (start here if you want to change something), [structure, addresses and
 redirects](docs/structure.md) and [design](docs/design.md).

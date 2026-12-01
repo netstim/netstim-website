@@ -1,0 +1,88 @@
+name: Deploy preview to Hetzner (/dev)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netstim-hetzner-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    env:
+      HUGO_VERSION: 0.169.0
+      DEV_URL: ${{ vars.HETZNER_DEV_URL || 'https://www.netstim.org/dev/' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install verified Hugo extended
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          curl -fsSL -O "$base/$deb" -O "$base/hugo_${HUGO_VERSION}_checksums.txt"
+          grep " $deb\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
+          sudo dpkg -i "$deb"
+
+      - name: Build and verify /dev preview
+        env:
+          HUGO_PARAMS_PREVIEW: "true"
+          HUGO_PARAMS_AUTHFILE: ${{ secrets.HETZNER_HTPASSWD_PATH }}
+        run: |
+          dev_url="${DEV_URL%/}/"
+          hugo --gc --minify --baseURL "$dev_url" --destination "$RUNNER_TEMP/netstim-dev"
+          python3 .github/scripts/check-site.py "$RUNNER_TEMP/netstim-dev" "$dev_url"
+          python3 .github/scripts/check-design.py
+          python3 .github/scripts/check-css-used.py "$RUNNER_TEMP/netstim-dev"
+
+      - name: Sync to Hetzner via rsync over SSH
+        env:
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USER: ${{ secrets.HETZNER_USER }}
+          HETZNER_PORT: ${{ secrets.HETZNER_PORT }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HETZNER_DEV_PATH: ${{ secrets.HETZNER_DEV_PATH }}
+          HETZNER_HTPASSWD_PATH: ${{ secrets.HETZNER_HTPASSWD_PATH }}
+          HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HETZNER_HOST" ] || [ -z "$HETZNER_USER" ] || [ -z "$HETZNER_SSH_KEY" ]; then
+            echo "::notice::Skipping Hetzner deploy: configure HETZNER_HOST, HETZNER_USER, and HETZNER_SSH_KEY secrets first."
+            exit 0
+          fi
+          if [ -z "$HETZNER_HTPASSWD_PATH" ]; then
+            echo "::error::HETZNER_HTPASSWD_PATH is required so /dev/ stays password-protected."
+            exit 1
+          fi
+
+          port="${HETZNER_PORT:-222}"
+          remote_path="${HETZNER_DEV_PATH:-public_html/dev}"
+          remote_path="${remote_path%/}"
+
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$HETZNER_SSH_KEY" > "$HOME/.ssh/hetzner_deploy"
+          chmod 600 "$HOME/.ssh/hetzner_deploy"
+
+          if [ -n "$HETZNER_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$HETZNER_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+            host_check="yes"
+          else
+            ssh-keyscan -p "$port" -H "$HETZNER_HOST" > "$HOME/.ssh/known_hosts" 2>/dev/null
+            host_check="accept-new"
+          fi
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+          ssh_cmd=(ssh -i "$HOME/.ssh/hetzner_deploy" -p "$port" -o BatchMode=yes -o "StrictHostKeyChecking=$host_check")
+          "${ssh_cmd[@]}" "$HETZNER_USER@$HETZNER_HOST" "mkdir -p '$remote_path'"
+
+          rsync -az --delete --delay-updates \
+            -e "ssh -i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o StrictHostKeyChecking=$host_check" \
+            "$RUNNER_TEMP/netstim-dev/" \
+            "$HETZNER_USER@$HETZNER_HOST:$remote_path/"

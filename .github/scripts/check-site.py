@@ -93,6 +93,8 @@ def main():
         path = parts.path or "/"
         if path.startswith("/published_manuscripts/"):
             return
+        if not production and tag == "a" and link.rstrip("/") == LIVE:
+            return
         if parts.hostname == base.hostname and not path.startswith(prefix):
             errors.append(f"{route}: link escaped {prefix}: {link}")
             return
