@@ -24,10 +24,9 @@
 .people-join__text > p:not(.people-join__credit) { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: 1.5; }
 .people-join .text-action { margin-top: 6px; font-size: 17px; }
 .people-join__credit { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.4; }
-.people-grid { --cols: 5; --gap: 20px; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px var(--gap); }
+.people-grid { --cols: 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 40px 20px; }
 .people-grid[data-cols="4"] { --cols: 4; }
 .people-grid[data-cols="5"] { --cols: 5; }
-.people-grid > li { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
 .person-card {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; width: 100%; padding: 0; border: 0; background: none;
   color: var(--ink); text-align: left; font: inherit; cursor: pointer;
@@ -107,11 +106,10 @@
 /* the alumni */
 .people-alumni { padding-top: 0; }
 .people-alumni > h2 { max-width: none; margin-bottom: 32px; padding-top: 48px; border-top: 1px solid var(--line); font-size: var(--t-h2); }
-.alumni-grid { --cols: 6; --gap: 20px; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 36px var(--gap); }
+.alumni-grid { --cols: 6; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 36px 20px; }
 .alumni-grid[data-cols="5"] { --cols: 5; }
 .alumni-grid[data-cols="6"] { --cols: 6; }
 .alumni-grid[data-cols="7"] { --cols: 7; }
-.alumnus { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
 .alumnus .portrait-frame { border-radius: var(--r-sm); }
 .alumnus .portrait-frame--empty { font-size: 22px; }
 .alumnus h3 { margin-top: 10px; font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -.005em; }
@@ -122,11 +120,11 @@
   .alumnus__links a:hover { color: var(--action); text-decoration: underline; }
 }
 @media (max-width: 1023px) {
-  .people-grid, .people-grid[data-cols] { --cols: 4; gap: 36px var(--gap); }
+  .people-grid, .people-grid[data-cols] { --cols: 4; gap: 36px 20px; }
   .alumni-grid, .alumni-grid[data-cols] { --cols: 4; }
 }
 @media (max-width: 767px) {
-  .people-grid, .people-grid[data-cols] { --cols: 2; --gap: 16px; gap: 32px var(--gap); }
+  .people-grid, .people-grid[data-cols] { --cols: 2; gap: 32px 16px; }
   .person-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-bottom: 40px; padding-bottom: 40px; }
   .person-feature__text { grid-column: 1 / -1; padding-left: 0; }
   .person-feature h2 { margin-top: 0; }
@@ -137,7 +135,7 @@
   .people-join { grid-template-columns: minmax(0, 1fr); }
   .people-join__photo img { min-height: 0; aspect-ratio: 2 / 1; }
   .people-join__text { padding: 24px 20px 28px; }
-  .alumni-grid, .alumni-grid[data-cols] { --cols: 2; --gap: 16px; gap: 32px var(--gap); }
+  .alumni-grid, .alumni-grid[data-cols] { --cols: 2; gap: 32px 16px; }
   .alumnus__links a { padding-block: 13px; }
   .person-modal { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
   .person-modal[open] { display: block; padding: 24px 20px 28px; }
