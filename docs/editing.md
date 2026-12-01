@@ -1,5 +1,16 @@
 # Editing the site
 
+## Editing with Pages CMS
+
+Once the CMS setup is on the `main` branch, a repository admin installs the Pages CMS GitHub app
+and grants it access to `netstim/netstim-website`. Follow the [Pages CMS quick start](https://pagescms.org/docs/quick-start/).
+
+Open Pages CMS, sign in with GitHub, and choose the site's repository and `main` branch. Pick a
+section in the sidebar, fill in the form, and use the image picker to upload or choose photos.
+To publish a news post, choose **News posts** and add a new entry. Saving triggers the usual site preview build.
+
+## Editing files directly
+
 Most changes are a few lines in one file under `data/` or `content/`. Run `hugo server` and open
 http://localhost:1313 to see a change before you push it. A push to `main` rebuilds the preview.
 

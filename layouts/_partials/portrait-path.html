@@ -1,0 +1,6 @@
+{{- /* Existing portraits use bare filenames. The CMS stores paths under media/. */ -}}
+{{- $path := "" -}}
+{{- with . -}}
+  {{- $path = printf "media/%s" (strings.TrimPrefix "media/" (strings.TrimPrefix "/" .)) -}}
+{{- end -}}
+{{- return $path -}}

@@ -17,7 +17,7 @@
   {{ with $lead }}{{ $id := anchorize .name }}
   <section class="person-feature" aria-labelledby="lead-name">
     <button type="button" class="person-card person-feature__photo" data-person="person-{{ $id }}" data-slug="{{ $id }}" aria-haspopup="dialog" aria-label="More about {{ .name }}">
-      <span class="portrait-frame">{{ partial "picture.html" (dict "src" (printf "media/%s" .photo) "alt" "" "sizes" "(max-width: 767px) 45vw, 320px") }}</span>
+      <span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" "" "sizes" "(max-width: 767px) 45vw, 320px") }}</span>
     </button>
     <div class="person-feature__text">
       <h2 id="lead-name">{{ .name }}</h2>
@@ -33,7 +33,7 @@
   <ul class="people-grid" aria-label="Current members">
   {{ range after 1 $team }}{{ $id := anchorize .name }}
     <li><button type="button" class="person-card" data-person="person-{{ $id }}" data-slug="{{ $id }}" aria-haspopup="dialog">
-      {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (printf "media/%s" .photo) "alt" "" "sizes" "(max-width: 767px) 45vw, (max-width: 1023px) 24vw, 240px") }}</span>
+      {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" "" "sizes" "(max-width: 767px) 45vw, (max-width: 1023px) 24vw, 240px") }}</span>
       {{ else }}<span class="portrait-frame portrait-frame--empty" aria-hidden="true">{{ $w := split .name " " }}{{ upper (printf "%s%s" (substr (index $w 0) 0 1) (substr (index $w (sub (len $w) 1)) 0 1)) }}</span>{{ end }}
       <span class="person-card__name">{{ .name }}</span>
       {{ with .role }}<span class="person-card__role">{{ . }}</span>{{ end }}
@@ -45,7 +45,7 @@
     <form method="dialog" class="person-modal__close"><button class="icon-button" aria-label="Close">{{ partial "icon.html" "close" }}</button></form>
     <div class="person-modal__photo">
       {{ if .photo }}
-      <span class="portrait-frame">{{ partial "picture.html" (dict "src" (printf "media/%s" .photo) "alt" (printf "Portrait of %s" $person.name) "sizes" "(max-width: 767px) 90vw, 440px") }}</span>
+      <span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" (printf "Portrait of %s" $person.name) "sizes" "(max-width: 767px) 90vw, 440px") }}</span>
       {{ else }}
       <span class="portrait-frame portrait-frame--empty" aria-hidden="true">{{ $w := split .name " " }}{{ upper (printf "%s%s" (substr (index $w 0) 0 1) (substr (index $w (sub (len $w) 1)) 0 1)) }}</span>
       {{ end }}
@@ -101,7 +101,7 @@
   <ul class="alumni-grid">
     {{ range . }}
     <li class="alumnus">
-      {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (printf "media/%s" .photo) "alt" "" "sizes" "(max-width: 639px) 30vw, 180px") }}</span>
+      {{ if .photo }}<span class="portrait-frame">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .photo) "alt" "" "sizes" "(max-width: 639px) 30vw, 180px") }}</span>
       {{ else }}<span class="portrait-frame portrait-frame--empty" aria-hidden="true">{{ $w := split .name " " }}{{ upper (printf "%s%s" (substr (index $w 0) 0 1) (substr (index $w (sub (len $w) 1)) 0 1)) }}</span>{{ end }}
       <h3>{{ .name }}</h3>
       {{ with .now_at }}<p class="alumnus__now">Now at {{ . }}</p>{{ end }}

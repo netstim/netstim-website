@@ -6,7 +6,7 @@
 {{- $person := . -}}
 <aside class="profile-aside" aria-label="Portrait and contact">
   {{ with .photo }}<figure class="profile-aside__photo">
-    {{ partial "picture.html" (dict "src" (printf "media/%s" .) "alt" (printf "Portrait of %s" $person.name) "width" 360 "sizes" "(max-width: 639px) calc(100vw - 40px), 300px" "eager" true) }}
+    {{ partial "picture.html" (dict "src" (partial "portrait-path.html" .) "alt" (printf "Portrait of %s" $person.name) "width" 360 "sizes" "(max-width: 639px) calc(100vw - 40px), 300px" "eager" true) }}
     {{ with $person.photo_credit }}<figcaption>Photo: {{ replace . "/" "/​" }}</figcaption>{{ end }}
   </figure>{{ end }}
   {{ with partial "people-links.html" .links }}

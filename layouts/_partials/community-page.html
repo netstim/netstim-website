@@ -71,7 +71,7 @@
         <div><dt>{{ partial "icon.html" .icon }}{{ .label }}</dt>
           <dd>
             {{- if .person }}{{ $name := .person }}{{ $p := index (where hugo.Data.people "name" $name) 0 }}
-              {{- if and $p $p.page }}<a class="series__person" href="{{ partial "url.html" $p.page }}">{{ with $p.photo }}<span class="series__portrait">{{ partial "picture.html" (dict "src" (printf "media/%s" .) "alt" "" "width" 80 "sizes" "32px") }}</span>{{ end }}{{ $name }}</a>
+              {{- if and $p $p.page }}<a class="series__person" href="{{ partial "url.html" $p.page }}">{{ with $p.photo }}<span class="series__portrait">{{ partial "picture.html" (dict "src" (partial "portrait-path.html" .) "alt" "" "width" 80 "sizes" "32px") }}</span>{{ end }}{{ $name }}</a>
               {{- else }}{{ $name }}{{ end }}
             {{- else if .url }}{{ $u := partial "url.html" .url }}<a class="series__link" href="{{ $u }}"{{ if hasPrefix $u "http" }} rel="noopener"{{ end }}>{{ .text }}{{ if hasPrefix $u "http" }}<span class="sr-only"> (another site)</span>{{ $external }}{{ end }}</a>
             {{- else }}{{ .text }}{{ end -}}

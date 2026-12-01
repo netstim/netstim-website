@@ -1,0 +1,284 @@
+media:
+  input: assets/media
+  output: media
+  categories: [image]
+  # Use formats Hugo can resize for galleries and flyers.
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+settings:
+  hide: true
+  content:
+    merge: true
+
+content:
+  - name: posts
+    label: News posts
+    type: collection
+    path: content/posts
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    subfolders: false
+    operations:
+      rename: false
+      delete: false
+    # The rich-text editor is for new Markdown posts. Keep the WordPress HTML archive out of it.
+    exclude:
+      - andreas-horn-global-call-winner-falling-walls-foundation.md
+      - andreas-horn-receives-international-brain-stimulation-early-career-award.md
+      - andreas-horn-to-receive-heinz-maier-leibnitz-prize.md
+      - bahne-bahners-junior-awardee-featured-in-podcast-mds.md
+      - barbara-hollunder-receives-thiemann-fellowship-at-dgn.md
+      - brain-sciences-special-issue-modulatory-effects-of-deep-brain-stimulation-on-distributed-brain-networks.md
+      - christos-ganos-interviewed-in-the-neurology-podcast.md
+      - coverart-for-annals-of-neurology.md
+      - coverart-for-biological-psychiatry.md
+      - coverart-for-brain.md
+      - coverart-for-neuroimage.md
+      - coverarts-for-neuroimage.md
+      - defining-a-tract-based-target-for-obsessive-compulsive-disorder.md
+      - dgkn-poster-prize-for-lukas-goede.md
+      - explaining-tms-treatment-response-in-depression-by-means-of-functional-connectivity.md
+      - lauren-hart-scholarships.md
+      - lead-dbs-on-the-cover-of-annals-of-neurology.md
+      - lesion-network-mapping-for-parkinsonism-and-tremor-relief.md
+      - mapping-the-dysfunctome-hollunder-et-al-nature-neuroscience-2024.md
+      - netstim-paper-featured-in-neurology-podcast.md
+      - neuroimage-2018-best-paper-w.md
+      - new-perspective-in-nature-reviews-neurology.md
+      - new-pnas-study-on-lesion-induced-criminal-behavior.md
+      - new-sem-study-out-relating-pallidal-theta-activity-to-dystonic-symptoms-and-anatomy-of-the-gpi.md
+      - new-transregional-collaborative-research-center-for-neuromodulation.md
+      - patricia-zvarova-named-forbes-30-under-30-in-slovakia.md
+      - radio-interview-about-alzheimer-dbs-study.md
+      - toward-personalized-dbs-rajamani-et-al-nature-communications-2024.md
+      - two-international-dbs-review-papers-out.md
+      - welcome-barbara-hollunder.md
+      - welcome-josef-mana.md
+      - welcome-lauren-hart.md
+      - welcome-lukas-goede-and-clemens-neudorfer-to-the-netstim.md
+      - welcome-matteo-vissani.md
+      - welcome-svenja-treu-to-the-netstim.md
+    view:
+      fields: [title, date]
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - {name: title, label: Title, type: string, required: true}
+      - {name: date, label: Publication date, type: date, required: true}
+      - {name: family, type: string, default: post, hidden: true}
+      - name: body
+        label: Article
+        type: rich-text
+        required: true
+        description: Use the title field for the main heading. Add photos from the media library.
+        options: {format: markdown, switcher: false}
+
+  - name: people
+    label: Team & Alumni
+    type: file
+    path: data/people.yaml
+    format: yaml
+    list:
+      collapsible: {collapsed: true, summary: "{name} · {status}"}
+    fields:
+      - {name: name, label: Name, type: string, required: true}
+      - {name: role, label: Role, type: string}
+      - name: status
+        label: Status
+        type: select
+        required: true
+        default: current
+        options:
+          values:
+            - {name: current, label: Current member}
+            - {name: alumni, label: Alumni}
+      - {name: photo, label: Portrait, type: image}
+      - {name: photo_credit, label: Photo credit, type: string}
+      - {name: now_at, label: Now at, type: string}
+      - {name: page, label: Full profile link, type: string}
+      - name: links
+        label: Profile links
+        type: object
+        fields:
+          - {name: website, label: Website, type: string}
+          - {name: email, label: Email, type: string}
+          - {name: scholar, label: Google Scholar, type: string}
+          - {name: orcid, label: ORCID, type: string}
+          - {name: researchgate, label: ResearchGate, type: string}
+          - {name: github, label: GitHub, type: string}
+          - {name: linkedin, label: LinkedIn, type: string}
+          - {name: bluesky, label: Bluesky, type: string}
+          - {name: x, label: X, type: string}
+          - {name: publons, label: Publons, type: string}
+          - {name: researcherid, label: ResearcherID, type: string}
+          - {name: cv, label: CV, type: string}
+      - name: bio
+        label: Biography
+        type: rich-text
+        options: {format: markdown, media: false, switcher: false}
+
+  - name: stimu-latte
+    label: Stimu-Latte
+    type: file
+    path: data/stimu_latte.yaml
+    format: yaml
+    fields:
+      - {name: day, label: Usual day, type: string, required: true}
+      - {name: time, label: Usual time, type: string, required: true}
+      - {name: room, label: Usual room, type: string, required: true}
+      - {name: building, label: Building, type: string}
+      - name: maps
+        label: Map links
+        type: object
+        list: true
+        fields:
+          - {name: label, label: Link label, type: string, required: true}
+          - {name: url, label: Link address, type: string, required: true}
+      - {name: format, label: Meeting format, type: string, required: true}
+      - {name: bring, label: What to bring, type: string}
+      - {name: signup, label: Mailing list sign-up link, type: string}
+      - name: sessions
+        label: Sessions
+        type: object
+        list:
+          collapsible: {collapsed: true, summary: "{date} · {presenter}"}
+        fields:
+          - {name: date, label: Date, type: date, required: true}
+          - {name: presenter, label: Presenter, type: string, required: true}
+          - {name: paper, label: Paper title, type: string, required: true}
+          - {name: source, label: Citation, type: string}
+          - {name: poster, label: Flyer, type: image}
+          - {name: time, label: Time if different, type: string}
+          - {name: room, label: Room if different, type: string}
+
+  - name: jobs
+    label: Jobs
+    type: file
+    path: content/jobs.md
+    format: yaml-frontmatter
+    fields:
+      - name: intro
+        label: Introduction
+        type: rich-text
+        description: Write one short paragraph.
+        options: {format: markdown, media: false, switcher: false}
+      - name: positions
+        label: Open positions
+        type: object
+        list:
+          collapsible: {collapsed: true, summary: "{title}"}
+        fields:
+          - {name: title, label: Position title, type: string, required: true}
+          - {name: url, label: Posting link, type: string}
+          - {name: text, label: Short details, type: string}
+      - {name: opening, label: Message when there are no open positions, type: text}
+      - name: photo
+        label: Team photo
+        type: object
+        fields:
+          - {name: src, label: Image, type: image}
+          - {name: alt, label: Image description, type: string}
+          - {name: credit, label: Photo credit, type: string}
+      - name: apply
+        label: How to apply
+        type: object
+        fields:
+          - {name: text, label: Application instructions, type: text}
+
+  - name: lab-life
+    label: Lab life photos
+    type: file
+    path: data/lab_life.yaml
+    format: yaml
+    fields:
+      - {name: title, label: Heading, type: string}
+      - {name: text, label: Introduction, type: text}
+      - name: photos
+        label: Photos
+        type: object
+        list:
+          collapsible: {collapsed: true, summary: "{alt}"}
+        fields:
+          - {name: image, label: Image, type: image, required: true}
+          - {name: alt, label: Image description, type: string, required: true}
+
+  - name: community
+    label: Community
+    type: file
+    path: content/community.md
+    format: yaml-frontmatter
+    fields:
+      - {name: lead, label: Introduction, type: text}
+      - name: cards
+        label: Activities
+        type: object
+        list:
+          collapsible: {collapsed: true, summary: "{title}"}
+        fields:
+          - {name: title, label: Title, type: string, required: true}
+          - {name: kicker, label: Short label above the title, type: string}
+          - {name: text, label: Description, type: text}
+          - {name: url, label: Activity link, type: string, required: true}
+          - {name: image, label: Logo, type: image}
+          - {name: poster, label: Flyer, type: image}
+          - {name: alt, label: Flyer description, type: string}
+          - {name: home, label: Show on the home page, type: boolean, default: true}
+          - {name: brief, label: Hide description on Community page, type: boolean}
+          - name: ground
+            label: Logo background
+            type: select
+            options:
+              values:
+                - {name: plate, label: White}
+                - {name: latte, label: Coffee}
+          - name: from
+            label: Show Stimu-Latte sessions
+            type: select
+            options:
+              values:
+                - {name: stimu-latte, label: Stimu-Latte}
+          - {name: start, label: Event start date, type: date, default: ""}
+          - {name: end, label: Event end date, type: date, default: ""}
+          - {name: place, label: Event location, type: string}
+          - {name: until, label: Last day to show this activity, type: date, default: ""}
+          - name: id
+            label: Page link anchor
+            type: string
+            description: Keep workshops as the anchor for the current workshop so existing links work.
+          - name: facts
+            label: Activity details
+            type: object
+            list: true
+            fields:
+              - name: icon
+                label: Icon
+                type: select
+                options:
+                  values:
+                    - {name: calendar, label: Calendar}
+                    - {name: clock, label: Clock}
+                    - {name: pin, label: Location}
+                    - {name: user, label: Person}
+                    - {name: users, label: Group}
+                    - {name: link, label: Link}
+                    - {name: coffee, label: Coffee}
+                    - {name: building, label: Building}
+                    - {name: mail, label: Email}
+              - {name: label, label: Label, type: string, required: true}
+              - {name: text, label: Detail or link text, type: string}
+              - {name: url, label: Link address, type: string}
+              - {name: person, label: Team member name, type: string}
+
+  - name: contact
+    label: Contact
+    type: file
+    path: data/contact.yaml
+    format: yaml
+    fields:
+      - {name: name, label: Institute name, type: string, required: true}
+      - {name: org, label: Organization, type: string, required: true}
+      - {name: address, label: Address lines, type: string, list: true}
+      - {name: email, label: Email address, type: string, required: true}
