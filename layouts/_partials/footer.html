@@ -7,8 +7,8 @@
     <div class="footer-main">
       <address class="footer-contact">
         <strong>{{ $c.name }}</strong>
-        <span>{{ $c.org }}</span>
-        <span>{{ delimit $c.address ", " }}</span>
+        {{ with $c.org }}<span>{{ . }}</span>{{ end }}
+        {{ with $c.address }}<span>{{ delimit . ", " }}</span>{{ end }}
         {{ with $c.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}
       </address>
       <ul class="footer-social">
