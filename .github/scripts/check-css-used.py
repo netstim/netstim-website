@@ -79,7 +79,8 @@ for f in (root / "layouts").rglob("*.html"):
     t = f.read_text(errors="ignore")
     for script in re.findall(r"<script[^>]*>(.*?)</script>", t, re.S):      # inline scripts set classes too
         used.update(script_classes(script))
-    for c in re.findall(r'class="([^"]*)"', t):
+    # Quoted strings inside a Hugo action do not end the surrounding HTML class attribute.
+    for c in re.findall(r'class="((?:\{\{.*?\}\}|[^"])*)"', t, re.S):
         bare = re.sub(r"\{\{.*?\}\}", " ", c)
         used.update(re.findall(r"[A-Za-z][\w-]*", bare))
         used.update(re.findall(r'"([A-Za-z][\w -]*)"', c))           # names inside template actions

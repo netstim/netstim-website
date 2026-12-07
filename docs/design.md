@@ -33,8 +33,8 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   every photo in turn: edge to edge on a phone, at the left with the sentences at its right on a desktop)
   and `duet` (the team photos in a 3:2 frame with the silent Lead-DBS loop as a smaller frame over its
   lower right corner).
-- **Home as a story** (a draft at `/story/` until the owner has chosen; `view: story` in `content/_index.md`
-  makes it Home). The owner asked for a page with a wow effect, so this one page leaves the quiet frame of
+- **Home as a story** (`view: story` in `content/_index.md`; the earlier `/story/` address remains available).
+  The owner asked for a page with a wow effect, so this one page leaves the quiet frame of
   the rest: the opening, Research, the covers, the book, the news, the podcast, the journal club, People
   and the place become one scroll.
   - **A step is a few words and one thing to look at.** That thing fills the window under the header and

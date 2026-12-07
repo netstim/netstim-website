@@ -1,8 +1,7 @@
 {{ define "main" }}
-{{- /* Home: the page itself is layouts/_partials/home-main.html. `view` in content/_index.md picks one of its two
-       views, `sections` (the default) or `story` (TEMPORARY, until one is chosen; the story is also built
-       at /story/, see layouts/story.html). For a preview build of the other view without editing the
-       file: HUGO_PARAMS_HOMEVIEW=story hugo … */ -}}
+{{- /* Home: the page itself is layouts/_partials/home-main.html. `view` in content/_index.md selects
+       story for the home page. The earlier /story/ address remains available for existing links.
+       For a preview of the previous view without editing content: HUGO_PARAMS_HOMEVIEW=sections hugo … */ -}}
 {{ $view := site.Params.homeview | default .Params.view | default "sections" }}
 {{ if not (in (slice "sections" "story") $view) }}{{ errorf "home: view is %q; use sections or story" $view }}{{ end }}
 {{ partial "home-main.html" (dict "page" . "view" $view) }}

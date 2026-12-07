@@ -17,6 +17,7 @@ aliases:
 - /internal/events/locations/multifunktionsraum/
 - /events/categories/imaging-meeting/
 family: home
+view: story
 wordpress_id: 11
 date: '2017-12-27T10:18:06+00:00'
 modified: '2025-10-14T21:15:43+00:00'
@@ -63,9 +64,9 @@ hero:
     image: media/research-leaddbs-electrode-poster.jpg
     start: 12
     alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
-# TEMPORARY, until one is chosen: Home as a scrollable story (layouts/_partials/home-story.html). It is built
-# at /story/ (content/story.md) beside Home as it is, so the two can be compared. To make it the home page,
-# add the line `view: story` to this file (and remove content/story.md and layouts/story.html).
+# Home uses the scrollable story (layouts/_partials/home-story.html), selected by `view: story` above.
+# The earlier /story/ address stays available for existing links. To preview the previous sections view
+# without changing the home page, build with HUGO_PARAMS_HOMEVIEW=sections.
 # In the story every step is a few words and ONE thing to look at, which fills the window while the words
 # pass over it. It opens with `hero` above (its title, place, text and links, and one photo); then come
 # the `steps` here; then the journal covers (`covers` below), the book (`book` below, which opens to its

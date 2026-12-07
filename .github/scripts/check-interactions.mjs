@@ -85,7 +85,13 @@ try {
       assert.equal(await page.locator('.sel-paper:visible').count(), selectedCount);
       assert.equal(await page.locator('.pub-row:visible').count(), 0);
       await page.goto(at(''));
-      const cover = page.locator('.home-covers a[data-lightbox]').first();
+      const storyHome = await page.locator('main.home--story').count() > 0;
+      // The scrolling homepage must also expose its gallery as a plain, accessible page when motion is reduced.
+      if (storyHome) {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.locator('[data-story].is-live').waitFor({state:'detached'});
+      }
+      const cover = page.locator('.home-covers a[data-lightbox], .story-covers a[data-lightbox]').first();
       await cover.click();
       const viewer = page.getByRole('dialog', {name:'Image viewer'});
       assert(await viewer.isVisible());
@@ -94,15 +100,20 @@ try {
       await page.keyboard.press('Escape');
       await viewer.waitFor({state:'hidden', timeout:5000});
       assert(await cover.evaluate(el => el === document.activeElement));
-      // the opening (and People section): the pictures change by themselves, and the round button stops and starts that
-      for (const selector of ['.home-intro [data-banner-toggle]', '.home-people [data-banner-toggle]']) {
-        const pictures = page.locator(selector);
-        assert(await pictures.isVisible());
-        assert(await pictures.evaluate(el => el.offsetWidth >= 44 && el.offsetHeight >= 44));
-        await pictures.click();
-        assert.equal(await pictures.getAttribute('aria-label'), 'Play the changing pictures');
-        await pictures.click();
-        assert.equal(await pictures.getAttribute('aria-label'), 'Pause the changing pictures');
+      if (storyHome) {
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.locator('[data-story].is-live').waitFor({state:'attached'});
+      } else {
+        // The optional sections view retains its changing-picture controls.
+        for (const selector of ['.home-intro [data-banner-toggle]', '.home-people [data-banner-toggle]']) {
+          const pictures = page.locator(selector);
+          assert(await pictures.isVisible());
+          assert(await pictures.evaluate(el => el.offsetWidth >= 44 && el.offsetHeight >= 44));
+          await pictures.click();
+          assert.equal(await pictures.getAttribute('aria-label'), 'Play the changing pictures');
+          await pictures.click();
+          assert.equal(await pictures.getAttribute('aria-label'), 'Pause the changing pictures');
+        }
       }
 
       await page.goto(at('publications/talks/'));
@@ -176,6 +187,39 @@ try {
       assert(await bar.getByRole('link', {name:/^Posters/}).isVisible());
       await desk.mouse.click(640, 700);
       await bar.getByRole('link', {name:/^Posters/}).waitFor({state:'hidden', timeout:5000});
+
+      if (storyHome) {
+        // Check the actual minified SVG through forward and reverse scrolling. Its path may use
+        // relative, horizontal, vertical or exponent syntax; the drawn cable must stay on the artwork.
+        await desk.emulateMedia({reducedMotion:'reduce'});
+        await desk.locator('[data-story].is-live').waitFor({state:'detached'});
+        const cable = desk.locator('[data-story-logo] .is-cable');
+        const whole = await cable.evaluate(path => {
+          const box = path.getBBox();
+          return {length:path.getTotalLength(), x:box.x, y:box.y, right:box.x + box.width, bottom:box.y + box.height};
+        });
+        await desk.emulateMedia({reducedMotion:'no-preference'});
+        await desk.locator('[data-story].is-live').waitFor({state:'attached'});
+        for (const progress of [0.28, 0.5, 0.205, 0.28]) {
+          await desk.evaluate(progress => {
+            const header = document.querySelector('.site-header').offsetHeight;
+            const room = innerHeight - header;
+            const track = document.querySelector('[data-story-step="podcast"] [data-story-track]');
+            const top = track.getBoundingClientRect().top + scrollY;
+            scrollTo(0, top + progress * (track.offsetHeight - 0.8 * room) - 0.1 * room - header - room / 2);
+          }, progress);
+          const fraction = Math.min(1, Math.max(0, (progress - 0.13) / 0.3));
+          await desk.waitForFunction(({length, fraction}) =>
+            Math.abs(document.querySelector('[data-story-logo] .is-cable').getTotalLength() / length - fraction) < 0.015,
+          {length:whole.length, fraction});
+          const drawn = await cable.evaluate(path => {
+            const box = path.getBBox();
+            return {x:box.x, y:box.y, right:box.x + box.width, bottom:box.y + box.height};
+          });
+          assert(drawn.x >= whole.x - 1 && drawn.y >= whole.y - 1 && drawn.right <= whole.right + 1 && drawn.bottom <= whole.bottom + 1,
+            'Animated podcast cable must stay inside the original SVG path bounds');
+        }
+      }
       // Research on a desktop: the rows take turns (a plate at the right, a smaller one at the left, one across the
       // page), so the plates are not one size. Yet every plate, title and paragraph starts on one of two lines, the
       // page title's or the seventh column's, and stays inside the page's column; no plate lies over its own text;

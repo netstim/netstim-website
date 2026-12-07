@@ -109,11 +109,14 @@ for (const story of document.querySelectorAll('[data-story]')) {
     if (!cable || !plug) return;
     if (!wire) {
       const d = cable.getAttribute('d');
-      const numbers = d.match(/-?\d+(\.\d+)?/g).map(Number);
-      const points = Array.from({ length: numbers.length / 2 }, (_, n) => [numbers[2 * n], numbers[2 * n + 1]]);
-      const along = [0];
-      for (let n = 1; n < points.length; n++) along.push(along[n - 1] + Math.hypot(points[n][0] - points[n - 1][0], points[n][1] - points[n - 1][1]));
-      wire = { d, points, along, length: along[along.length - 1] };
+      // Hugo minifies the inline SVG into relative and H/V commands, sometimes with exponents. Read
+      // its geometry through SVG instead of treating its numbers as absolute x/y pairs. Two user units
+      // are less than half a pixel at the logo's largest size; the completed cable keeps its exact path.
+      const length = cable.getTotalLength();
+      const count = Math.ceil(length / 2);
+      const along = Array.from({ length: count + 1 }, (_, n) => n * length / count);
+      const points = along.map(far => { const p = cable.getPointAtLength(far); return [p.x, p.y]; });
+      wire = { d, points, along, length };
       const tip = wireAt(wire.length);
       const before = wireAt(wire.length - TANGENT);
       lead = { x: tip.x, y: tip.y, angle: Math.atan2(tip.y - before.y, tip.x - before.x) };
