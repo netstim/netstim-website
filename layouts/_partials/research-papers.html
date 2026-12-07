@@ -16,6 +16,7 @@
     {{- end }}
   {{- end }}
   {{- $journal := "" }}{{ with findRESubmatch `<i>([^<]+)</i>` .citation 1 }}{{ $journal = index (index . 0) 1 | htmlUnescape }}{{ end }}
+  {{- if isset . "journal" }}{{ $journal = .journal }}{{ end }}
   {{- $year := substr (.date | default "") 0 4 }}{{ if not $year }}{{ with findRESubmatch `\((\d{4})` .citation 1 }}{{ $year = index (index . 0) 1 }}{{ end }}{{ end }}
   <li>{{ if $href }}<a href="{{ $href }}" rel="noopener">{{ else }}<span class="paper-list__row">{{ end }}
     <span class="paper-list__title">{{ .title }}{{ if $href }}<span class="sr-only"> (another site)</span>{{ end }}</span>

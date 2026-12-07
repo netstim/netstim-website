@@ -7,6 +7,10 @@
 
 The site is built with Hugo. GitHub Actions builds the preview from `main`.
 
+Publications are synchronized from the [Netstim Zotero group](https://www.zotero.org/groups/5249585/netstim_publications)
+once a day. A changed bibliography triggers the normal checks and deployment of both previews;
+unchanged checks do not rebuild the site. See [publication sync and maintenance](scripts/publications/README.md).
+
 ## Build and preview
 
 Use Hugo 0.169.0 extended with the Git history available.

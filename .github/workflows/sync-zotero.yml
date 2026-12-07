@@ -1,0 +1,92 @@
+name: Sync Zotero publications
+
+on:
+  schedule:
+    # Daily at 05:17 UTC; GitHub can delay scheduled jobs during busy periods.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netstim-zotero
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      publications_changed: ${{ steps.save.outputs.publications_changed }}
+      ref: ${{ steps.save.outputs.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A queued run must start from the latest main, including earlier syncs.
+          ref: main
+          sparse-checkout: |
+            .github
+            content
+            data
+            scripts/publications
+            tests
+      - name: Test the importer
+        run: python3 -m unittest discover -s tests -p 'test_zotero_sync.py'
+      - name: Read the Zotero group
+        env:
+          # Optional: the public group currently needs no API key.
+          ZOTERO_API_KEY: ${{ secrets.ZOTERO_API_KEY }}
+        run: python3 scripts/publications/sync_zotero.py
+      - name: Commit the complete snapshot
+        id: save
+        run: |
+          publications_changed=false
+          if ! git diff --quiet -- data/publications.yaml; then
+            publications_changed=true
+          fi
+          git add -- data/publications.yaml data/publications_zotero.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Sync publications from the Netstim Zotero group'
+            # A concurrent edit of main fails safely; the next poll starts afresh.
+            git push origin HEAD:main
+          fi
+          echo "publications_changed=$publications_changed" >> "$GITHUB_OUTPUT"
+          echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ "$publications_changed" = true ]; then
+            echo 'Updated the bibliography; rebuilding both previews.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'The bibliography is unchanged; no deployment needed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # GITHUB_TOKEN pushes do not trigger push workflows. Reuse the normal build
+  # and deployment workflows explicitly, checking out the commit just written.
+  check-site:
+    needs: sync
+    if: needs.sync.outputs.publications_changed == 'true'
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.sync.outputs.ref }}
+
+  publish-pages:
+    needs: sync
+    if: needs.sync.outputs.publications_changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.sync.outputs.ref }}
+
+  publish-dev:
+    needs: sync
+    if: needs.sync.outputs.publications_changed == 'true'
+    uses: ./.github/workflows/deploy-dev.yml
+    with:
+      ref: ${{ needs.sync.outputs.ref }}
+    secrets: inherit

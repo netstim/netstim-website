@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check after a Zotero sync
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -19,6 +26,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Test the Zotero importer
+        run: python3 -m unittest discover -s tests -p 'test_zotero_sync.py'
       - name: Install verified Hugo extended
         run: |
           cd "$RUNNER_TEMP"
