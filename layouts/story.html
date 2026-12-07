@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{- /* TEMPORARY, until the owner has chosen: the draft of Home as a scrollable story, at /story/
+       (content/story.md, front matter `layout: story`), so it can be compared with Home as it is. It is
+       Home's own page (content/_index.md) in its other view. To make the story the home page, set
+       `view: story` in content/_index.md; then delete this file and content/story.md. */ -}}
+{{ partial "home-main.html" (dict "page" site.Home "view" "story") }}
+{{ end }}

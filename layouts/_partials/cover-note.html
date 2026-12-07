@@ -1,0 +1,11 @@
+{{- /* The box that names the article behind a journal cover (see cover.html). The page holds its markup once,
+       unseen; assets/js/main/covers.js fills it for the cover under the pointer or the keyboard and puts it
+       beside that cover. */ -}}
+<template data-cover-note>
+  <div class="cover-note" role="group" aria-label="The article behind this cover" hidden>
+    <p class="cover-note__title" data-note-title></p>
+    <p class="cover-note__by" data-note-by></p>
+    <p class="cover-note__in" data-note-in></p>
+    <a class="text-action" href="#" rel="noopener" data-note-link>Read the article {{ partial "icon.html" "arrow" }}</a>
+  </div>
+</template>

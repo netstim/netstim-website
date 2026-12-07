@@ -1,61 +1,165 @@
-# Journal covers made by the lab, newest first: the strip on Home (layouts/home.html). `title` is the journal
-# and issue (it names the cover for screen readers and is the caption in the image viewer), `image` is in
-# assets/media/, `full` is the large original under static/ that opens on click. Add a new cover at the top.
-
-- title: "Annals of Neurology, November 2026"
+# Journal covers made by the lab, newest first: the strip on Home (a wall in the story) and the small wall on
+# Publications. `title` is the journal and the issue as the cover prints them (it names the cover for screen
+# readers and is the caption in the image viewer), `image` is in assets/media/, `full` is the large original
+# under static/ that opens on click. Add a new cover at the top.
+# `article` is the paper the cover belongs to: its `title`, `authors` as they are to be printed (up to six
+# in full; of more the first three and the last, and Andreas Horn where he stands between them), `year` and
+# `url` (the DOI link). The cover under the pointer shows it in a box with a link, and the image viewer
+# prints it under the cover (layouts/_partials/cover.html). A cover without `article` shows neither.
+# How each article was found (December 2026): the issue printed on the cover, the journal's own cover credit
+# or the lab's news post about the cover, the file's name, and the cover picture against the paper's figures.
+- title: "Annals of Neurology, Volume 100, Issue 5, November 2026"
   image: media/cdc557cd7d63-AoN_Luo.png
   full: wp-content/uploads/2026/10/AoN_Luo-783x1030.png
-- title: "Biological Psychiatry, 2026"
+  article:
+    title: "A Human Gait Circuit Derived from Brain Lesions and Deep Brain Stimulation"
+    authors: "Luo L, Schaper FLWVJ, Nguyen M, … Horn A, … Fox MD"
+    year: 2026
+    url: https://doi.org/10.1002/ana.78320
+- title: "Biological Psychiatry, Volume 99, Number 3, February 1, 2026"
   image: media/80f168c6667e-BPS_small.png
   full: wp-content/uploads/2026/01/BPS_small.png
+  article:
+    title: "Deep Brain Stimulation Response Circuits in Obsessive-Compulsive Disorder"
+    authors: "Horn A, Li N, Meyer GM, Gadot R, Provenza NR, Sheth SA"
+    year: 2026
+    url: https://doi.org/10.1016/j.biopsych.2025.03.008
 - title: "Nature Neuroscience, Volume 27, Issue 3, March 2024"
   image: media/1f54996ed175-twitter_GIFXpcJWUAAe5LD.jpg
   full: wp-content/uploads/2024/02/twitter_GIFXpcJWUAAe5LD.jpg
+  article:
+    title: "Mapping dysfunctional circuits in the frontal cortex using deep brain stimulation"
+    authors: "Hollunder B, Ostrem JL, Sahin IA, … Horn A"
+    year: 2024
+    url: https://doi.org/10.1038/s41593-024-01570-1
 - title: "Australian & New Zealand Journal of Psychiatry, Volume 56, Number 5, May 2022"
   image: media/abc096aed12d-Screen-Shot-2022-05-20-at-8.24.35-AM.png
   full: wp-content/uploads/2022/05/Screen-Shot-2022-05-20-at-8.24.35-AM-777x1030.png
+  # TODO(netstim): which article this cover belongs to. The only deep brain stimulation paper of the issue
+  # is Mosley et al., "Deep brain stimulation for treatment-refractory obsessive-compulsive disorder should
+  # be an accepted therapy in Australia" (https://doi.org/10.1177/00048674211031482), of which Andreas Horn
+  # is no author; the cover's picture is adapted from Fig. 3 of Baldermann et al. 2021 in Biological
+  # Psychiatry (https://doi.org/10.1016/j.biopsych.2021.07.010). Until the owner has said which, no box.
 - title: "Annals of Neurology, Volume 91, Number 5, May 2022"
   image: media/58b1fb73b1db-Screen-Shot-2022-04-17-at-2.27.26-PM.png
   full: wp-content/uploads/2022/04/Screen-Shot-2022-04-17-at-2.27.26-PM-801x1030.png
-- title: "NeuroImage, Volume 221"
+  article:
+    title: "Probabilistic Mapping Reveals Optimal Stimulation Site in Essential Tremor"
+    authors: "Nowacki A, Barlatey S, Al-Fatly B, … Horn A, … Pollo C"
+    year: 2022
+    url: https://doi.org/10.1002/ana.26324
+- title: "NeuroImage, Volume 221, 1 November 2020"
   image: media/fffb634541d4-NI_2020b.png
   full: wp-content/uploads/2020/12/NI_2020b-792x1030.png
-- title: "NeuroImage, Volume 224"
+  article:
+    title: "Opportunities of connectomic neuromodulation"
+    authors: "Horn A, Fox MD"
+    year: 2020
+    url: https://doi.org/10.1016/j.neuroimage.2020.117180
+- title: "NeuroImage, Volume 224, January 1, 2021"
   image: media/3e3bebe7fbb4-NI_2020c.png
   full: wp-content/uploads/2020/12/NI_2020c-772x1030.png
-- title: "NeuroImage, Volume 219"
+  article:
+    title: "Normative vs. patient-specific brain connectivity in deep brain stimulation"
+    authors: "Wang Q, Akram H, Muthuraman M, … Horn A"
+    year: 2021
+    url: https://doi.org/10.1016/j.neuroimage.2020.117307
+- title: "NeuroImage, Volume 219, 1 October 2020"
   image: media/6d27467a0117-Coverart_NI_2020_Treu_et_al.png
   full: wp-content/uploads/2020/09/Coverart_NI_2020_Treu_et_al-769x1030.png
-- title: "Annals of Neurology, Volume 87, Issue 6"
+  article:
+    title: "Deep brain stimulation: Imaging on a group level"
+    authors: "Treu S, Strange B, Oxenford S, … Horn A"
+    year: 2020
+    url: https://doi.org/10.1016/j.neuroimage.2020.117018
+- title: "Annals of Neurology, Volume 87, Issue 6, June 2020"
   image: media/1389619eca96-Bildschirmfoto-2020-05-21-um-18.18.28.png
   full: wp-content/uploads/2020/05/Bildschirmfoto-2020-05-21-um-18.18.28-790x1030.png
-- title: "Brain, Volume 142, Issue 10"
+  article:
+    title: "Left Prefrontal Connectivity Links Subthalamic Stimulation with Depressive Symptoms"
+    authors: "Irmen F, Horn A, Mosley P, … Kühn AA"
+    year: 2020
+    url: https://doi.org/10.1002/ana.25734
+- title: "Brain, Volume 142, Issue 10, October 2019"
   image: media/1248dda95d07-IMG_5825.png
   full: wp-content/uploads/2019/09/IMG_5825.png
-- title: "Neurology, Volume 92, Number 14"
+  article:
+    title: "Connectivity profile of thalamic deep brain stimulation to effectively treat essential tremor"
+    authors: "Al-Fatly B, Ewert S, Kübler D, Kroneberg D, Horn A, Kühn AA"
+    year: 2019
+    url: https://doi.org/10.1093/brain/awz236
+- title: "Neurology, Volume 92, Number 14, April 2, 2019"
   image: media/c00d4b62961b-92.14-Apr-2.png
   full: wp-content/uploads/2019/04/92.14-Apr-2-781x1030.png
-- title: "Biological Psychiatry, Volume 85, Issue 9"
+  article:
+    title: "Teaching NeuroImages: In vivo visualization of Edinger comb and Wilson pencils"
+    authors: "Horn A, Ewert S, Alho EJL, … Herrington TM"
+    year: 2019
+    url: https://doi.org/10.1212/WNL.0000000000007252
+- title: "Biological Psychiatry, Volume 85, Number 9, May 1, 2019"
   image: media/f767bfdbfa72-S0006322318X00092.png
   full: wp-content/uploads/2019/04/S0006322318X00092-753x1030.png
-- title: "Annals of Neurology, Volume 84, Number 4"
+  article:
+    title: "Connectivity Profile Predictive of Effective Deep Brain Stimulation in Obsessive-Compulsive Disorder"
+    authors: "Baldermann JC, Melzer C, Zapf A, … Horn A, … Kuhn J"
+    year: 2019
+    url: https://doi.org/10.1016/j.biopsych.2018.12.019
+- title: "Annals of Neurology, Volume 84, Issue 4, October 2018"
   image: media/3943237f1e12-2018-Annals_of_Neurology-1.png
   full: wp-content/uploads/2018/11/2018-Annals_of_Neurology-1-783x1030.png
-- title: "Biological Psychiatry, Volume 84, Issue 1"
+  article:
+    title: "Pallidal and thalamic neural oscillatory patterns in Tourette's syndrome"
+    authors: "Neumann WJ, Huebl J, Brücke C, … Horn A, … Kühn AA"
+    year: 2018
+    url: https://doi.org/10.1002/ana.25311
+- title: "Biological Psychiatry, Volume 84, Number 1, July 1, 2018"
   image: media/225d0cc8e013-Weigand_et_al_BPS_cover.jpg
   full: wp-content/uploads/2018/06/Weigand_et_al_BPS_cover.jpg
-- title: "Clinical Neurophysiology, Volume 129"
+  article:
+    title: "Prospective Validation That Subgenual Connectivity Predicts Antidepressant Efficacy of Transcranial Magnetic Stimulation Sites"
+    authors: "Weigand A, Horn A, Caballero R, … Fox MD"
+    year: 2018
+    url: https://doi.org/10.1016/j.biopsych.2017.10.028
+- title: "Clinical Neurophysiology, Volume 129, Number 5, May 2018"
   image: media/48ec5654e20e-A0EB8F00-EE7D-4E84-AF37-EDABCA068828-10244-000007D3ADD69C7A_tmp.png
   full: wp-content/uploads/2018/03/A0EB8F00-EE7D-4E84-AF37-EDABCA068828-10244-000007D3ADD69C7A_tmp.png
-- title: "NeuroImage, Volume 150"
+  article:
+    title: "Intra-operative characterisation of subthalamic oscillations in Parkinson’s disease"
+    authors: "Geng X, Xu X, Horn A, … Wang S"
+    year: 2018
+    url: https://doi.org/10.1016/j.clinph.2018.01.075
+- title: "NeuroImage, Volume 150, April 15, 2017"
   image: media/a25efc7b35a1-ni_cover.png
   full: wp-content/uploads/2018/01/ni_cover.png
-- title: "NeuroImage, Volume 107"
+  article:
+    title: "Probabilistic conversion of neurosurgical DBS electrode coordinates into MNI space"
+    authors: "Horn A, Kühn AA, Merkl A, Shih L, Alterman R, Fox M"
+    year: 2017
+    url: https://doi.org/10.1016/j.neuroimage.2017.02.004
+- title: "NeuroImage, Volume 107, February 15, 2015"
   image: media/8f770ed4a151-neuroimage_coverart_horn_lead_dbs_2015-1.png
   full: wp-content/uploads/2017/12/neuroimage_coverart_horn_lead_dbs_2015-1-766x1030.png
-- title: "Neurology, Volume 87, Number 17"
+  article:
+    title: "Lead-DBS: A toolbox for deep brain stimulation electrode localizations and visualizations"
+    authors: "Horn A, Kühn AA"
+    year: 2015
+    url: https://doi.org/10.1016/j.neuroimage.2014.12.002
+- title: "Neurology, Volume 87, Number 17, October 25, 2016"
   image: media/3242f73c7371-neurology_10_16_lead_dbs-1.png
   full: wp-content/uploads/2017/12/neurology_10_16_lead_dbs-1-811x1030.png
-- title: "Perspektiven Neurologie"
+  # TODO(netstim): the owner to confirm this article. It is the only paper of the issue with Andreas Horn
+  # among its authors and it fits the picture (a thalamic lesion on a fibre tract), but neither the journal's
+  # cover legend nor the article's figure could be read to make sure.
+  article:
+    title: "Teaching NeuroImages: Stroke mimicking thalamotomy: Cessation of tremor following ventrolateral thalamic ischemia"
+    authors: "Horn A, Kipp L, Meola A, Kühn AA, Leithner C"
+    year: 2016
+    url: https://doi.org/10.1212/WNL.0000000000003263
+- title: "Perspektiven der Neurologie 2/2016, Deutsches Ärzteblatt, September 2016"
   image: media/3756cb2ab55b-perspektiven_neurologie_cover-1.jpg
   full: wp-content/uploads/2017/12/perspektiven_neurologie_cover-1-749x1030.jpg
+  article:
+    title: "Tiefe Hirnstimulation – Methodische Umbrüche"
+    authors: "Horn A, Neumann WJ, Kühn AA"
+    year: 2016
+    url: https://doi.org/10.3238/PersNeuro.2016.09.16.04

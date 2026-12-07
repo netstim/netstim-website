@@ -1,0 +1,80 @@
+{
+  "note": "Written by scripts/story/draw_circuits.py; do not edit. `view` is the camera the pictures in `image` were taken with, `rect` the part of that view a tile shows (left, bottom, right, top; 1 is the edge of a square window).",
+  "source": "DBS Symptom Network Mapping Atlas (Rajamani 2023), Lead-DBS atlas",
+  "image": "media/story-circuits.png",
+  "view": {
+    "azimuth": 66.0,
+    "elevation": 10.0,
+    "distance": 400.0,
+    "target": [
+      0.0,
+      -10.0,
+      16.0
+    ],
+    "fov": 26.0
+  },
+  "rect": [
+    -0.58066,
+    -0.66131,
+    0.84293,
+    0.76228
+  ],
+  "groups": [
+    {
+      "name": "Tremor",
+      "color": [
+        0.4667,
+        0.6745,
+        0.1882
+      ],
+      "tile": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "Bradykinesia",
+      "color": [
+        0.0745,
+        0.6235,
+        1.0
+      ],
+      "tile": [
+        0.5,
+        0.0,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "Rigidity",
+      "color": [
+        1.0,
+        0.4118,
+        0.1608
+      ],
+      "tile": [
+        0.0,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "Axial symptoms",
+      "color": [
+        0.8667,
+        0.698,
+        0.9686
+      ],
+      "tile": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

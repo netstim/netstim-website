@@ -19,7 +19,7 @@ actions:
 figure:
   video: media/research-leaddbs-electrode.mp4
   image: media/research-leaddbs-electrode-poster.jpg
-  alt: Animation of a directional DBS lead positioned in the subthalamic nucleus with one active stimulation contact
+  alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
 papers: [HWZQXLLE, E237VG3K, HEXUJ43G]
 ---
 

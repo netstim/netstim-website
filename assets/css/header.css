@@ -3,10 +3,13 @@
    of the content; the menu in 16/450 ink at the right, next to search and theme. Pointing at an item (or
    opening it) dims the others; the current section is underlined in the Netstim teal.
    An item with pages under it opens a sheet: the bar's own surface drawn down over the full width, with
-   the page dimmed below it and the pages listed in large type under the menu. */
+   the page dimmed below it and the pages listed in large type under the menu.
+   The sheet's surface is wider than the window; layout containment keeps that extra width from making
+   the page scroll sideways. Do not clip the header instead (overflow-x: clip): the header is sticky, and
+   Safari then draws nothing of it below the bar, so a sheet shows only for the instant it fades in. */
 .site-header {
   --scrim: rgb(22 24 25 / .3);
-  position: sticky; top: 0; z-index: 20; overflow-x: clip; background: var(--bg);
+  position: sticky; top: 0; z-index: 20; contain: layout; background: var(--bg);
 }
 [data-theme="dark"] .site-header { --scrim: rgb(0 0 0 / .56); }
 .header-inner { display: flex; align-items: center; gap: 12px; height: var(--nav); }
@@ -61,8 +64,8 @@
   content: ""; position: absolute; inset: 0 -100vw; background: var(--bg); border-bottom: 1px solid var(--line);
   box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(0 -100vmax -100vmax);
 }
-/* a browser that cannot clip the header sideways gets a card around the list instead of the full width */
-@supports not (overflow-x: clip) {
+/* a browser without layout containment gets a card around the list instead of the full width */
+@supports not (contain: layout) {
   .desktop-nav .nav-panel::before { inset: 0 -10px; border: 1px solid var(--line); border-radius: var(--r-md); }
 }
 .desktop-nav .is-open > .nav-panel { visibility: visible; }
@@ -83,7 +86,6 @@
 .nav-sub__title { display: flex; align-items: center; gap: 6px; }
 .desktop-nav .nav-sub__title { font-size: 24px; font-weight: 450; line-height: 1.25; letter-spacing: -.028em; }
 .desktop-nav .nav-sub__title .i-external { width: 16px; height: 16px; }
-.nav-sub__text { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .desktop-nav .nav-sub__link[aria-current="page"] .nav-sub__title { color: var(--action); }
 .mobile-toggle { display: none; }
 @media (hover: hover) {
@@ -114,7 +116,6 @@
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }
 .phone-menu .nav-sub__link:active { opacity: .7; }
 .phone-menu .nav-sub__title { font-size: 17px; font-weight: 400; letter-spacing: -.01em; }
-.phone-menu .nav-sub__text { display: none; }
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
 /* the theme button shows what it switches to */
 .theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }

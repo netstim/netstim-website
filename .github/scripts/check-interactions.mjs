@@ -166,6 +166,10 @@ try {
       // a mouse opens the sheet on hover and a press outside closes it
       await bar.getByRole('link', {name:'Publications', exact:true}).hover();
       await bar.getByRole('link', {name:/^Posters/}).waitFor({state:'visible', timeout:5000});
+      // the header keeps the sheet's width in by containment and never by clipping: Safari draws nothing
+      // below a sticky header that clips sideways, so the sheet would vanish as soon as it has faded in
+      assert.deepEqual(await desk.evaluate(() => { const s = getComputedStyle(document.querySelector('.site-header')); return [s.overflowX, s.overflowY]; }), ['visible', 'visible']);
+      assert(await desk.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
       await bar.getByRole('button', {name:'Publications pages'}).click();
       await desk.mouse.move(640, 700);
       await desk.waitForTimeout(400);
@@ -201,6 +205,21 @@ try {
       await desk.getByRole('tab', {name:/^All \(/}).click();
       const allLefts = await desk.evaluate(() => [...new Set([...document.querySelectorAll('.pub-row h4, .bib-filter')].map(el => Math.round(el.getBoundingClientRect().left)))]);
       assert.deepEqual(allLefts, selLefts);
+      // Publications, the Metrics view: the tab shows it and hides the lists; three figures, both charts and the network's picture are there
+      await desk.getByRole('tab', {name:'Metrics'}).click();
+      assert.equal(new URL(desk.url()).searchParams.get('view'), 'metrics');
+      assert.equal(await desk.locator('.pub-row:visible, .sel-paper:visible').count(), 0);
+      assert.equal(await desk.locator('.met-figures dd').count(), 3);
+      await desk.locator('.met-chart svg').nth(1).waitFor({state:'visible', timeout:5000});
+      await desk.locator('[data-met-stage]').scrollIntoViewIfNeeded();
+      await desk.locator('[data-met-stage] canvas').waitFor({state:'visible', timeout:10000});
+      assert(await desk.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+      // the journal covers beside the title open in the image viewer
+      await desk.locator('.pub-covers a[data-lightbox]').first().click();
+      const coverViewer = desk.getByRole('dialog', {name:'Image viewer'});
+      await coverViewer.waitFor({state:'visible', timeout:5000});
+      await desk.keyboard.press('Escape');
+      await coverViewer.waitFor({state:'hidden', timeout:5000});
       await wide.close();
     } finally { await browser.close(); }
   }

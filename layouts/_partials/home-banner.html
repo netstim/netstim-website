@@ -1,0 +1,26 @@
+{{- /* The pictures of the opening: one frame whose photos lie on top of one another, the first one shown;
+       in the duet layout also the silent loop (muted, inline, no sound track; its still is the poster, and
+       `start` is the second of the video that the still shows, so playing begins where the still stands),
+       which assets/js/main/banner.js starts; and the button that stops and starts both. */ -}}
+{{- $many := gt (len .slides) 1 -}}
+<div class="home-banner" data-banner>
+  <div class="home-frame"{{ if $many }} data-banner-tile{{ end }}>
+    {{- range $i, $ph := .slides -}}
+    <div class="home-frame__slide{{ range split ($ph.focus | default "") " " }}{{ with . }} home-frame__slide--{{ . }}{{ end }}{{ end }}{{ if not $i }} is-on{{ end }}"{{ if $many }} data-banner-slide{{ end }}{{ if $i }} hidden{{ end }}>{{ partial "picture.html" (dict "src" $ph.image "alt" $ph.alt "width" 1200 "sizes" $.sizes "eager" (not $i)) }}</div>
+    {{- end -}}
+  </div>
+  {{ with .loop }}
+  {{- $video := resources.Get .video -}}
+  {{- if not $video }}{{ errorf "home: no video %q in assets/" .video }}{{ end -}}
+  {{- $still := resources.Get .image -}}
+  {{- if not $still }}{{ errorf "home: the loop %q needs a still (hero.loop.image)" .video }}{{ end -}}
+  {{- $poster := $still.Resize "900x webp q84" -}}
+  <div class="home-loop"><video src="{{ $video.RelPermalink }}{{ with .start }}#t={{ . }}{{ end }}" poster="{{ $poster.RelPermalink }}" width="{{ $poster.Width }}" height="{{ $poster.Height }}" muted loop playsinline preload="none" aria-label="{{ .alt }}" data-banner-video></video></div>
+  {{ end }}
+  {{ if or $many .loop }}
+  <button class="home-banner__toggle" type="button" data-banner-toggle data-pause="Pause the changing pictures" data-play="Play the changing pictures" aria-label="Pause the changing pictures" hidden>
+    <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.5 5v14l11-7z"/></svg>
+  </button>
+  {{ end }}
+</div>

@@ -1,0 +1,278 @@
+# The Contents of the book "Connectomic Deep Brain Stimulation" (Academic Press, 2022), pages v to xii, line
+# for line as printed: the pages that the Home story's book opens to (layouts/_partials/home-story.html).
+# `kind`: title (the page's heading), front (front matter), part, chapter (`number`), authors, section;
+# `at` is the page the line points to. Written by scripts/story/book_contents.py from the book's PDF: do not
+# edit. If a line differs from the book, correct how that script reads it (FIXES), so the next run keeps it.
+pages:
+- page: v
+  lines:
+  - {kind: title, text: 'Contents'}
+  - {kind: front, text: 'Contributors', at: 'xiii'}
+  - {kind: front, text: 'Foreword', at: 'xix'}
+  - {kind: front, text: 'Preface', at: 'xxi'}
+  - {kind: front, text: 'Acknowledgments', at: 'xxv'}
+  - {kind: part, label: PART I, text: 'Deep brain stimulation and connectomics: a fruitful marriage?'}
+  - {kind: chapter, number: 1, text: 'Connectomic DBS: An introduction', at: '3'}
+  - {kind: authors, text: 'Andreas Horn, Bassam Al-Fatly, Wolf-Julian Neumann, and Clemens Neudorfer'}
+  - {kind: section, text: 'Connectomic deep brain stimulation: Aim of this book', at: '3'}
+  - {kind: section, text: 'Surgical modulation of networks: Where do we come from?', at: '4'}
+  - {kind: section, text: 'The connectome: A new era of measuring brain connectivity?', at: '6'}
+  - {kind: section, text: 'New technologies to measure brain connectivity without opening the skull', at: '9'}
+  - {kind: section, text: 'From brain circuitopathies to connectomic surgery', at: '10'}
+  - {kind: section, text: 'Modulating brain networks at the level of their integrator-hubs', at: '11'}
+  - {kind: section, text: 'Neuromodulation largely disrupts information flow', at: '15'}
+  - {kind: section, text: 'Retuning attractor states in brain networks and parallels to chemotherapy', at: '17'}
+  - {kind: section, text: 'Conclusion', at: '19'}
+  - {kind: section, text: 'References', at: '20'}
+  - {kind: chapter, number: 2, text: 'Network neuroscience and the connectomics revolution', at: '25'}
+  - {kind: authors, text: 'Richard F. Betzel'}
+  - {kind: section, text: 'Introduction', at: '25'}
+  - {kind: section, text: 'Structural and functional brain networks', at: '26'}
+  - {kind: section, text: 'Network measures and analysis', at: '28'}
+  - {kind: section, text: 'What have we learned?', at: '31'}
+  - {kind: section, text: 'What does the future hold?', at: '39'}
+  - {kind: section, text: 'Conclusion', at: '47'}
+  - {kind: section, text: 'References', at: '48'}
+  - {kind: chapter, number: 3, text: 'Neurophysiological mechanisms of DBS from a connectomic perspective', at: '59'}
+  - {kind: authors, text: 'Wolf-Julian Neumann'}
+  - {kind: section, text: 'Introduction', at: '59'}
+  - {kind: section, text: 'Limitations and shortcomings', at: '60'}
+- page: vi
+  lines:
+  - {kind: section, text: 'Important variables that could determine the effect of DBS', at: '62'}
+  - {kind: section, text: 'Introduction to traditional DBS mechanism research in Parkinson’s disease', at: '63'}
+  - {kind: section, text: 'Distant anti- and orthodromic axonal activation and inhibition', at: '66'}
+  - {kind: section, text: 'A novel generalizable framework to neurotransmitter specific DBS effects', at: '68'}
+  - {kind: section, text: 'Modulation of oscillatory local field potential activity', at: '72'}
+  - {kind: section, text: 'Modulation of distributed neurophysiological networks', at: '75'}
+  - {kind: section, text: 'Synaptic plasticity and temporal immediacy of DBS', at: '77'}
+  - {kind: section, text: 'Conclusion', at: '78'}
+  - {kind: section, text: 'References', at: '79'}
+  - {kind: part, label: PART II, text: 'DBS imaging methods'}
+  - {kind: chapter, number: 4, text: 'DBS imaging: An overview', at: '91'}
+  - {kind: authors, text: 'Andreas Horn, Simon Oxenford, and Ningfei Li'}
+  - {kind: section, text: 'Why apply neuroimaging for DBS?', at: '91'}
+  - {kind: section, text: 'Neuroimaging and DBS', at: '92'}
+  - {kind: section, text: 'Strategy one: Augmenting data quality', at: '95'}
+  - {kind: section, text: 'Strategy two: Enhancing processing methods and pipelines', at: '100'}
+  - {kind: section, text: 'Conclusion', at: '105'}
+  - {kind: section, text: 'References', at: '107'}
+  - {kind: chapter, number: 5, text: 'DBS imaging methods I: Preprocessing', at: '111'}
+  - {kind: authors, text: 'Thushara Perera'}
+  - {kind: section, text: 'Introduction', at: '111'}
+  - {kind: section, text: 'Image acquisition', at: '112'}
+  - {kind: section, text: 'Coregistration', at: '116'}
+  - {kind: section, text: 'Normalization', at: '121'}
+  - {kind: section, text: 'Acknowledgments', at: '123'}
+  - {kind: section, text: 'References', at: '124'}
+  - {kind: chapter, number: 6, text: 'DBS imaging methods II: Electrode localization', at: '127'}
+  - {kind: authors, text: 'Andreas Husch and Frank Hertel'}
+  - {kind: section, text: 'Introduction', at: '127'}
+  - {kind: section, text: 'The state-of-the-art', at: '128'}
+  - {kind: section, text: 'Methods for lead localization in the era of connectomic DBS', at: '134'}
+  - {kind: section, text: 'Lead reconstruction', at: '136'}
+  - {kind: section, text: 'Contact detection', at: '137'}
+  - {kind: section, text: 'Directionality and detection of individual contacts in segmented leads', at: '137'}
+  - {kind: section, text: 'A word on accuracy', at: '140'}
+  - {kind: section, text: 'Brain shift and the question of the right timing of postoperative imaging', at: '141'}
+  - {kind: section, text: 'Conclusion', at: '142'}
+  - {kind: section, text: 'References', at: '143'}
+- page: vii
+  lines:
+  - {kind: chapter, number: 7, text: 'DBS imaging methods III: Estimating the electric field and volume of tissue activated', at: '147'}
+  - {kind: authors, text: 'K. Butenko and U. van Rienen'}
+  - {kind: section, text: 'Volume of tissue activated', at: '148'}
+  - {kind: section, text: 'Electric field modeling in brain tissue', at: '152'}
+  - {kind: section, text: 'Approaches for VTA approximation', at: '161'}
+  - {kind: section, text: 'Future prospects of DBS modeling', at: '164'}
+  - {kind: section, text: 'Acknowledgment', at: '167'}
+  - {kind: section, text: 'References', at: '167'}
+  - {kind: chapter, number: 8, text: 'Stereotactic spaces', at: '169'}
+  - {kind: authors, text: 'Jonathan C. Lau'}
+  - {kind: section, text: 'Introduction', at: '169'}
+  - {kind: section, text: 'Classic stereotactic spaces', at: '170'}
+  - {kind: section, text: 'Stereotactic mapping', at: '172'}
+  - {kind: section, text: 'Magnetic resonance imaging and stereotactic spaces', at: '173'}
+  - {kind: section, text: 'New developments in stereotactic spaces', at: '179'}
+  - {kind: section, text: 'Conclusion', at: '181'}
+  - {kind: section, text: 'References', at: '182'}
+  - {kind: chapter, number: 9, text: 'DBS imaging methods IV: Group analyses', at: '185'}
+  - {kind: authors, text: 'Svenja Treu and Andreas Horn'}
+  - {kind: section, text: 'The introduction of common stereotactic spaces', at: '186'}
+  - {kind: section, text: 'DBS efficacy and electrode placement', at: '189'}
+  - {kind: section, text: 'Available software for DBS group analyses', at: '191'}
+  - {kind: section, text: 'Local studies of optimal stimulation sites', at: '194'}
+  - {kind: section, text: 'Connectomic DBS group studies', at: '195'}
+  - {kind: section, text: 'Conclusion and outlook', at: '197'}
+  - {kind: section, text: 'References', at: '198'}
+  - {kind: part, label: PART III, text: 'Connectomics in DBS'}
+  - {kind: chapter, number: 10, text: 'Resting-state functional MRI-based connectivity', at: '207'}
+  - {kind: authors, text: 'James M. Shine'}
+  - {kind: section, text: 'Introduction', at: '207'}
+  - {kind: section, text: 'Resting-state fMRI collection', at: '209'}
+  - {kind: section, text: 'Resting-state fMRI analysis', at: '210'}
+  - {kind: section, text: 'Insights from the analysis of resting-state fMRI', at: '216'}
+  - {kind: section, text: 'Conclusions', at: '219'}
+  - {kind: section, text: 'References', at: '219'}
+- page: viii
+  lines:
+  - {kind: chapter, number: 11, text: 'Diffusion MRI-based connectivity', at: '223'}
+  - {kind: authors, text: 'Thijs Dhollander and Joseph Yuan-Mou Yang'}
+  - {kind: section, text: 'Inferring microstructure from diffusion MRI', at: '223'}
+  - {kind: section, text: 'Diffusion modeling and streamline tractography', at: '225'}
+  - {kind: section, text: 'Fiber modeling to account for crossing fibers and dispersion', at: '227'}
+  - {kind: section, text: 'Whole-brain tractography and false positives', at: '232'}
+  - {kind: section, text: 'Targeted tractography', at: '232'}
+  - {kind: section, text: 'Targeted tractography for neurosurgery in eloquent brain areas', at: '235'}
+  - {kind: section, text: 'Region of interest strategies for targeted tractography', at: '237'}
+  - {kind: section, text: 'Limitations of targeted tractography', at: '240'}
+  - {kind: section, text: 'Conclusion', at: '241'}
+  - {kind: section, text: 'References', at: '241'}
+  - {kind: chapter, number: 12, text: 'Normative connectomes and their use in DBS', at: '245'}
+  - {kind: authors, text: 'Gavin J.B. Elias, Jürgen Germann, Aaron Loh, Alexandre Boutet, Alaa Taha, Emily H.Y. Wong, Roohie Parmar, and Andres M. Lozano'}
+  - {kind: section, text: 'Introduction', at: '245'}
+  - {kind: section, text: 'The normative connectome', at: '246'}
+  - {kind: section, text: 'Applying normative connectomes to DBS: A brief overview of the literature', at: '249'}
+  - {kind: section, text: 'Normative vs. individual connectomes', at: '260'}
+  - {kind: section, text: 'Healthy vs. disease-specific normative connectomes', at: '261'}
+  - {kind: section, text: 'Structural vs. functional connectomes', at: '262'}
+  - {kind: section, text: 'Using normative connectomes in Lead-DBS: A “how-to” guide', at: '263'}
+  - {kind: section, text: 'Conclusion', at: '267'}
+  - {kind: section, text: 'References', at: '267'}
+  - {kind: chapter, number: 13, text: 'Investigating network effects of DBS with fMRI', at: '275'}
+  - {kind: authors, text: 'Robert Jech and Karsten Mueller'}
+  - {kind: section, text: 'Technical and safety issues', at: '276'}
+  - {kind: section, text: 'PD and DBS', at: '287'}
+  - {kind: section, text: 'Other disorders and DBS', at: '296'}
+  - {kind: section, text: 'Conclusion', at: '297'}
+  - {kind: section, text: 'Acknowledgment', at: '298'}
+  - {kind: section, text: 'References', at: '298'}
+  - {kind: chapter, number: 14, text: 'High-resolution resources and histological mesh tractography', at: '303'}
+  - {kind: authors, text: 'Eduardo Joaquim Lopes Alho, Erich Talamoni Fonoff, and Helmut Heinsen'}
+  - {kind: section, text: 'Introduction', at: '303'}
+  - {kind: section, text: 'Part I: Evolution of brain connectivity mapping', at: '304'}
+  - {kind: section, text: 'Part II: Histological mesh tractography', at: '313'}
+  - {kind: section, text: 'Conclusion', at: '319'}
+  - {kind: section, text: 'References', at: '320'}
+- page: ix
+  lines:
+  - {kind: chapter, number: 15, text: 'Using brain lesions to inform connectomic DBS', at: '325'}
+  - {kind: authors, text: 'Juho Joutsa and Michael D. Fox'}
+  - {kind: section, text: 'Introduction', at: '325'}
+  - {kind: section, text: 'Lesion-based localization', at: '326'}
+  - {kind: section, text: 'Connectivity-based localization', at: '328'}
+  - {kind: section, text: 'Lesion network mapping technique', at: '328'}
+  - {kind: section, text: 'Localization of treatment targets based on beneficial brain lesions', at: '330'}
+  - {kind: section, text: 'Using connectivity-based localization of symptoms to guide treatment', at: '331'}
+  - {kind: section, text: 'Relevance for treatment across etiologies', at: '333'}
+  - {kind: section, text: 'Summary', at: '335'}
+  - {kind: section, text: 'References', at: '335'}
+  - {kind: chapter, number: 16, text: 'Electrophysiological connectivity measures from deep brain stimulation (DBS)-targets in Parkinson’s disease and dystonia', at: '339'}
+  - {kind: authors, text: 'Roxanne Lofredi and Andrea A. Kühn'}
+  - {kind: section, text: 'The benefits of electrophysiological connectivity measures', at: '339'}
+  - {kind: section, text: 'Parkinson’s disease', at: '342'}
+  - {kind: section, text: 'Dystonia', at: '346'}
+  - {kind: section, text: 'Modulation of oscillatory power and connectivity by deep brain stimulation', at: '348'}
+  - {kind: section, text: 'Perspective: Electrophysiological read-out of DBS-effects and feed-back', at: '350'}
+  - {kind: section, text: 'Summary', at: '351'}
+  - {kind: section, text: 'References', at: '351'}
+  - {kind: part, label: PART IV, text: 'Applications of connectomic DBS'}
+  - {kind: chapter, number: 17, text: 'Mapping and predicting treatment response on a local level', at: '359'}
+  - {kind: authors, text: 'Till Anselm Dembek'}
+  - {kind: section, text: 'Introduction', at: '359'}
+  - {kind: section, text: 'Prerequisites and basics', at: '359'}
+  - {kind: section, text: 'Mapping DBS effects on a local level', at: '362'}
+  - {kind: section, text: 'Finding the sweetspot using voxel-based statistics', at: '365'}
+  - {kind: section, text: 'Predicting outcome from local DBS mapping', at: '370'}
+  - {kind: section, text: 'Guideline and conclusion', at: '373'}
+  - {kind: section, text: 'References', at: '374'}
+  - {kind: chapter, number: 18, text: 'Predicting treatment response based on DBS connectivity', at: '375'}
+  - {kind: authors, text: 'Andreas Horn'}
+  - {kind: section, text: 'Predicting effects of deep brain stimulation—From a local to global view', at: '375'}
+  - {kind: section, text: 'Calculating connectivity fingerprints using brain connectivity data', at: '376'}
+  - {kind: section, text: 'From connectivity fingerprints to models of optimal connectivity for effective DBS', at: '381'}
+  - {kind: section, text: 'The DBS network mapping approach: Identifying whole-brain network profiles predictive of DBS outcomes', at: '383'}
+- page: x
+  lines:
+  - {kind: section, text: 'Tract filtering: Which specific bundles mediate treatment effects?', at: '392'}
+  - {kind: section, text: 'Going above and beyond clinical treatment effects', at: '393'}
+  - {kind: section, text: 'A practical note', at: '398'}
+  - {kind: section, text: 'Conclusions and summary', at: '400'}
+  - {kind: section, text: 'References', at: '400'}
+  - {kind: chapter, number: 19, text: 'Connectomic DBS in Parkinson’s disease, essential tremor and dystonia', at: '405'}
+  - {kind: authors, text: 'Francisca Ferreira and Harith Akram'}
+  - {kind: section, text: 'Introduction', at: '405'}
+  - {kind: section, text: 'The connectivity of effective DBS in ET, PD and dystonia', at: '407'}
+  - {kind: section, text: 'Patient selection and outcome prediction', at: '416'}
+  - {kind: section, text: 'Toward a better understanding of the disease process', at: '420'}
+  - {kind: section, text: 'References', at: '423'}
+  - {kind: chapter, number: 20, text: 'Connectomic DBS in major depression', at: '433'}
+  - {kind: authors, text: 'Ki Sueng Choi and Helen Mayberg'}
+  - {kind: section, text: 'Deep brain stimulation in major depression', at: '433'}
+  - {kind: section, text: 'Deep brain stimulation targets for treatment-resistant depression', at: '434'}
+  - {kind: section, text: 'Subcallosal cingulate cortex deep brain stimulation', at: '435'}
+  - {kind: section, text: 'Evolution of subcallosal cingulate cortex deep brain stimulation: Anatomy-based to connectome-based targeting', at: '435'}
+  - {kind: section, text: 'Subcallosal cingulate region anatomical target location', at: '436'}
+  - {kind: section, text: 'Cohort 1: Anatomy-based targeting', at: '437'}
+  - {kind: section, text: 'Initiation of activation pathway analysis for subcallosal cingulate region deep brain stimulation', at: '438'}
+  - {kind: section, text: 'Identification of necessary activation pathways for the therapeutic effects', at: '440'}
+  - {kind: section, text: 'Cohort 2: Prospective connectome-based targeting approach', at: '441'}
+  - {kind: section, text: 'Cohort 3: Prospective connectome-based targeting with intraoperative real-time validation', at: '443'}
+  - {kind: section, text: 'Conclusion and outlook', at: '445'}
+  - {kind: section, text: 'References', at: '445'}
+  - {kind: chapter, number: 21, text: 'Connectomic deep brain stimulation in obsessive compulsive disorder', at: '449'}
+  - {kind: authors, text: 'Juan Carlos Baldermann'}
+  - {kind: section, text: 'Introduction', at: '449'}
+  - {kind: section, text: 'Connectomic deep brain stimulation for OCD, from past to present', at: '450'}
+  - {kind: section, text: 'Shifting paradigms in DBS for OCD—From focal targets to common target networks', at: '452'}
+  - {kind: section, text: 'Structural connectivity of effective DBS for OCD', at: '453'}
+  - {kind: section, text: 'A connectomic model of effective DBS for OCD', at: '458'}
+- page: xi
+  lines:
+  - {kind: section, text: 'Limitations and opportunities for connectomic DBS in OCD', at: '459'}
+  - {kind: section, text: 'References', at: '462'}
+  - {kind: chapter, number: 22, text: 'Fiber tractography-assisted deep brain stimulation surgery: Connectomics in the operating room', at: '465'}
+  - {kind: authors, text: 'Volker A. Coenen and Marco Reisert'}
+  - {kind: section, text: 'Introduction', at: '465'}
+  - {kind: section, text: 'Imaging prerequisites to perform tractographic DBS', at: '466'}
+  - {kind: section, text: 'Fiber tractography-assisted DBS for tremor', at: '467'}
+  - {kind: section, text: 'Tractography assisted DBS for depression and OCD', at: '471'}
+  - {kind: section, text: 'Conclusion and outlook', at: '475'}
+  - {kind: section, text: 'Conflict of Interest', at: '476'}
+  - {kind: section, text: 'References', at: '476'}
+  - {kind: chapter, number: 23, text: 'Investigating cognitive neuroscience concepts using connectomic DBS', at: '483'}
+  - {kind: authors, text: 'Friederike Irmen, Paul Krack, and Andrea A. Kühn'}
+  - {kind: section, text: 'DBS as a unique window to cognitive and affective networks', at: '484'}
+  - {kind: section, text: 'Connectomic DBS informing about cognitive and affective functions', at: '486'}
+  - {kind: section, text: 'Shortcomings, perspectives, and translational potential of connectomic DBS studying cognition and affect', at: '497'}
+  - {kind: section, text: 'Conclusion', at: '499'}
+  - {kind: section, text: 'References', at: '499'}
+  - {kind: chapter, number: 24, text: 'Combining invasive and noninvasive brain stimulation', at: '505'}
+  - {kind: authors, text: 'Shan H. Siddiqi and Michael D. Fox'}
+  - {kind: section, text: 'Introduction: Different tools for modulating the same circuitry', at: '505'}
+  - {kind: section, text: 'Noninvasive brain stimulation tools', at: '505'}
+  - {kind: section, text: 'Connectomic approaches', at: '513'}
+  - {kind: section, text: 'Conclusion', at: '519'}
+  - {kind: section, text: 'References', at: '519'}
+  - {kind: part, label: PART V, text: 'Outlook'}
+  - {kind: chapter, number: 25, text: 'Outlook: Towards personalized connectomic deep brain stimulation', at: '527'}
+  - {kind: authors, text: 'Nanditha Rajamani, Andreas Horn, and Barbara Hollunder'}
+  - {kind: section, text: 'Symptom-specific networks pave the path to personalized neuromodulation', at: '527'}
+  - {kind: section, text: 'Methodological concepts to personalize deep brain stimulation', at: '534'}
+  - {kind: section, text: 'The template approach', at: '537'}
+- page: xii
+  lines:
+  - {kind: section, text: 'The individualized template approach', at: '537'}
+  - {kind: section, text: 'The fully individualized approach', at: '538'}
+  - {kind: section, text: 'Conclusion', at: '539'}
+  - {kind: section, text: 'References', at: '539'}
+  - {kind: chapter, number: 26, text: 'Whole-brain modeling to predict optimal deep brain stimulation targeting', at: '543'}
+  - {kind: authors, text: 'Henrique M. Fernandes, Gustavo Deco, and Morten L. Kringelbach'}
+  - {kind: section, text: 'Introduction', at: '543'}
+  - {kind: section, text: 'Fingerprinting brain dynamics over space and time', at: '544'}
+  - {kind: section, text: 'Whole-brain computational modeling: Predicting controlled transitions between brain states', at: '547'}
+  - {kind: section, text: 'Brain computational modeling of deep brain stimulation', at: '550'}
+  - {kind: section, text: 'Synergizing brain stimulation', at: '553'}
+  - {kind: section, text: 'Conclusions', at: '556'}
+  - {kind: section, text: 'References', at: '557'}
+  - {kind: front, text: 'Index', at: '561'}

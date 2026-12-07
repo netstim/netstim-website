@@ -75,6 +75,19 @@ function showImage(step) {
   image.alt = link.querySelector('img')?.alt || label;
   image.src = link.href;
   caption.textContent = label;
+  // a journal cover names the article it belongs to (layouts/_partials/cover.html)
+  let article = null;
+  try { article = JSON.parse(link.dataset.article || 'null'); } catch { /* the caption alone */ }
+  if (article?.url) {
+    const paper = document.createElement('span');
+    paper.className = 'image-dialog__paper';
+    const to = document.createElement('a');
+    to.href = article.url;
+    to.rel = 'noopener';
+    to.textContent = article.title;
+    paper.append(to, [article.by, article.year].filter(Boolean).map(text => ` · ${text}`).join(''));
+    caption.append(paper);
+  }
   controls.hidden = links.length < 2;
   position.textContent = `${active + 1} / ${links.length}`;
 }

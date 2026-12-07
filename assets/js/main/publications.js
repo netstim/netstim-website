@@ -1,6 +1,7 @@
-// Publications (layouts/_partials/bibliography.html): two views ("Selected" and "All"), switched from the top
-// tab bar or the "All N publications" button at the end of Selected.
-// Opening a topic (?topic=…), ?view=all, or a direct paper anchor (#zp-ID-…) switches straight to All.
+// Publications (layouts/_partials/bibliography.html): three views ("Selected", "All" and "Metrics"), switched
+// from the top tab bar or the "All N publications" button at the end of Selected.
+// Opening a topic (?topic=…), ?view=all, or a direct paper anchor (#zp-ID-…) switches straight to All;
+// ?view=metrics opens Metrics (its charts and network are drawn by assets/js/publications-metrics.js).
 // In All, the topic select narrows papers to one topic and the filter box matches every typed word against
 // title, authors, journal and year; empty years hide automatically.
 const pageRoot = document.querySelector('[data-pub-page]');
@@ -9,6 +10,7 @@ if (pageRoot) {
   const openAllBtn = pageRoot.querySelector('[data-bib-open-all]');
   const selectedPanel = pageRoot.querySelector('[data-bib-panel="selected"]');
   const allPanel = pageRoot.querySelector('[data-bib-panel="all"]');
+  const metricsPanel = pageRoot.querySelector('[data-bib-panel="metrics"]');
   const bibliography = pageRoot.querySelector('[data-bibliography]');
 
   const input = bibliography.querySelector('[data-bib-filter]');
@@ -34,7 +36,10 @@ if (pageRoot) {
     const rawTopic = params.get('topic') || '';
     const topic = known.includes(rawTopic) ? rawTopic : '';
     const hasHashRow = location.hash.length > 1 && Boolean(bibliography.querySelector(`#${CSS.escape(decodeURIComponent(location.hash.slice(1)))}`));
-    const view = (params.get('view') === 'all' || Boolean(topic) || hasHashRow || !selectedPanel) ? 'all' : 'selected';
+    const asked = params.get('view');
+    const view = (topic || hasHashRow) ? 'all'
+      : (asked === 'metrics' && metricsPanel) ? 'metrics'
+      : (asked === 'all' || !selectedPanel) ? 'all' : 'selected';
     return { view, topic };
   };
 
@@ -47,18 +52,21 @@ if (pageRoot) {
       url.searchParams.delete('view');
     } else {
       url.searchParams.delete('topic');
-      if (view === 'all') url.searchParams.set('view', 'all');
-      else url.searchParams.delete('view');
+      if (view === 'selected') url.searchParams.delete('view');
+      else url.searchParams.set('view', view);
     }
+    // a paper's anchor belongs to All: it must not bring that view back after the reader has chosen another
+    url.hash = '';
     history.pushState(null, '', url);
   };
 
   const applyView = () => {
-    const showAll = view === 'all' || !selectedPanel;
-    if (selectedPanel) selectedPanel.hidden = showAll;
-    allPanel.hidden = !showAll;
+    const now = (view === 'metrics' && metricsPanel) ? 'metrics' : (view === 'all' || !selectedPanel) ? 'all' : 'selected';
+    if (selectedPanel) selectedPanel.hidden = now !== 'selected';
+    allPanel.hidden = now !== 'all';
+    if (metricsPanel) metricsPanel.hidden = now !== 'metrics';
     for (const btn of switchBtns) {
-      const active = btn.dataset.bibView === (showAll ? 'all' : 'selected');
+      const active = btn.dataset.bibView === now;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     }
@@ -92,7 +100,7 @@ if (pageRoot) {
       const next = btn.dataset.bibView;
       if (next === view) return;
       view = next;
-      if (view === 'selected') {
+      if (view !== 'all') {
         topic = '';
         input.value = '';
       }

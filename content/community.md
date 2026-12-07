@@ -35,12 +35,11 @@ cards:
   url: '@root@stimu-latte/'
 - title: Stimulating Brains
   kicker: Podcast and talk series on neuromodulation
-  text: A podcast and talk series hosted by Andreas Horn, with interviews about the past, present, and future of neuromodulation and talks by senior colleagues and rising stars in the field.
+  text: A podcast and a talk series hosted by the lab and its alumni, with interviews about the past, present, and future of neuromodulation and talks by senior colleagues and rising stars in the field.
   brief: false
   image: media/a473d51a1584-StimBrains_Logo_Vertical_Portfolio_transparentBG-1536x676.png
   ground: plate
   facts:
-  - {icon: user, label: Host, person: Andreas Horn}
   - {icon: link, label: Website, text: stimulatingbrains.org, url: 'https://www.stimulatingbrains.org'}
   # TODO(netstim): the newest episodes (number, guest, date, link) and where to listen (Spotify, Apple
   # Podcasts, YouTube). The page can list them like the Stimu-Latte sessions once they are entered here.

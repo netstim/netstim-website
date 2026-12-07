@@ -1,0 +1,13 @@
+{{- /* One journal cover (an entry of data/covers.yaml) as a link: a click opens the picture in the image viewer
+       (assets/js/main/gallery.js). A cover that names its `article` carries it along (`data-article`): the
+       viewer prints it under the picture with a link to the article, and where the pointer or the keyboard
+       rests on the cover a box beside it shows the same (assets/js/main/covers.js, with the markup of
+       cover-note.html, which the page must hold once).
+       The article's year is left out where the cover's title (the issue) already says it.
+       Takes: `cover`, the picture's `width` and `sizes`, and `skip` (true: not a stop for the Tab key). */ -}}
+{{- $c := .cover -}}
+{{- $name := $c.title -}}
+{{- with $c.article }}{{ $name = printf "%s. Cover for: %s" $c.title .title }}{{ end -}}
+<a href="{{ $c.full | relURL }}" data-lightbox data-caption="{{ $c.title }}" aria-label="{{ $name }}"
+  {{- with $c.article }} data-article="{{ dict "title" .title "by" (.authors | default "") "year" (cond (in $c.title (string .year)) "" (string (.year | default ""))) "in" $c.title "url" .url | jsonify }}"{{ end }}
+  {{- if .skip }} tabindex="-1"{{ end }}>{{ partial "picture.html" (dict "src" $c.image "alt" "" "width" .width "sizes" .sizes "original" $c.full) }}</a>

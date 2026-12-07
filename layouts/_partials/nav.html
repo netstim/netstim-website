@@ -36,7 +36,6 @@
               {{ $out := hasPrefix $to "http" }}
               <li><a class="nav-sub__link" href="{{ $to }}"{{ if eq $here $to }} aria-current="page"{{ end }}{{ if $out }} rel="noopener"{{ end }}>
                 <span class="nav-sub__title">{{ .title }}{{ if $out }}{{ partial "icon.html" "external" }}{{ end }}</span>
-                {{ with .text }}<span class="nav-sub__text">{{ . }}</span>{{ end }}
               </a></li>
             {{ end }}
           </ul>

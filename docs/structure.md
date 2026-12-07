@@ -9,12 +9,13 @@ hosts without `.htaccess` (the GitHub Pages preview).
 
 | Menu | Page | Address | File |
 | --- | --- | --- | --- |
-| (logo) | Home | `/` | `content/_index.md`, `layouts/home.html` |
+| (logo) | Home | `/` | `content/_index.md`, `layouts/home.html` (the page itself: `layouts/_partials/home-main.html`) |
+| | Home as a scrollable story (a draft until the owner has chosen; not in the menu, the search, the sitemap or the feed) | `/story/` | `story:` in `content/_index.md`, `content/story.md`, `layouts/story.html`, `layouts/_partials/home-story.html`, `assets/css/story.css`, `assets/js/home-story.js`, `assets/js/story/gl.js` (the three pictures drawn in the browser), `assets/js/story/campus.js` (the campus from a moving view) and `assets/js/story/player.js` (the podcast player); their data, the pictures of the symptom circuits, the stills, the campus (a drawing and the same as numbers), the podcast's and the journal club's logos are `assets/media/story-*`, the newspapers' masthead is `assets/media/the-spark.svg`, the guests' portraits and what the player plays and shows are `assets/media/podcast/`, with `data/story_circuits.json` (the point of view of those pictures), `data/book_contents.yaml` (the pages the book opens to) and `data/story_script.json` (the letters of the handwritten line), all made by `scripts/story/` (see its README) |
 | Research | Overview (themes: a figure, the question, key papers, people) | `/research/` | `content/research.md`, `layouts/_partials/research-overview.html` |
 | | Deep Brain Stimulation | `/research/deep-brain-stimulation/` | `content/research--deep-brain-stimulation.md`, `layouts/_partials/research-topic.html` |
 | | Normative Connectomes | `/research/normative-connectomes/` | `content/research--normative-connectomes.md` |
 | | Lead-DBS (the method; downloads are on Resources) | `/research/lead-dbs/` | `content/research--lead-dbs.md` |
-| Publications | Papers | `/publications/` | `content/publications.md`, `data/publications.yaml` (journal covers: `data/covers.yaml`, shown on Home) |
+| Publications | Papers | `/publications/` | `content/publications.md`, `data/publications.yaml` (journal covers: `data/covers.yaml`, shown on Home and beside the title here, each with the `article` it belongs to; `layouts/_partials/cover.html`, `cover-note.html` and `assets/js/main/covers.js` show that article beside a cover; the Metrics view: `data/publication_metrics.json` and `assets/data/publication-network.json`, written by `scripts/publications/fetch_metrics.py`) |
 | | Posters | `/publications/posters/` | `content/publications--posters.md`, `data/poster_list.yaml` |
 | | Talks | `/publications/talks/` | `content/publications--talks.md`, `data/videos.yaml` |
 | | Book | `/book/` | `content/book.md`, `data/book.yaml` |

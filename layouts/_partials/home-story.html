@@ -1,0 +1,361 @@
+{{- /* Home as a scrollable story (TEMPORARY, until the owner has chosen; see `view` and `story` in
+       content/_index.md). A step is its words and one thing to look at; the steps, in order:
+         the opening          `hero`: the name, the place, its sentences and links, one of its photos
+         `story.steps`        what the lab asks and how it answers. A step shows a picture (`image`), a film
+                              that the scroll moves through (`film`), nothing but its words (`question`), or
+                              one of the three pictures drawn live (`live`: focus, connectome, circuits)
+         the journal covers   `covers` and data/covers.yaml
+         the book             `book`: its cover, which opens to its Contents (data/book_contents.yaml)
+         the news             `news`: the three newest posts, as newspapers on a desk
+         the podcast          `story.podcast`: its logo and some of its guests
+         the journal club     `story.latte`: its logo, in parts
+         the people           `people`: its words and links, one of its photos
+         the place            `story.place`: a drawing of the campus
+       In the markup a step is its words followed by its picture, so the page reads in order. That is also
+       what is shown without scripts, under reduced motion and in a window too low: each text beside its
+       picture (under it on a phone). Where there is room, assets/js/home-story.js sets `is-live` on the
+       section, and assets/css/story.css then makes every picture a layer that fills the window under the
+       header and stays there, while the words pass over it; the script shows each layer with the scroll
+       and runs what happens in it. `data-len` is how long a step lasts, in percent of the window's height. */ -}}
+{{- $p := . -}}
+{{- $s := $p.story -}}
+{{- $arrow := partial "icon.html" "arrow" -}}
+{{- $external := partial "icon.html" "external" -}}
+{{- $sizes := "(max-width: 899px) 100vw, 60vw" -}}
+{{- /* What the live pictures are drawn from. The atlas and the connectome are streamlines and surfaces; the
+       symptom circuits are a sheet of flat pictures with a note of the view they were taken from
+       (data/story_circuits.json), because that atlas must not be published: scripts/story/README.md. */ -}}
+{{- $circuits := hugo.Data.story_circuits -}}
+{{- if not $circuits }}{{ errorf "home story: data/story_circuits.json is missing (scripts/story/draw_circuits.py writes it)" }}{{ end -}}
+{{- $data := dict -}}
+{{- range $name, $file := dict "focus" "media/story-focus.bin" "circuits" $circuits.image "connectome" "media/story-connectome-a.bin" "more" "media/story-connectome-b.bin" -}}
+  {{- $r := resources.Get $file -}}
+  {{- if not $r }}{{ errorf "home story: %s is missing (scripts/story/README.md says which script writes it)" $file }}{{ end -}}
+  {{- $data = merge $data (dict $name ($r | fingerprint).RelPermalink) -}}
+{{- end -}}
+<section class="story" aria-labelledby="hero-h" data-story data-live-focus="{{ $data.focus }}" data-live-circuits="{{ $data.circuits }}" data-live-view="{{ dict "view" $circuits.view "rect" $circuits.rect "groups" $circuits.groups | jsonify }}" data-live-connectome="{{ $data.connectome }}" data-live-more="{{ $data.more }}">
+  <div class="story__grid">
+    {{ with $p.hero }}
+    <div class="story-step wrap story-step--opening" data-story-step="picture" data-len="115">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h1 id="hero-h"><span class="home-intro__name">{{ .title }}</span>{{ with .place }}<span class="sr-only">, </span><span class="home-intro__place">{{ . }}</span>{{ end }}</h1>
+        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        {{ with .links }}<ul class="home-links btn-row">{{ range . }}<li><a class="text-action" href="{{ partial "url.html" .url }}">{{ .label }} {{ $arrow }}</a></li>{{ end }}</ul>{{ end }}
+      </div></div></div>
+      {{ with partial "inline/story-photo.html" .photos }}{{ partial "inline/story-figure.html" (dict "m" . "class" "story-media--half" "sizes" $sizes "eager" true) }}{{ end }}
+    </div>
+    {{ end }}
+
+    {{ range $s.steps }}
+    {{- $kind := cond (isset . "film") "film" (cond (isset . "live") "live" (cond (default false .question) "question" "picture")) -}}
+    {{- $len := index (dict "film" 260 "question" 210 "picture" 150 "live" (index (dict "focus" 240 "connectome" 270 "circuits" 320) (.live | default "focus"))) $kind -}}
+    <div class="story-step wrap{{ if eq $kind "film" }} story-step--card{{ else if eq $kind "question" }} story-step--question story-step--night{{ else if eq $kind "live" }} story-step--night{{ end }}" data-story-step="{{ $kind }}" data-len="{{ $len }}">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        {{- /* a question's second line, in handwriting: live, it is written out after the first, and the
+               rest comes after it */ -}}
+        {{ with .tagline }}{{ partial "inline/story-script.html" . }}{{ end }}
+        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        {{- /* the names of what the circuits' picture shows; the script gives each its color (the atlas's
+               own) and lights it as its tract appears */ -}}
+        {{ if eq .live "circuits" }}<ul class="story-legend" data-story-legend>{{ range $circuits.groups }}<li data-color="{{ range .color }}{{ math.Round (mul . 255) }} {{ end }}"><i></i>{{ .name }}</li>{{ end }}</ul>{{ end }}
+        {{ with .links }}<ul class="home-links btn-row">{{ range . }}{{ $href := partial "url.html" .url }}{{ $out := hasPrefix $href "http" }}<li><a class="text-action" href="{{ $href }}"{{ if $out }} rel="noopener"{{ end }}>{{ .label }}{{ if $out }}<span class="sr-only"> (another site)</span> {{ $external }}{{ else }} {{ $arrow }}{{ end }}</a></li>{{ end }}</ul>{{ end }}
+      </div></div></div>
+      {{ if eq $kind "question" -}}
+      <div class="story-media story-media--night" data-story-media></div>
+      {{- else -}}
+      {{ partial "inline/story-figure.html" (dict "m" . "class" (index (dict "film" "story-media--film" "live" "story-media--live" "picture" "story-media--half") $kind) "sizes" $sizes) }}
+      {{- end }}
+    </div>
+    {{ end }}
+
+    {{ with $p.covers }}
+    {{- /* The journal covers (data/covers.yaml), newest first. Live, they fly in from the depth of the page
+           and settle into a wall; a click opens a cover in the image viewer (assets/js/main/gallery.js), and
+           a cover under the pointer names its article in a box beside it (cover.html). */ -}}
+    <div class="story-step wrap story-step--covers" data-story-step="covers" data-len="260">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        {{ with .lede }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        {{ with .link }}<ul class="home-links btn-row"><li><a class="text-action" href="{{ partial "url.html" .url }}">{{ .label }} {{ $arrow }}</a></li></ul>{{ end }}
+      </div></div></div>
+      <div class="story-media story-media--covers" data-story-media>
+        <ul class="story-covers gallery" aria-label="Journal covers" data-story-covers>
+          {{ range hugo.Data.covers }}
+          <li>{{ partial "cover.html" (dict "cover" . "width" 360 "sizes" "(max-width: 899px) 22vw, 160px") }}</li>
+          {{ end }}
+        </ul>
+        {{ partial "cover-note.html" . }}
+      </div>
+    </div>
+    {{ end }}
+
+    {{ with $p.book }}
+    {{- /* The book. Its cover opens to a title page and to its Contents, pages v to xii as printed
+           (data/book_contents.yaml). A leaf is a sheet with a front and a back; as a plain page the leaves
+           lie side by side in a row that scrolls sideways. Live, the scroll opens the book and goes on;
+           the reader leafs through it with a click on a page, the arrow keys or the buttons under it
+           (shown live only), of which the cross goes on to the next step. */ -}}
+    {{- $pages := hugo.Data.book_contents.pages -}}
+    {{- $href := partial "url.html" .url -}}
+    <div class="story-step wrap story-step--book" data-story-step="book" data-len="270">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        {{ with .lede }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        <ul class="home-links btn-row"><li><a class="text-action" href="{{ $href }}">{{ .link }} {{ $arrow }}</a></li></ul>
+      </div></div></div>
+      <div class="story-media story-media--book" data-story-media>
+        <div class="story-book" role="group" aria-label="{{ $s.book.contents }}" tabindex="0" data-story-book>
+          <div class="story-leaf" data-story-leaf>
+            <div class="story-leaf__face story-leaf__face--cover">{{ partial "picture.html" (dict "src" .image "alt" "Cover of the book" "width" 900 "sizes" "(max-width: 899px) 90vw, 46vw") }}</div>
+            <div class="story-leaf__face story-leaf__face--back story-page story-page--title">
+              <p class="story-page__name">{{ .title }}</p>
+              {{ with $s.book.editor }}<p class="story-page__by">{{ . }}</p>{{ end }}
+              {{ with $s.book.imprint }}<p class="story-page__imprint">{{ . }}</p>{{ end }}
+            </div>
+          </div>
+          {{ range $i := seq 0 2 (sub (len $pages) 1) }}
+          <div class="story-leaf" data-story-leaf>
+            <div class="story-leaf__face story-page">{{ partial "inline/story-page.html" (index $pages $i) }}</div>
+            {{ with index $pages (add $i 1) }}<div class="story-leaf__face story-leaf__face--back story-page">{{ partial "inline/story-page.html" . }}</div>{{ end }}
+          </div>
+          {{ end }}
+          {{- /* the last leaf stays: where to go on from here */ -}}
+          <div class="story-leaf story-leaf--end" data-story-leaf>
+            <div class="story-leaf__face story-page story-page--title">
+              <p class="story-page__name">{{ .title }}</p>
+              {{ with .lede }}<p class="story-page__by">{{ . }}</p>{{ end }}
+              <p class="story-page__imprint"><a class="text-action" href="{{ $href }}">{{ .link }} {{ $arrow }}</a></p>
+            </div>
+          </div>
+        </div>
+        <div class="story-book__bar" data-story-bookbar>
+          <button type="button" class="icon-button" data-story-leafs="-1" aria-label="Page back">{{ $arrow }}</button>
+          <span class="story-book__count" data-story-count></span>
+          <button type="button" class="icon-button" data-story-leafs="1" aria-label="Next page">{{ $arrow }}</button>
+          <button type="button" class="icon-button story-book__close" data-story-skip aria-label="Close the book and go on">{{ partial "icon.html" "close" }}</button>
+        </div>
+      </div>
+    </div>
+    {{ end }}
+
+    {{ with $p.news }}
+    {{- /* The news: the three newest posts, each as a newspaper's front page with its headline, its day, its
+           first picture and its first sentences. They are taken from the posts at every build, so a new post
+           is the top paper from then on. Live, the papers land on a desk one after the other, the newest
+           last and on top. The masthead is the paper's name: as its lettering if there is one
+           (`story.news.logo`, a vector whose viewBox gives its size), in type otherwise. */ -}}
+    {{- $mast := dict -}}
+    {{- with $s.news.logo -}}
+      {{- with resources.Get . -}}
+        {{- $box := index (findRESubmatch `viewBox="0 0 ([0-9.]+) ([0-9.]+)"` .Content 1) 0 -}}
+        {{- $mast = dict "url" (. | fingerprint).RelPermalink "width" (index $box 1) "height" (index $box 2) -}}
+      {{- else }}{{ errorf "home story: no masthead %q in assets/" . }}{{ end -}}
+    {{- end -}}
+    <div class="story-step wrap story-step--news story-step--card" data-story-step="news" data-len="250">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        {{ with .lede }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        {{ with .link }}<ul class="home-links btn-row"><li><a class="text-action" href="{{ partial "url.html" .url }}">{{ .label }} {{ $arrow }}</a></li></ul>{{ end }}
+      </div></div></div>
+      <div class="story-media story-media--news" data-story-media>
+        <ol class="story-papers" aria-label="The newest posts" data-story-papers>
+          {{ range first 3 (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+          {{- $img := "" -}}
+          {{- with findRESubmatch `<netstim-image data='([^']*)'` (string .RawContent) 1 }}{{ $img = transform.Unmarshal (htmlUnescape (index (index . 0) 1)) }}{{ end -}}
+          {{- $text := "" -}}
+          {{- range findRE `(?s)<p>.*?</p>` (string .RawContent) 4 }}{{ $text = printf "%s %s" $text (. | plainify | htmlUnescape) }}{{ end -}}
+          {{- if not (strings.TrimSpace $text) }}{{ $text = .Plain }}{{ end -}}
+          <li class="story-paper"><a href="{{ .RelPermalink }}">
+            <span class="story-paper__head">{{ if $mast }}<img class="story-paper__mark" src="{{ $mast.url }}" alt="{{ $s.news.masthead }}" width="{{ $mast.width }}" height="{{ $mast.height }}">{{ else }}<span class="story-paper__name">{{ $s.news.masthead | default "News" }}</span>{{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday, January 2, 2006" }}</time></span>
+            <span class="story-paper__title">{{ .Title }}</span>
+            {{ with $img }}<span class="story-paper__picture">{{ partial "picture.html" (dict "src" .src "alt" "" "width" 600 "sizes" "(max-width: 899px) 60vw, 380px" "original" .original) }}</span>{{ end }}
+            <span class="story-paper__text">{{ strings.TrimSpace $text | truncate 640 }}</span>
+          </a></li>
+          {{ end }}
+        </ol>
+      </div>
+    </div>
+    {{ end }}
+
+    {{ with $s.podcast }}
+    {{- /* The podcast and talk series: its words are the Community page's card of the same title (said once,
+           there); here its logo, redrawn as a vector (scripts/story/trace_logo.py: live, the cable runs from
+           the lamp to the plug and the lamp goes on), and some of the podcast's guests. A guest with an
+           `episode` is a link to that episode's page at the podcast's site; with scripts, choosing it plays
+           the episode on this page (assets/js/story/player.js: the player's markup is the <template>
+           below, and what it plays is the file beside the guest's portrait that
+           scripts/story/podcast_episodes.py writes). */ -}}
+    {{- $play := partial "icon.html" "play" -}}
+    {{- $say := .player | default dict -}}
+    {{- $card := index (where (site.GetPage "/community").Params.cards "title" .title) 0 -}}
+    {{- if not $card }}{{ errorf "home story: content/community.md has no card titled %q" .title }}{{ end -}}
+    <div class="story-step wrap story-step--podcast" data-story-step="podcast" data-len="300">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        <p class="story-step__text">{{ $card.text }}</p>
+        <ul class="home-links btn-row"><li><a class="text-action" href="{{ $card.url }}" rel="noopener">{{ .link | default "Listen" }}<span class="sr-only"> (another site)</span> {{ $external }}</a></li></ul>
+      </div></div></div>
+      <div class="story-media story-media--podcast" data-story-media>
+        <div class="story-podcast">
+          {{ with .logo }}{{ with resources.Get . }}<div class="story-podcast__logo" data-story-logo>{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no logo %q in assets/" . }}{{ end }}{{ end }}
+          <ul class="story-guests" aria-label="Some of the podcast’s guests" data-story-guests>
+            {{ range .guests }}
+            {{- $face := partial "picture.html" (dict "src" .image "alt" "" "width" 96 "sizes" "96px") -}}
+            {{- $file := printf "%s.json" (strings.TrimSuffix (path.Ext .image) .image) -}}
+            <li class="story-guest">
+              {{- if .episode -}}
+              {{- $data := resources.Get $file -}}
+              {{- if not $data }}{{ errorf "home story: %s is missing (scripts/story/podcast_episodes.py writes it)" $file }}{{ end -}}
+              <a href="{{ .episode }}" rel="noopener" data-story-episode="{{ ($data | fingerprint).RelPermalink }}" data-story-guest="{{ .name }}"><span class="story-guest__face">{{ $face }}<span class="story-guest__play">{{ $play }}<span>{{ $say.play | default "Play episode" }}</span></span></span><span>{{ .name }}</span></a>
+              {{- else -}}
+              {{ $face }}<span>{{ .name }}</span>
+              {{- end -}}
+            </li>
+            {{ end }}
+          </ul>
+          <template data-story-player>
+            <aside class="story-player" aria-label="{{ $say.label | default "Podcast player" }}">
+              <div class="story-player__head">
+                <img class="story-player__face" data-player-face alt="" width="40" height="40">
+                <p class="story-player__title"><strong data-player-guest></strong><span data-player-episode></span></p>
+                <button type="button" class="icon-button" data-player-fold aria-expanded="true" aria-label="{{ $say.transcript | default "Transcript" }}">{{ partial "icon.html" "chevron" }}</button>
+                <button type="button" class="icon-button" data-player-close aria-label="{{ $say.close | default "Close the player" }}">{{ partial "icon.html" "close" }}</button>
+              </div>
+              <div class="story-player__lines" data-player-lines data-player-host="{{ $say.host | default "Host" }}" role="group" aria-label="{{ $say.transcript | default "Transcript" }}" tabindex="0"></div>
+              <div class="story-player__frame" data-player-frame></div>
+              <p class="story-player__note">{{ $say.note }} <a data-player-page href="{{ $card.url }}" rel="noopener">{{ $say.page | default "Episode page" }}<span class="sr-only"> (another site)</span></a></p>
+            </aside>
+          </template>
+        </div>
+      </div>
+    </div>
+    {{ end }}
+
+    {{ with $s.latte }}
+    {{- /* The journal club: its words are the Community page's card of the same title; its picture is the
+           club's logo, redrawn as vectors in parts (scripts/story/trace_latte.py), as a plain page put
+           together as the logo is. Live, the logo's tan ground fills the window and the scroll brings the
+           parts in: the cup, the coffee, the brain in the foam, the electrode, the lettering. */ -}}
+    {{- $card := index (where (site.GetPage "/community").Params.cards "title" .title) 0 -}}
+    {{- if not $card }}{{ errorf "home story: content/community.md has no card titled %q" .title }}{{ end -}}
+    <div class="story-step wrap story-step--latte story-step--card" data-story-step="latte" data-len="250">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        <p class="story-step__text">{{ $card.text }}</p>
+        <ul class="home-links btn-row"><li><a class="text-action" href="{{ partial "url.html" $card.url }}">{{ .link | default .title }} {{ $arrow }}</a></li></ul>
+      </div></div></div>
+      <div class="story-media story-media--latte" data-story-media>
+        <div class="story-latte" role="img" aria-label="{{ .alt }}" data-story-latte>
+          {{ with resources.Get .name }}<div class="story-latte__name">{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no lettering %q in assets/" .name }}{{ end }}
+          {{ with resources.Get .cup }}<div class="story-latte__cup">{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no cup %q in assets/" .cup }}{{ end }}
+        </div>
+      </div>
+    </div>
+    {{ end }}
+
+    {{ with $p.people }}
+    <div class="story-step wrap" data-story-step="picture" data-len="150">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2><span class="home-people__title">{{ .title }}</span>{{ with .subtitle }}<span class="sr-only"> — </span><span class="home-people__subtitle">{{ . }}</span>{{ end }}</h2>
+        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        <ul class="home-links btn-row">
+          {{ range .links }}<li><a class="text-action" href="{{ partial "url.html" .url }}">{{ .label }} {{ $arrow }}</a></li>{{ end }}
+          {{ with hugo.Data.contact.email }}<li><a class="text-action" href="mailto:{{ . }}">Email us {{ $arrow }}</a></li>{{ end }}
+        </ul>
+      </div></div></div>
+      {{ with partial "inline/story-photo.html" .photos }}{{ partial "inline/story-figure.html" (dict "m" . "class" "story-media--half" "sizes" $sizes) }}{{ end }}
+    </div>
+    {{ end }}
+
+    {{ with $s.place }}
+    {{- /* The place: a line drawing of the campus, made from OpenStreetMap's building outlines by
+           scripts/story/draw_campus.py. Live, the scroll draws it, building by building, while the view
+           comes round and closer: the script draws that itself from the buildings as numbers (the file
+           beside the drawing, same name, .json; assets/js/story/campus.js), and where it cannot, the
+           scroll draws this drawing's lines. */ -}}
+    {{- $numbers := resources.Get (printf "%s.json" (strings.TrimSuffix (path.Ext .drawing) .drawing)) -}}
+    <div class="story-step wrap story-step--place" data-story-step="place" data-len="200">
+      <div class="story-step__track" data-story-track><div class="story-step__hold"><div class="story-step__words" data-story-words>
+        <h2>{{ .title }}</h2>
+        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
+      </div></div></div>
+      <figure class="story-media story-media--place" data-story-media>
+        {{ with resources.Get .drawing }}<div class="story-drawing" role="img" aria-label="{{ $s.place.alt }}" data-story-drawing{{ with $numbers }} data-story-campus="{{ (. | fingerprint).RelPermalink }}"{{ end }}>{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no drawing %q in assets/" .drawing }}{{ end }}
+        <figcaption>{{ .caption }} <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></figcaption>
+      </figure>
+    </div>
+    {{ end }}
+  </div>
+</section>
+
+{{- /* A line in handwriting. Each word is a drawing of the single-line letters in data/story_script.json
+       (scripts/story/script_letters.py), one path for each line of a letter, in the order a hand writes
+       them; the page's script draws them with the scroll. The drawings are for the eye: the text itself
+       stands beside them for screen readers. A text with a letter that the data do not have is set in
+       type instead. */ -}}
+{{ define "_partials/inline/story-script.html" }}
+{{- $say := . -}}
+{{- $font := hugo.Data.story_script -}}
+{{- $text := replace $say "…" "..." -}}
+{{- $ok := not (not $font) -}}
+{{- $top := 0.0 -}}
+{{- $bottom := 0.0 -}}
+{{- range split (replace $text " " "") "" -}}
+  {{- with index $font.glyphs . }}{{ $top = math.Min $top .top }}{{ $bottom = math.Max $bottom .bottom }}{{ else }}{{ $ok = false }}{{ end -}}
+{{- end -}}
+<p class="story-step__tagline" data-story-tagline>
+{{- if $ok -}}
+<span class="sr-only">{{ $say }}</span><span class="story-script" aria-hidden="true">
+{{- $pad := 50.0 -}}
+{{- $high := add (sub $bottom $top) (mul 2 $pad) -}}
+{{- range split $text " " }}{{ with . -}}
+  {{- $x := 0.0 -}}
+  {{- $paths := slice -}}
+  {{- range split . "" -}}
+    {{- $glyph := index $font.glyphs . -}}
+    {{- range $glyph.strokes }}{{ $paths = $paths | append (dict "d" . "x" $x) }}{{ end -}}
+    {{- $x = add $x $glyph.adv -}}
+  {{- end -}}
+  {{- $across := add $x (mul 2 $pad) }} <svg viewBox="{{ sub 0 $pad }} {{ sub $top $pad }} {{ $across }} {{ $high }}" width="{{ div $across $font.em }}em" height="{{ div $high $font.em }}em" focusable="false">{{ range $paths }}<path d="{{ .d }}"{{ if .x }} transform="translate({{ .x }} 0)"{{ end }}/>{{ end }}</svg>
+{{- end }}{{ end -}}
+</span>
+{{- else }}{{ $say }}{{ end -}}
+</p>
+{{ end }}
+
+{{- /* A page of the book's Contents (data/book_contents.yaml): its lines as printed, each of its kind, with
+       the page it points to at the right, and the page's own number at the foot. */ -}}
+{{ define "_partials/inline/story-page.html" }}
+{{- range .lines -}}
+<p class="story-toc story-toc--{{ .kind }}">{{ with .label }}<span class="story-toc__label">{{ . }}</span> {{ end }}{{ with .number }}<span class="story-toc__number">{{ . }}.</span> {{ end }}<span class="story-toc__text">{{ .text }}</span>{{ with .at }} <span class="story-toc__at">{{ . }}</span>{{ end }}</p>
+{{- end -}}
+<p class="story-page__folio">{{ .page }}</p>
+{{ end }}
+
+{{- /* Of a list of photos, the one for the story: the first that is not marked `tall: false`. A half picture
+       is a tall frame (about square), which would cut the ends off a wide group photo. */ -}}
+{{ define "_partials/inline/story-photo.html" }}
+{{- $pick := false -}}
+{{- range . }}{{ if and (not $pick) (ne .tall false) }}{{ $pick = . }}{{ end }}{{ end -}}
+{{- return $pick -}}
+{{ end }}
+
+{{- /* A step's picture: the frame and an optional caption. A picture fills its frame, so its edges may be cut
+       (`focus` says which part stays in view); one marked `whole: true` is fitted into the frame instead. A `film` lies over its still, unloaded and hidden,
+       until the script takes it up; it is never played, the scroll moves through it. A `live` picture is
+       its still until the script draws it (and for good where it cannot). */ -}}
+{{ define "_partials/inline/story-figure.html" }}
+{{- $m := .m -}}
+<figure class="story-media {{ .class }}" data-story-media{{ with $m.live }} data-story-live="{{ . }}"{{ end }}>
+  <div class="story-frame{{ if or $m.live $m.whole }} story-frame--whole{{ end }}{{ if $m.live }} story-frame--dark{{ end }}{{ range split ($m.focus | default "") " " }}{{ with . }} story-frame--{{ . }}{{ end }}{{ end }}">
+    {{- partial "picture.html" (dict "src" $m.image "alt" $m.alt "width" 1200 "sizes" .sizes "eager" (default false .eager)) -}}
+    {{- with $m.film -}}
+    {{- $film := resources.Get . -}}
+    {{- if not $film }}{{ errorf "home story: no film %q in assets/" . }}{{ end -}}
+    <video class="story-frame__video" src="{{ $film.RelPermalink }}"{{ with $m.film_wide }}{{ with resources.Get . }} data-story-wide="{{ .RelPermalink }}"{{ else }}{{ errorf "home story: no film %q in assets/" . }}{{ end }}{{ end }} muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-story-video hidden></video>
+    {{- end -}}
+  </div>
+  {{ with $m.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+{{ end }}

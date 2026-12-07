@@ -1,15 +1,30 @@
-{{- /* The publications (data/publications.yaml, the lab's Zotero library). One page in two views, on one
+{{- /* The publications (data/publications.yaml, the lab's Zotero library). One page in three views, on one
        grid: a narrow column at the left (240px: the figure in Selected, the sticky year numeral in All, as on
-       News) and the paper at the right, so every title and the filter box start on the same line.
-       A top switch chooses between Selected (default, unless ?view=all, ?topic=… or a #zp-ID-… hash is in
-       the address) and All.
+       News, a section's heading in Metrics) and the paper at the right, so every title and the filter box
+       start on the same line.
+       Beside the page title stands a wall of the lab's journal covers (data/covers.yaml, newest first, two
+       rows; under 1200px one row that scrolls sideways). A click opens a cover in the image viewer; a
+       cover under the pointer names its article in a box beside it, with a link to it (cover.html).
+       A top switch chooses between Selected (default, unless ?view=…, ?topic=… or a #zp-ID-… hash is in
+       the address), All and Metrics.
        Selected papers (data/selected_papers.yaml): generous spacing around each paper, its own figure at the
        left, the title (link to the DOI), authors and journal/year, and an "All N publications" button at the
        bottom that opens the All view.
        All papers: News-style year bands, newest first—a large sticky year numeral on the left and the paper
        rows on the right (title in ink, authors as "Surname AB" with lab members in ink, and journal inline).
        Above the years: a filter box and topic <select> (data/publication_topics.yaml, kept in ?topic=…).
-       Without scripts the switch and filter controls are hidden and both Selected and All are shown stacked. */ -}}
+       Metrics (?view=metrics; only with data/publication_metrics.json, which
+       scripts/publications/fetch_metrics.py writes from OpenAlex): three figures (papers, citations,
+       h-index), citations and papers per year (a table here; assets/js/publications-metrics.js draws the two
+       charts from it), the citation network (drawn by the same script from
+       assets/data/publication-network.json, which is fetched when the view opens) and the ten most-cited
+       papers. It is made from the papers this page lists, except for what Google Scholar says, which is
+       shown wherever data/publication_scholar.json (written by the same script) has it: the citations,
+       the h-index and the citations per year are those of the lab head's Scholar profile, and a paper
+       among that profile's hundred most cited carries Scholar's count (`data-cited` on its row, which
+       the network reads). Everything else, and all of it without that file, is OpenAlex.
+       Without scripts the switch and filter controls are hidden and the views are shown stacked; the
+       charts are their table, and the network is left out. */ -}}
 {{ $members := slice }}
 {{ range hugo.Data.people }}{{ with .name }}
   {{ $parts := split . " " }}{{ $last := index $parts (sub (len $parts) 1) }}
@@ -46,13 +61,49 @@
 {{ $dated := slice }}{{ range $years }}{{ if ne . "Without a date" }}{{ $dated = $dated | append . }}{{ end }}{{ end }}
 {{ $order := sort $dated "value" "desc" }}{{ if in $years "Without a date" }}{{ $order = $order | append "Without a date" }}{{ end }}
 {{ $hasSelected := gt (len (hugo.Data.selected_papers | default slice)) 0 }}
-<div class="pub-page" data-pub-page>
-  {{ if $hasSelected }}
-  <div class="bib-switch" role="tablist" aria-label="Publication views" data-bib-switch>
-    <button type="button" class="bib-switch__btn is-active" role="tab" aria-selected="true" aria-controls="selected-panel" data-bib-view="selected">Selected</button>
-    <button type="button" class="bib-switch__btn" role="tab" aria-selected="false" aria-controls="zotpress-lib-79dba5b0098bd35c40ebe35903c37972" data-bib-view="all">All ({{ len $pubs }})</button>
-  </div>
+{{- /* Citation data, by Zotero key. A work that Zotero holds under two keys counts once. */ -}}
+{{ $metrics := hugo.Data.publication_metrics | default dict }}
+{{ $works := $metrics.works | default dict }}
+{{ $hasMetrics := gt (len $works) 0 }}
+{{ $scholar := hugo.Data.publication_scholar | default dict }}
+{{ $scholarWorks := $scholar.works | default dict }}
+{{ $hasScholar := gt (int ($scholar.citations | default 0)) 0 }}
+{{ $counted := dict }}{{ $ranked := slice }}{{ $counts := slice }}{{ $citations := 0 }}{{ $citedIn := dict }}
+{{ range $pubs }}{{ $paper := . }}{{ $id := "" }}{{ $n := 0 }}{{ $perYear := dict }}
+  {{ with index $works .key }}{{ $id = .openalex }}{{ $n = int .cited_by }}{{ $perYear = .by_year }}{{ end }}
+  {{ with index $scholarWorks .key }}{{ $n = int . }}{{ if not $id }}{{ $id = $paper.key }}{{ end }}{{ end }}
+  {{ if and $id (not (index $counted $id)) }}
+  {{ $counted = merge $counted (dict $id true) }}
+  {{ $citations = add $citations $n }}
+  {{ $counts = $counts | append $n }}
+  {{ $ranked = $ranked | append (dict "cited" $n "paper" $paper) }}
+  {{ range $y, $c := $perYear }}{{ $citedIn = merge $citedIn (dict $y (add (int $c) (index $citedIn $y | default 0))) }}{{ end }}
   {{ end }}
+{{ end }}
+{{ $h := 0 }}{{ range $i, $c := sort $counts "value" "desc" }}{{ if ge $c (add $i 1) }}{{ $h = add $i 1 }}{{ end }}{{ end }}
+{{- /* the figures and the chart of the Scholar profile, where there is one */ -}}
+{{ $countedOn := $metrics.fetched }}
+{{ if $hasScholar }}{{ $citations = int $scholar.citations }}{{ $h = int $scholar.h_index }}{{ $citedIn = $scholar.by_year | default dict }}{{ $countedOn = $scholar.fetched }}{{ end }}
+{{ $covers := hugo.Data.covers | default slice }}
+<div class="pub-page" data-pub-page>
+  <div class="pub-top">
+    {{ with $covers }}
+    <ul class="pub-covers gallery" aria-label="Journal covers by the lab" data-cols="{{ math.Ceil (div (float (len .)) 2) }}">
+      {{- /* one stop for the Tab key: the first cover opens the viewer, whose arrows reach the others */ -}}
+      {{ range $i, $c := . }}
+      <li>{{ partial "cover.html" (dict "cover" $c "width" 180 "sizes" "80px" "skip" (gt $i 0)) }}</li>
+      {{ end }}
+    </ul>
+    {{ partial "cover-note.html" . }}
+    {{ end }}
+    {{ if or $hasSelected $hasMetrics }}
+    <div class="bib-switch" role="tablist" aria-label="Publication views" data-bib-switch>
+      {{ if $hasSelected }}<button type="button" class="bib-switch__btn is-active" role="tab" aria-selected="true" aria-controls="selected-panel" data-bib-view="selected">Selected</button>{{ end }}
+      <button type="button" class="bib-switch__btn{{ if not $hasSelected }} is-active{{ end }}" role="tab" aria-selected="{{ not $hasSelected }}" aria-controls="zotpress-lib-79dba5b0098bd35c40ebe35903c37972" data-bib-view="all">All ({{ len $pubs }})</button>
+      {{ if $hasMetrics }}<button type="button" class="bib-switch__btn" role="tab" aria-selected="false" aria-controls="metrics-panel" data-bib-view="metrics">Metrics</button>{{ end }}
+    </div>
+    {{ end }}
+  </div>
   {{- /* Selected papers (data/selected_papers.yaml, Zotero keys in order). The title is the link to the DOI
          and the whole row opens it. A paper without a picture is left out. */ -}}
   {{ with hugo.Data.selected_papers }}
@@ -103,7 +154,7 @@
       <ol class="pub-rows">
         {{ range $list }}
           {{ $p := partial "inline/bib-paper.html" (dict "paper" . "memberRE" $memberRE) }}
-          <li class="pub-row" id="zp-ID-5249585-{{ .key }}" data-year="{{ $y }}"{{ with index $tagged .key }} data-topics="{{ delimit . " " }}"{{ end }}>
+          <li class="pub-row" id="zp-ID-5249585-{{ .key }}" data-year="{{ $y }}"{{ with index $tagged .key }} data-topics="{{ delimit . " " }}"{{ end }}{{ with index $works .key }} data-work="{{ .openalex }}"{{ end }}{{ with index $scholarWorks .key }} data-cited="{{ . }}"{{ end }}>
             <h4>{{ if $p.doi }}<a href="{{ $p.doi }}" rel="noopener">{{ $p.title }}</a>{{ else }}{{ $p.title }}{{ end }}</h4>
             <p class="pub-row__by">{{ $p.names | safeHTML }}{{ with $p.journal }}<span class="pub-row__journal"> · {{ . }}</span>{{ end }}</p>
           </li>
@@ -114,6 +165,83 @@
     </div>
     <p class="bib-empty" hidden data-bib-empty>No paper matches.</p>
   </section>
+  {{ if $hasMetrics }}
+  {{- /* Metrics. The years run from the first paper to the year the data was fetched; that last year is
+         still running, which the chart shows (data-running). */ -}}
+  {{ $firstYear := int (index (sort $dated "value" "asc") 0) }}
+  {{ $fetchedYear := int (substr $countedOn 0 4) }}
+  {{ $lastYear := int (math.Max $fetchedYear (int (index $order 0))) }}
+  <section class="pub-metrics" id="metrics-panel" aria-labelledby="metrics-h" data-bib-panel="metrics" data-pub-metrics>
+    <div class="met-block">
+      <h2 id="metrics-h">In numbers</h2>
+      <div class="met-block__body">
+        <dl class="met-figures">
+          <div><dt>Papers</dt><dd>{{ len $pubs }}</dd></div>
+          <div><dt>Citations</dt><dd>{{ lang.FormatNumber 0 $citations }}</dd></div>
+          <div><dt>h-index</dt><dd>{{ $h }}</dd></div>
+        </dl>
+        <div class="met-charts" data-met-charts data-running="{{ $fetchedYear }}">
+          <table class="met-table">
+            <caption>Per year</caption>
+            <thead><tr><th scope="col">Year</th><th scope="col">Citations</th><th scope="col">Papers</th></tr></thead>
+            <tbody>
+              {{- /* a year before the source's first one has no count, which is not the same as none */ -}}
+              {{ $countedFrom := 0 }}{{ range $y, $c := $citedIn }}{{ if or (not $countedFrom) (lt (int $y) $countedFrom) }}{{ $countedFrom = int $y }}{{ end }}{{ end }}
+              {{ range seq $firstYear $lastYear }}{{ $y := string . }}{{ $c := index $citedIn $y | default 0 }}{{ $n := len (index $by $y | default slice) }}
+              <tr><th scope="row">{{ $y }}</th>{{ if lt . $countedFrom }}<td><span aria-hidden="true">–</span><span class="sr-only">no count</span></td>{{ else }}<td data-value="{{ $c }}">{{ lang.FormatNumber 0 $c }}</td>{{ end }}<td data-value="{{ $n }}">{{ $n }}</td></tr>
+              {{ end }}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {{ with resources.Get "data/publication-network.json" }}{{ $net := . | fingerprint }}
+    <div class="met-block met-block--network" data-met-network data-src="{{ $net.RelPermalink }}">
+      <h2 id="network-h">Citation network</h2>
+      <div class="met-block__body">
+        <p class="met-lede">Every dot is a paper, placed by its year. A line joins two papers when one cites the other.</p>
+        <div class="met-tools">
+          <ul class="met-legend">
+            <li><span class="met-key met-key--own" aria-hidden="true"></span>The lab’s papers, sized by citations</li>
+            <li><span class="met-key met-key--citing" aria-hidden="true"></span>The most-cited papers that cite them</li>
+          </ul>
+          <label class="bib-topic met-topic"><span class="sr-only">Highlight a topic in the network</span>
+            <select data-met-topic>
+              <option value="">All topics</option>
+              {{ range $topics }}{{ $topic := . }}{{ with index $topicCount .id }}
+              <option value="{{ $topic.id }}">{{ $topic.label }}</option>
+              {{ end }}{{ end }}
+            </select>{{ partial "icon.html" "chevron" }}
+          </label>
+        </div>
+      </div>
+      <div class="met-network" data-met-stage></div>
+    </div>
+    {{ end }}
+    <div class="met-block">
+      <h2 id="top-h">Most cited</h2>
+      <ol class="met-top" aria-labelledby="top-h">
+        {{ range first 10 (sort $ranked "cited" "desc") }}
+          {{ $p := partial "inline/bib-paper.html" (dict "paper" .paper "memberRE" $memberRE) }}
+          <li class="met-top__row">
+            <div class="met-top__paper">
+              <h3>{{ if $p.doi }}<a href="{{ $p.doi }}" rel="noopener">{{ $p.title }}</a>{{ else }}{{ $p.title }}{{ end }}</h3>
+              <p class="met-top__by">{{ $p.names | safeHTML }}{{ with $p.journal }}<span class="pub-row__journal"> · {{ . }}</span>{{ end }} · {{ $p.year }}</p>
+            </div>
+            <p class="met-top__count"><span class="met-top__n">{{ lang.FormatNumber 0 .cited }}</span> citations</p>
+          </li>
+        {{ end }}
+      </ol>
+    </div>
+    {{ if $hasScholar }}
+    <p class="met-source">Citations and h-index from <a href="{{ $scholar.profile }}" rel="noopener">Google Scholar</a>, {{ dateFormat "January 2, 2006" $scholar.fetched }}. The citation network, and the counts of papers beyond Scholar’s hundred most cited, from <a href="https://openalex.org/" rel="noopener">OpenAlex</a>.</p>
+    {{ else }}
+    <p class="met-source">Citation counts from <a href="https://openalex.org/" rel="noopener">OpenAlex</a>, {{ dateFormat "January 2, 2006" $metrics.fetched }}.</p>
+    {{ end }}
+  </section>
+  {{ $js := resources.Get "js/publications-metrics.js" | js.Build (dict "targetPath" "js/publications-metrics.js" "minify" true) | fingerprint }}
+  <script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{ end }}
 </div>
 {{- /* What a row shows of one paper: the DOI link, the title, the journal, the year and the authors.
        The lab's own people are marked in the citation's form ("Horn, A."); then every name is shortened

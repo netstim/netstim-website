@@ -33,7 +33,6 @@
 .home-frame__slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1000ms ease-in-out; }
 .home-frame__slide.is-on { opacity: 1; }
 .home-frame__slide.is-in { z-index: 1; }
-.home-frame__slide--upper { --fy: 22%; }
 .home-frame__slide--right { --fx: 64%; }
 [data-theme="dark"] .home-frame img, [data-theme="dark"] .home-loop video { filter: brightness(.92); }
 /* stop and start: a 44px target around a small dark disc, so it reads on any photo */
