@@ -57,6 +57,10 @@ uses `mod_rewrite`, `mod_headers`, and directory indexes. The build keeps manusc
 separately hosted files need to stay reachable. On the GitHub Pages preview, forwarding pages stand in for
 the 301s.
 
+The Jobs contact form also needs PHP on the destination server. Copy the contents of `server/contact/`
+(including its dotfiles) to `public/contact/` before packaging a production build. The Hetzner workflow
+does this automatically; the GitHub Pages build links to that hosted form. See [form deployment and testing](server/README.md).
+
 ### Staging preview on Hetzner (`/dev`)
 
 `.github/workflows/deploy-dev.yml` builds a `noindex`, password-protected preview for
