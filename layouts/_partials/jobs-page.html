@@ -1,24 +1,22 @@
 {{- /* Jobs (/jobs/; everything from the front matter of content/jobs.md).
        Matches the house architecture of Lead-DBS and Resources:
-       1. Two-column hero (5fr text / 6fr photo): title, lead, brief status line, and direct email CTA.
+       1. Two-column hero (5fr text / 6fr photo): title, lead, brief status line, and contact CTA.
        2. Open positions (ruled rows to the page's right edge, shown automatically when `positions` is non-empty).
        3. How to apply (`tracks`): a soft-gray band across the window, like the gray bands on Home and
-          Research, with the career stages three abreast on desktop and stacked ruled rows on a phone. */ -}}
+          Research, with the career stages three abreast on desktop and stacked ruled rows on a phone.
+       4. A contact form on white; the static Pages preview links to the working form on Hetzner. */ -}}
 {{ $p := .Params }}
-{{ $email := $p.email | default hugo.Data.contact.email }}
 {{ $arrow := partial "icon.html" "arrow" }}
+{{ $jobsForm := true }}
+{{- /* A param supplied only through HUGO_PARAMS_JOBSFORM is a string; accept the configured boolean too. */ -}}
+{{ if isset site.Params "jobsform" }}{{ $jobsForm = eq (printf "%v" site.Params.jobsform) "true" }}{{ end }}
 <div class="wrap jobs-page">
   <div class="jobs-hero">
     <div class="jobs-hero__text">
       <h1>{{ .Title }}</h1>
       {{ with $p.lead }}<p class="jobs-lead">{{ . }}</p>{{ end }}
       {{ with $p.intro }}<p class="jobs-intro">{{ partial "url.html" (string ($.RenderString .)) | safeHTML }}</p>{{ end }}
-      {{ with $email }}
-      <div class="jobs-mail">
-        <a class="btn" href="mailto:{{ . }}">{{ partial "icon.html" "mail" }}<span>Email us</span></a>
-        <a class="jobs-mail__addr" href="mailto:{{ . }}">{{ . }}</a>
-      </div>
-      {{ end }}
+      <a class="btn jobs-hero__contact" href="#contact-lab">{{ partial "icon.html" "mail" }}<span>Contact us</span></a>
     </div>
     {{ with $p.photo }}
     <figure class="jobs-photo">
@@ -57,3 +55,72 @@
   </div>
 </section>
 {{ end }}
+<section class="jobs-contact" id="contact-lab" aria-labelledby="jobs-contact-heading">
+  <div class="wrap jobs-contact__layout">
+    <div class="jobs-contact__intro">
+      <h2 id="jobs-contact-heading">Get in touch</h2>
+      <p>Tell us about your interests, a project you have in mind, or a question about joining the lab.</p>
+      {{ with $p.positions }}<p>For an advertised position, please apply through the application portal linked above.</p>{{ end }}
+    </div>
+    <div class="jobs-contact__body">
+      {{ if $jobsForm }}
+      <form class="jobs-form" method="post" action="{{ "contact/jobs.php" | relURL }}" enctype="multipart/form-data" data-jobs-form>
+        <p class="jobs-form__hint">All fields are required unless marked optional.</p>
+        <div class="jobs-form__row">
+          <div class="jobs-form__field">
+            <label for="jobs-name">Name</label>
+            <input class="jobs-form__control" id="jobs-name" name="name" type="text" autocomplete="name" maxlength="120" required>
+          </div>
+          <div class="jobs-form__field">
+            <label for="jobs-email">Email</label>
+            <input class="jobs-form__control" id="jobs-email" name="email" type="email" autocomplete="email" maxlength="254" spellcheck="false" required>
+          </div>
+        </div>
+        <div class="jobs-form__field">
+          <label for="jobs-interest">Area of interest</label>
+          <div class="jobs-form__select">
+            <select class="jobs-form__control" id="jobs-interest" name="interest" required>
+              <option value="" disabled selected>Select an area</option>
+              <option value="postdoc">Postdoc or fellowship</option>
+              <option value="student">PhD, MD or Master’s thesis</option>
+              <option value="visitor">Visiting researcher</option>
+              <option value="other">Other inquiry</option>
+            </select>
+            {{ partial "icon.html" "chevron" }}
+          </div>
+        </div>
+        <div class="jobs-form__field">
+          <label for="jobs-message">Message</label>
+          <textarea class="jobs-form__control" id="jobs-message" name="message" rows="7" minlength="20" maxlength="8000" aria-describedby="jobs-message-help" required></textarea>
+          <p class="jobs-form__hint" id="jobs-message-help">20–8,000 characters.</p>
+        </div>
+        <div class="jobs-form__field">
+          <label for="jobs-cv">CV <span class="jobs-form__optional">(optional)</span></label>
+          <input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+          <input class="jobs-form__control" id="jobs-cv" name="cv" type="file" accept="application/pdf,.pdf" aria-describedby="jobs-cv-help">
+          <p class="jobs-form__hint" id="jobs-cv-help">PDF only, up to 5 MB.</p>
+        </div>
+        <label class="jobs-form__privacy" for="jobs-privacy">
+          <input id="jobs-privacy" name="privacy" type="checkbox" value="1" required>
+          <span>I agree to my details being used to respond to this inquiry, as described in the <a href="{{ "privacy/" | relURL }}">privacy policy</a>.</span>
+        </label>
+        <div hidden aria-hidden="true">
+          <label for="jobs-website">Leave this field empty</label>
+          <input id="jobs-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="jobs-form__actions">
+          <button class="btn" type="submit">Send message {{ $arrow }}</button>
+        </div>
+        <p class="jobs-form__status" data-jobs-status role="status" tabindex="-1" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <div class="jobs-form__success" id="message-sent" role="status" tabindex="-1">
+        <h3>Message sent</h3>
+        <p>Thank you for getting in touch. We will respond to your inquiry as soon as we can.</p>
+      </div>
+      {{ else }}
+      <p class="jobs-contact__notice">Send an inquiry or application using our contact form.</p>
+      <a class="btn" href="https://www.netstim.org/dev/jobs/#contact-lab">Contact the lab {{ $arrow }}</a>
+      {{ end }}
+    </div>
+  </div>
+</section>

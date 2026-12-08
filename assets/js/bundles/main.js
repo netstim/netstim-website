@@ -8,3 +8,4 @@ import '../main/publications.js';
 import '../main/people.js';
 import '../main/news.js';
 import '../main/banner.js';
+import '../main/jobs-form.js';

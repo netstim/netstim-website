@@ -26,7 +26,7 @@ Email: [mail@andreas-horn.de](mailto:mail@andreas-horn.de)
 
 ## Hosting and server logs
 
-This is a static informational website. When you visit it, our web server automatically records technical access data in server log files (such as IP address, date and time of the request, requested URL, referrer, and browser user agent). Processing is based on Art. 6(1)(f) GDPR to ensure the technical delivery, stability, and security of the website. Log data is not combined with other data sources and is deleted once it is no longer required for these purposes.
+When you visit this website, our web server automatically records technical access data in server log files (such as IP address, date and time of the request, requested URL, referrer, and browser user agent). Processing is based on Art. 6(1)(f) GDPR to ensure the technical delivery, stability, and security of the website. Log data is not combined with other data sources and is deleted once it is no longer required for these purposes.
 
 ## No cookies or tracking
 
@@ -38,9 +38,11 @@ Recorded talks and audio episodes from third-party platforms (YouTube in privacy
 
 External links (such as journal publisher pages, Google Scholar, or Google Forms for the Stimu-Latte mailing list) lead to external websites whose operators are solely responsible for their data processing.
 
-## Contact by email
+## Contact by email or form
 
 If you contact us by email (for example regarding research inquiries or applications), the data you provide is processed solely to handle your request (Art. 6(1)(b) and (f) GDPR) and deleted once it is no longer required, unless statutory retention obligations apply.
+
+Messages submitted through the Jobs contact form, including any optional PDF CV, are forwarded to the lab by email for the same purpose. The form does not create an applicant database on this website. Short-lived, hashed technical identifiers are used to limit repeated submissions.
 
 ## Your rights
 

@@ -42,6 +42,7 @@ jobs:
       - name: Build the noindex preview
         env:
           HUGO_PARAMS_PREVIEW: "true"
+          HUGO_PARAMS_JOBSFORM: "false"
           PREVIEW_URL: ${{ steps.pages.outputs.base_url }}/
         run: |
           hugo --gc --minify --baseURL "$PREVIEW_URL"

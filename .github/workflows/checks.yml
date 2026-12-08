@@ -29,6 +29,10 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
       - name: Test the Zotero importer
         run: python3 -m unittest discover -s tests -p 'test_zotero_sync.py'
+      - name: Check the contact form backend
+        run: |
+          php -l server/contact/jobs.php
+          php tests/test_jobs_contact.php
       - name: Install verified Hugo extended
         run: |
           cd "$RUNNER_TEMP"
@@ -40,7 +44,7 @@ jobs:
       - name: Build and check production and the Pages subpath
         run: |
           hugo --gc --minify
-          HUGO_PARAMS_PREVIEW=true hugo --gc --minify --baseURL "$PREVIEW_URL" --destination "$RUNNER_TEMP/netstim-preview"
+          HUGO_PARAMS_PREVIEW=true HUGO_PARAMS_JOBSFORM=false hugo --gc --minify --baseURL "$PREVIEW_URL" --destination "$RUNNER_TEMP/netstim-preview"
           python3 .github/scripts/check-design.py
           python3 .github/scripts/check-site.py public
           python3 .github/scripts/check-site.py "$RUNNER_TEMP/netstim-preview" "$PREVIEW_URL"
@@ -60,6 +64,8 @@ jobs:
         run: |
           node .github/scripts/check-interactions.mjs public
           node .github/scripts/check-interactions.mjs "$RUNNER_TEMP/netstim-preview" "$PREVIEW_URL"
+          node tests/test_jobs_form.mjs public
+          node tests/test_jobs_form.mjs "$RUNNER_TEMP/netstim-preview" "$PREVIEW_URL" --static-preview
       - name: Enforce the production Content Security Policy
         run: node tests/test_csp_browser.mjs public
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

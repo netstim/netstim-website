@@ -91,6 +91,9 @@ def main():
                 errors.append(f"{route}: external page-load asset {link}")
             return
         path = parts.path or "/"
+        # Hetzner's /dev/ is a separate deployment, not a directory in a Pages or production build.
+        if tag == "a" and parts.hostname in {"www.netstim.org", "netstim.org"} and path.startswith("/dev/") and prefix != "/dev/":
+            return
         if path.startswith("/published_manuscripts/"):
             return
         if not production and tag == "a" and link.rstrip("/") == LIVE:

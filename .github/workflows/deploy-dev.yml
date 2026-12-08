@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      test_jobs_mail:
+        description: Send one contact-form delivery test to the configured recipient
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -32,6 +37,7 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: Install verified Hugo extended
+        if: ${{ !inputs.test_jobs_mail }}
         run: |
           cd "$RUNNER_TEMP"
           base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
@@ -40,13 +46,21 @@ jobs:
           grep " $deb\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
           sudo dpkg -i "$deb"
 
+      - name: Check the contact form backend
+        run: |
+          php -l server/contact/jobs.php
+          php tests/test_jobs_contact.php
+
       - name: Build and verify /dev preview
+        if: ${{ !inputs.test_jobs_mail }}
         env:
           HUGO_PARAMS_PREVIEW: "true"
           HUGO_PARAMS_AUTHFILE: ${{ secrets.HETZNER_HTPASSWD_PATH }}
         run: |
           dev_url="${DEV_URL%/}/"
           hugo --gc --minify --baseURL "$dev_url" --destination "$RUNNER_TEMP/netstim-dev"
+          install -d "$RUNNER_TEMP/netstim-dev/contact"
+          install -m 644 server/contact/jobs.php server/contact/.user.ini server/contact/.htaccess "$RUNNER_TEMP/netstim-dev/contact/"
           python3 .github/scripts/check-site.py "$RUNNER_TEMP/netstim-dev" "$dev_url"
           python3 .github/scripts/check-design.py
           python3 .github/scripts/check-css-used.py "$RUNNER_TEMP/netstim-dev"
@@ -60,6 +74,7 @@ jobs:
           HETZNER_DEV_PATH: ${{ secrets.HETZNER_DEV_PATH }}
           HETZNER_HTPASSWD_PATH: ${{ secrets.HETZNER_HTPASSWD_PATH }}
           HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+          TEST_JOBS_MAIL: ${{ inputs.test_jobs_mail || false }}
         run: |
           if [ -z "$HETZNER_HOST" ] || [ -z "$HETZNER_USER" ] || [ -z "$HETZNER_SSH_KEY" ]; then
             echo "::notice::Skipping Hetzner deploy: configure HETZNER_HOST, HETZNER_USER, and HETZNER_SSH_KEY secrets first."
@@ -88,9 +103,16 @@ jobs:
           chmod 644 "$HOME/.ssh/known_hosts"
 
           ssh_cmd=(ssh -i "$HOME/.ssh/hetzner_deploy" -p "$port" -o BatchMode=yes -o "StrictHostKeyChecking=$host_check")
-          "${ssh_cmd[@]}" "$HETZNER_USER@$HETZNER_HOST" "mkdir -p '$remote_path'"
+          if [ "$TEST_JOBS_MAIL" != true ]; then
+            "${ssh_cmd[@]}" "$HETZNER_USER@$HETZNER_HOST" "mkdir -p '$remote_path'"
+            rsync -az --delete --delay-updates \
+              -e "ssh -i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o StrictHostKeyChecking=$host_check" \
+              "$RUNNER_TEMP/netstim-dev/" \
+              "$HETZNER_USER@$HETZNER_HOST:$remote_path/"
+          fi
 
-          rsync -az --delete --delay-updates \
-            -e "ssh -i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o StrictHostKeyChecking=$host_check" \
-            "$RUNNER_TEMP/netstim-dev/" \
-            "$HETZNER_USER@$HETZNER_HOST:$remote_path/"
+          # Check the server's own PHP configuration, not just the runner's PHP.
+          "${ssh_cmd[@]}" "$HETZNER_USER@$HETZNER_HOST" "php -l '$remote_path/contact/jobs.php'"
+          if [ "$TEST_JOBS_MAIL" = true ]; then
+            "${ssh_cmd[@]}" "$HETZNER_USER@$HETZNER_HOST" "php '$remote_path/contact/jobs.php' --delivery-test"
+          fi

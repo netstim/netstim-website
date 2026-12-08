@@ -9,7 +9,11 @@
         <strong>{{ $c.name }}</strong>
         {{ with $c.org }}<span>{{ . }}</span>{{ end }}
         {{ with $c.address }}<span>{{ delimit . ", " }}</span>{{ end }}
+        {{ if eq .Params.family "jobs" }}
+        <a href="#contact-lab">Contact the lab</a>
+        {{ else }}
         {{ with $c.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}
+        {{ end }}
       </address>
       <ul class="footer-social">
         {{ range hugo.Data.nav.social }}
