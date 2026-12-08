@@ -9,6 +9,8 @@ crumbs:
   url: '@root@'
 - title: Research
   url: '@root@research/'
+- title: Resources
+  url: '@root@resources/'
 - title: Lead-DBS
 date: '2026-11-23T00:00:00+00:00'
 modified: '2026-11-26T21:20:00+00:00'

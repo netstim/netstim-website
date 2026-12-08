@@ -13,10 +13,7 @@
 <ul class="nav-list">
   {{ range $i, $item := .items }}
     {{ $href := partial "url.html" .url }}
-    {{ $current := or (eq $here $href) (hasPrefix $here $href) }}
-    {{ range .also }}{{ if hasPrefix $here (partial "url.html" .) }}{{ $current = true }}{{ end }}{{ end }}
-    {{ range .children }}{{ if hasPrefix $here (partial "url.html" .url) }}{{ $current = true }}{{ end }}{{ end }}
-    {{ if and .posts (eq $.page.Section "posts") }}{{ $current = true }}{{ end }}
+    {{ $current := partial "nav-current.html" (dict "item" . "page" $.page) }}
     {{ $external := hasPrefix $href "http" }}
     {{ $sub := printf "nav-%s-%d" $id $i }}
     <li class="nav-item{{ if .children }} has-sub{{ end }}{{ if $current }} is-current{{ end }}">
@@ -30,15 +27,7 @@
       </div>
       {{ with .children }}
         <div class="nav-panel" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
-          <ul class="nav-sub">
-            {{ range . }}
-              {{ $to := partial "url.html" .url }}
-              {{ $out := hasPrefix $to "http" }}
-              <li><a class="nav-sub__link" href="{{ $to }}"{{ if eq $here $to }} aria-current="page"{{ end }}{{ if $out }} rel="noopener"{{ end }}>
-                <span class="nav-sub__title">{{ .title }}{{ if $out }}{{ partial "icon.html" "external" }}{{ end }}</span>
-              </a></li>
-            {{ end }}
-          </ul>
+          {{ partial "nav-children.html" (dict "items" . "page" $.page) }}
         </div>
       {{ end }}
     </li>

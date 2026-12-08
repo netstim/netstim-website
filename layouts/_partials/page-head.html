@@ -5,13 +5,7 @@
 {{ $reading := or .Params.article (eq .Params.family "post") }}
 <header class="page-head{{ if $reading }} page-head--reading{{ end }}">
   <div class="wrap">
-    {{ with .Params.crumbs }}{{ if gt (len .) 2 }}
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          {{ $last := sub (len .) 1 }}{{ range $i, $c := . }}<li>{{ if $c.url }}<a href="{{ partial "url.html" $c.url }}">{{ $c.title }}</a>{{ else }}<span{{ if eq $i $last }} aria-current="page"{{ end }}>{{ $c.title }}</span>{{ end }}</li>{{ end }}
-        </ol>
-      </nav>
-    {{ end }}{{ end }}
+    {{ partial "breadcrumbs.html" . }}
     {{ if eq .Params.family "post" }}<p class="page-head__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>{{ end }}
     <h1>{{ .Title }}</h1>
     {{ with .Params.lead }}<p class="page-lead">{{ . }}</p>{{ end }}

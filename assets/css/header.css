@@ -21,7 +21,7 @@
 .header-actions { display: flex; align-items: center; margin-left: auto; gap: 4px; }
 .desktop-nav { position: relative; margin-left: auto; height: 100%; }
 .desktop-nav + .header-actions { margin-left: 4px; }
-.nav-list, .nav-sub { list-style: none; margin: 0; padding: 0; }
+.nav-list, .nav-sub, .nav-nested { list-style: none; margin: 0; padding: 0; }
 .nav-row { display: flex; align-items: center; }
 .nav-link .i-external, .nav-sub__title .i-external { flex: none; width: 14px; height: 14px; color: var(--muted); }
 
@@ -87,6 +87,10 @@
 .desktop-nav .nav-sub__title { font-size: 24px; font-weight: 450; line-height: 1.25; letter-spacing: -.028em; }
 .desktop-nav .nav-sub__title .i-external { width: 16px; height: 16px; }
 .desktop-nav .nav-sub__link[aria-current="page"] .nav-sub__title { color: var(--action); }
+/* A group within a sheet stays open: its smaller links share the same keyboard path as the main links. */
+.desktop-nav .nav-nested { margin: 0 0 6px 14px; padding-left: 10px; border-left: 1px solid var(--line); }
+.desktop-nav .nav-nested .nav-sub__link { min-height: 44px; padding-block: 8px; }
+.desktop-nav .nav-nested .nav-sub__title { font-size: 20px; font-weight: 400; line-height: 1.35; letter-spacing: -.02em; }
 .mobile-toggle { display: none; }
 @media (hover: hover) {
   .desktop-nav > .nav-list:hover > .nav-item:not(:hover) > .nav-row { opacity: .55; }
@@ -117,6 +121,8 @@
 .phone-menu .nav-sub__link:active { opacity: .7; }
 .phone-menu .nav-sub__title { font-size: 17px; font-weight: 400; letter-spacing: -.01em; }
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
+.phone-menu .nav-nested { margin-bottom: 6px; padding-left: 20px; }
+.phone-menu .nav-sub > li:has(> .nav-nested) > .nav-sub__link .nav-sub__title { font-weight: 500; }
 /* the theme button shows what it switches to */
 .theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
 [data-theme="dark"] .theme-toggle .i-sun { display: block; }

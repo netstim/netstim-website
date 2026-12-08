@@ -11,6 +11,8 @@ crumbs:
   url: '@root@'
 - title: Research
   url: '@root@research/'
+- title: Resources
+  url: '@root@resources/'
 - title: Normative Connectomes
 wordpress_id: 110
 date: '2017-12-29T11:56:26+00:00'

@@ -23,6 +23,13 @@ try {
       await page.keyboard.press('Shift+Tab');
       assert(await menu.evaluate(el => el.contains(document.activeElement)));
       assert.equal(await menu.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden');
+      // Tools and datasets are children of Resources within Research, including on a phone.
+      const researchGroup = menu.getByRole('button', {name:'Research', exact:true});
+      await researchGroup.click();
+      const phoneResources = menu.locator('.nav-sub > li').filter({has: page.getByRole('link', {name:'Resources', exact:true})});
+      assert(await phoneResources.locator('.nav-nested').getByRole('link', {name:'Lead-DBS', exact:true}).isVisible());
+      assert(await phoneResources.locator('.nav-nested').getByRole('link', {name:'Normative Connectomes', exact:true}).isVisible());
+      await researchGroup.click();
       // a group in the phone menu unfolds its pages; a plain item stays a link
       const group = menu.getByRole('button', {name:'Publications', exact:true});
       assert.equal(await group.getAttribute('aria-expanded'), 'false');
@@ -187,6 +194,19 @@ try {
       assert(await bar.getByRole('link', {name:/^Posters/}).isVisible());
       await desk.mouse.click(640, 700);
       await bar.getByRole('link', {name:/^Posters/}).waitFor({state:'hidden', timeout:5000});
+
+      // The Resources hub leads to both resource pages, whose breadcrumbs link back to it.
+      for (const [title, route] of [['Lead-DBS', 'research/lead-dbs/'], ['Normative Connectomes', 'research/normative-connectomes/']]) {
+        await desk.goto(at('resources/'));
+        const resourceCard = desk.locator('.research-card').filter({has: desk.getByText(title, {exact:true})});
+        await resourceCard.click();
+        await desk.waitForURL(at(route));
+        const crumb = desk.getByRole('navigation', {name:'Breadcrumb'});
+        assert(await crumb.getByRole('link', {name:'Resources', exact:true}).isVisible());
+        assert.equal(await crumb.locator('[aria-current="page"]').textContent(), title);
+        assert(await bar.locator('.nav-item.is-current > .nav-row').getByRole('link', {name:'Research', exact:true}).isVisible());
+      }
+      await desk.goto(at(''));
 
       if (storyHome) {
         // Check the actual minified SVG through forward and reverse scrolling. Its path may use

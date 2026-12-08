@@ -7,13 +7,13 @@
           hairline, its text and pictures in the right two thirds; narrower, one column.
        3. The same way: the key papers (`papers`: Zotero keys from data/publications.yaml) and the people
           (`people`: names from data/people.yaml).
-       4. The other subject pages (the Research children in data/nav.yaml, without the overview) as ruled
-          links. */ -}}
+       Resource pages also show their parent hub in the breadcrumb. */ -}}
 {{ if .Params.compact }}
 {{ $ext := partial "icon.html" "external" }}
 <div class="wrap topic-compact">
   <div class="topic-compact__hero">
     <div class="topic-compact__text">
+      {{ partial "breadcrumbs.html" . }}
       <h1>{{ .Title }}</h1>
       {{ with .Params.lead }}<p class="topic-compact__lead">{{ . }}</p>{{ end }}
       <div class="topic-compact__body">{{ partial "render.html" .Content }}</div>

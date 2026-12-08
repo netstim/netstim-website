@@ -9,19 +9,19 @@ crumbs:
 - title: Research
   url: '@root@research/'
 - title: Resources
-lead: Open-source software, brain atlases, and connectomes hosted on lead-dbs.org.
-# Compact pointer hub: downloads, manuals, and support all live on lead-dbs.org.
+lead: Open-source software, brain atlases, and connectomes for network stimulation research.
+# The resource pages introduce the tools and datasets; downloads and support live on lead-dbs.org.
 action: {label: Visit lead-dbs.org, url: 'https://www.lead-dbs.org/'}
 cards:
 - title: Lead-DBS
   text: Open-source toolbox for DBS electrode reconstruction, modeling, and connectivity.
   image: media/research-leaddbs-step-stimulation.jpg
-  url: https://www.lead-dbs.org/download/
-- title: Normative connectomes
+  url: '@root@research/lead-dbs/'
+- title: Normative Connectomes
   text: Group-average structural and functional connectomes in MNI space.
   image: media/research-connectome-horn2014.png
   contain: true
-  url: https://www.lead-dbs.org/helpsupport/knowledge-base/atlasesresources/normative-connectomes/
+  url: '@root@research/normative-connectomes/'
 - title: Brain atlases
   text: Over 60 subcortical atlases in MNI space, including DISTAL.
   image: media/research-leaddbs-step-electrodes.jpg

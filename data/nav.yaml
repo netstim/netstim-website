@@ -1,9 +1,10 @@
 # The header menu (layouts/_partials/nav.html). Each item is a link: `title` and `url`.
 #   children:  the pages under the item. With children the item opens a sheet under the header that
 #              lists them in large type (on a phone: a group that unfolds). List the item's own page
-#              first if it should appear there too. Each child has `title` and `url`, nothing else:
-#              the owner had the one-line descriptions under the titles removed. An address that
+#              first if it should appear there too. Each child has `title` and `url`; no descriptions
+#              are shown under the titles. An address that
 #              starts with http is marked as an outside link. Leave `children` out for a plain link.
+#              A child can have its own children: these appear as smaller, indented links in the same sheet.
 #   also:      other addresses that light up the item (its children's addresses already do).
 #   posts:     true lights the item on every news post.
 main:
@@ -14,12 +15,13 @@ main:
     url: '@root@research/'
   - title: Deep Brain Stimulation
     url: '@root@research/deep-brain-stimulation/'
-  - title: Normative Connectomes
-    url: '@root@research/normative-connectomes/'
-  - title: Lead-DBS
-    url: '@root@research/lead-dbs/'
   - title: Resources
     url: '@root@resources/'
+    children:
+    - title: Lead-DBS
+      url: '@root@research/lead-dbs/'
+    - title: Normative Connectomes
+      url: '@root@research/normative-connectomes/'
 - title: Publications
   url: '@root@publications/'
   children:

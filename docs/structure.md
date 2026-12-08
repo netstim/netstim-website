@@ -13,8 +13,9 @@ hosts without `.htaccess` (the GitHub Pages preview).
 | | Compatibility address for the scrollable Home page (canonical: `/`; not separately listed) | `/story/` | `story:` in `content/_index.md`, `content/story.md`, `layouts/story.html`, `layouts/_partials/home-story.html`, `assets/css/story.css`, `assets/js/home-story.js`, `assets/js/story/gl.js` (the three pictures drawn in the browser), `assets/js/story/campus.js` (the campus from a moving view) and `assets/js/story/player.js` (the podcast player); their data, the pictures of the symptom circuits, the stills, the campus (a drawing and the same as numbers), the podcast's and the journal club's logos are `assets/media/story-*`, the newspapers' masthead is `assets/media/the-spark.svg`, the guests' portraits and what the player plays and shows are `assets/media/podcast/`, with `data/story_circuits.json` (the point of view of those pictures), `data/book_contents.yaml` (the pages the book opens to) and `data/story_script.json` (the letters of the handwritten line), all made by `scripts/story/` (see its README) |
 | Research | Overview (themes: a figure, the question, key papers, people) | `/research/` | `content/research.md`, `layouts/_partials/research-overview.html` |
 | | Deep Brain Stimulation | `/research/deep-brain-stimulation/` | `content/research--deep-brain-stimulation.md`, `layouts/_partials/research-topic.html` |
-| | Normative Connectomes | `/research/normative-connectomes/` | `content/research--normative-connectomes.md` |
-| | Lead-DBS (the method; downloads are on Resources) | `/research/lead-dbs/` | `content/research--lead-dbs.md` |
+| | Resources (hub for software, connectomes and atlases) | `/resources/` | `content/resources.md` |
+| Research → Resources | Lead-DBS | `/research/lead-dbs/` | `content/research--lead-dbs.md` |
+| Research → Resources | Normative Connectomes | `/research/normative-connectomes/` | `content/research--normative-connectomes.md` |
 | Publications | Papers | `/publications/` | `content/publications.md`, `data/publications.yaml` (journal covers: `data/covers.yaml`, shown on Home and beside the title here, each with the `article` it belongs to; `layouts/_partials/cover.html`, `cover-note.html` and `assets/js/main/covers.js` show that article beside a cover; the Metrics view: `data/publication_metrics.json` and `assets/data/publication-network.json`, written by `scripts/publications/fetch_metrics.py`) |
 | | Posters | `/publications/posters/` | `content/publications--posters.md`, `data/poster_list.yaml` |
 | | Talks | `/publications/talks/` | `content/publications--talks.md`, `data/videos.yaml` |
@@ -29,16 +30,16 @@ hosts without `.htaccess` (the GitHub Pages preview).
 
 The header menu has five items (`data/nav.yaml`, drawn by `layouts/_partials/nav.html`). Each title
 is a link to its page. An item with `children` also opens a sheet under the header, as wide as the
-window, that lists the pages under it, each with a large title and one muted line (`text`); the table
-above follows that list. The sheet opens on hover with a mouse, and from the item's arrow button by tap
+window, that lists the pages under it by title. A child can have its own `children`, shown as smaller,
+indented links within the same sheet. Research groups Lead-DBS and Normative Connectomes under Resources;
+the Resources hub links to both pages. The sheet opens on hover with a mouse, and from the item's arrow button by tap
 or keyboard (Enter, Space, Down arrow); the arrow is always shown on touch screens and appears on
 keyboard focus otherwise. It closes with Escape, a press outside, when the mouse leaves, or when focus
 moves on (`assets/js/main/header.js`). On a phone
 the menu is a full-screen sheet in which the same items unfold as groups. News has no children and
 stays a plain link. An item is marked as current on its own page and on its children's pages.
 
-There are no tab bars: the Research overview leads to its pages from its themes (each subject page
-ends with links to the other two), and Publications,
+There are no tab bars: the Research overview leads to its pages from its themes, and Publications,
 Posters and Talks link each other in one line under the title (front matter `also:`). A page deeper
 down shows a breadcrumb of its parents (`crumbs:`).
 

@@ -1,0 +1,11 @@
+{{- $here := .page.RelPermalink -}}
+<ul class="{{ if .nested }}nav-nested{{ else }}nav-sub{{ end }}">
+  {{ range .items }}
+    {{ $to := partial "url.html" .url }}{{ $out := hasPrefix $to "http" }}
+    <li><a class="nav-sub__link" href="{{ $to }}"{{ if eq $here $to }} aria-current="page"{{ end }}{{ if $out }} rel="noopener"{{ end }}>
+      <span class="nav-sub__title">{{ .title }}{{ if $out }}{{ partial "icon.html" "external" }}{{ end }}</span>
+    </a>
+    {{ with .children }}{{ partial "nav-children.html" (dict "items" . "page" $.page "nested" true) }}{{ end }}
+    </li>
+  {{ end }}
+</ul>

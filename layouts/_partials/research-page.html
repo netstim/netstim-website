@@ -11,6 +11,7 @@
 <div class="wrap resources-page">
   <header class="resources-head">
     <div>
+      {{ partial "breadcrumbs.html" . }}
       <h1>{{ .Title }}</h1>
       {{ with .Params.lead }}<p class="resources-head__lead">{{ . }}</p>{{ end }}
     </div>

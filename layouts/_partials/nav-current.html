@@ -1,0 +1,8 @@
+{{- $here := .page.RelPermalink -}}
+{{- $item := .item -}}
+{{- $href := partial "url.html" $item.url -}}
+{{- $current := or (eq $here $href) (hasPrefix $here $href) -}}
+{{- range $item.also }}{{ if hasPrefix $here (partial "url.html" .) }}{{ $current = true }}{{ end }}{{ end -}}
+{{- range $item.children }}{{ if partial "nav-current.html" (dict "item" . "page" $.page) }}{{ $current = true }}{{ end }}{{ end -}}
+{{- if and $item.posts (eq .page.Section "posts") }}{{ $current = true }}{{ end -}}
+{{- return $current -}}
