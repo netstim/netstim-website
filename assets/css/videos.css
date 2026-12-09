@@ -1,5 +1,5 @@
-/* Talks (content/publications--talks.md, data/videos.yaml): the newest talk large with its title beside it,
-   the others three across; each its still (click to play), then the title and who spoke where and when. */
+/* Talks (content/publications--talks.md, data/videos.yaml): the highlighted talk (the first in the data) large
+   with its title beside it, the others three across; each its still (click to play), then the title and who spoke where and when. */
 .family-videos .page-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
 .family-videos .page-body > .columns { display: block; margin: 0; max-width: none; }
 .family-videos .page-body .column { display: flex; flex-direction: column; width: 100%; }

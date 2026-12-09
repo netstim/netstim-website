@@ -132,4 +132,7 @@ served here as files. Three things stay as conditions, whoever edits the story:
   `data/story_script.json`. Keep it in the file.
 
 The podcast's sound is not on this site: it plays from Spotify in a frame that is loaded only after the
-reader's click (the privacy page says so). Without an account there, Spotify plays a one-minute preview.
+reader's click (the privacy page says so). Spotify plays the whole episode there, without an account (the
+owner checked, December 2026). Playwright's own Chromium build, which the repository's checks use, gets
+a one-minute "Preview" instead: that build lacks Chrome's licensed media parts. It says nothing about
+the page.

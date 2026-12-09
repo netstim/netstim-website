@@ -8,6 +8,8 @@
 # prints it under the cover (layouts/_partials/cover.html). A cover without `article` shows neither.
 # How each article was found (December 2026): the issue printed on the cover, the journal's own cover credit
 # or the lab's news post about the cover, the file's name, and the cover picture against the paper's figures.
+# The owner confirmed the Neurology 2016 article himself. A cover of the Australian & New Zealand Journal of
+# Psychiatry (May 2022) was in this list by mistake: it is not the lab's, and was removed at his wish.
 - title: "Annals of Neurology, Volume 100, Issue 5, November 2026"
   image: media/cdc557cd7d63-AoN_Luo.png
   full: wp-content/uploads/2026/10/AoN_Luo-783x1030.png
@@ -32,14 +34,6 @@
     authors: "Hollunder B, Ostrem JL, Sahin IA, … Horn A"
     year: 2024
     url: https://doi.org/10.1038/s41593-024-01570-1
-- title: "Australian & New Zealand Journal of Psychiatry, Volume 56, Number 5, May 2022"
-  image: media/abc096aed12d-Screen-Shot-2022-05-20-at-8.24.35-AM.png
-  full: wp-content/uploads/2022/05/Screen-Shot-2022-05-20-at-8.24.35-AM-777x1030.png
-  # TODO(netstim): which article this cover belongs to. The only deep brain stimulation paper of the issue
-  # is Mosley et al., "Deep brain stimulation for treatment-refractory obsessive-compulsive disorder should
-  # be an accepted therapy in Australia" (https://doi.org/10.1177/00048674211031482), of which Andreas Horn
-  # is no author; the cover's picture is adapted from Fig. 3 of Baldermann et al. 2021 in Biological
-  # Psychiatry (https://doi.org/10.1016/j.biopsych.2021.07.010). Until the owner has said which, no box.
 - title: "Annals of Neurology, Volume 91, Number 5, May 2022"
   image: media/58b1fb73b1db-Screen-Shot-2022-04-17-at-2.27.26-PM.png
   full: wp-content/uploads/2022/04/Screen-Shot-2022-04-17-at-2.27.26-PM-801x1030.png
@@ -147,9 +141,6 @@
 - title: "Neurology, Volume 87, Number 17, October 25, 2016"
   image: media/3242f73c7371-neurology_10_16_lead_dbs-1.png
   full: wp-content/uploads/2017/12/neurology_10_16_lead_dbs-1-811x1030.png
-  # TODO(netstim): the owner to confirm this article. It is the only paper of the issue with Andreas Horn
-  # among its authors and it fits the picture (a thalamic lesion on a fibre tract), but neither the journal's
-  # cover legend nor the article's figure could be read to make sure.
   article:
     title: "Teaching NeuroImages: Stroke mimicking thalamotomy: Cessation of tremor following ventrolateral thalamic ischemia"
     authors: "Horn A, Kipp L, Meola A, Kühn AA, Leithner C"

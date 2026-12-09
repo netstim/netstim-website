@@ -1,5 +1,60 @@
+# The Talks page (content/publications--talks.md): one block for each video, in the order of the page. The
+# first block is the highlighted one: it is shown large, with its title beside it (assets/css/videos.css);
+# the others follow three in a row, newest first. A block is its title (h2), a line that says when, who and
+# where, and the video (`src`: the player's address, `href`: the video's page, `title`: read aloud on the
+# play button). The still shown before a click is the video's own thumbnail, saved once as
+# assets/media/video/yt-<id>.jpg (https://i.ytimg.com/vi/<id>/maxresdefault.jpg) or vimeo-<id>.jpg;
+# nothing is loaded from YouTube or Vimeo before the visitor presses play.
 - mode: sidebar
   body: |-
+    <div class="columns"><div class="column column-1-1"><h2>Connectomic Deep Brain Stimulation</h2>
+    <div>
+    <div>July 2023 – Andreas Horn, keynote lecture @ <a href="https://www.humanbrainmapping.org/">OHBM 2023</a>, Montréal</div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/M8co5J-f448?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=M8co5J-f448","title":"Connectomic Deep Brain Stimulation: keynote lecture at OHBM 2023"}'></netstim-video>
+    <hr/></div></div>
+
+    <div class="columns"><div class="column column-1-1"><h2>From Connectomic Deep Brain Stimulation Towards the Human Dysfunctome</h2>
+    <div>
+    <div>October 2025 – Andreas Horn @ <a href="https://events.hifis.net/event/2171/">9th BigBrain Workshop</a>, Berlin</div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/fr2-t4X1VjY?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=fr2-t4X1VjY","title":"From Connectomic Deep Brain Stimulation Towards the Human Dysfunctome"}'></netstim-video>
+    <hr/></div></div>
+
+    <div class="columns"><div class="column column-1-1"><h2>OHBM 2023 Keynote Interview Series: Andreas Horn</h2>
+    <div>
+    <div>28.06.2023 – Andreas Horn interviewed by the <a href="https://www.humanbrainmapping.org/">Organization for Human Brain Mapping</a></div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/O-h7viAowrM?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=O-h7viAowrM","title":"OHBM 2023 Keynote Interview Series: Andreas Horn"}'></netstim-video>
+    <hr/></div></div>
+
+    <div class="columns"><div class="column column-1-1"><h2>How the Connectome Can Guide Neuromodulation</h2>
+    <div>
+    <div>08.05.2023 – Andreas Horn @ Center for Cognitive Neuroscience Berlin</div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/KJWpcAklj-8?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=KJWpcAklj-8","title":"How the connectome can guide neuromodulation"}'></netstim-video>
+    <hr/></div></div>
+
+    <div class="columns"><div class="column column-1-1"><h2>Heinz Maier-Leibnitz-Preisträger Andreas Horn im Porträt</h2>
+    <div>
+    <div>18.05.2022 – Film portrait by the German Research Foundation (DFG) for the Heinz Maier-Leibnitz Prize 2022 / in German</div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/rRJnD6C7y6Y?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=rRJnD6C7y6Y","title":"Heinz Maier-Leibnitz-Preisträger Andreas Horn im Porträt"}'></netstim-video>
+    <hr/></div></div>
+
+    <div class="columns"><div class="column column-1-1"><h2>Interview with Andreas Horn</h2>
+    <div>
+    <div>20.08.2021 – Andreas Horn in conversation with Benjamin Stecher</div>
+    </div>
+
+    <netstim-video data='{"src":"https://www.youtube-nocookie.com/embed/iVCgNmcTqQ4?feature=oembed&amp;autoplay=0&amp;loop=0&amp;controls=1&amp;mute=0","href":"https://www.youtube.com/watch?v=iVCgNmcTqQ4","title":"Interview with Prof. Andreas Horn"}'></netstim-video>
+    <hr/></div></div>
+
     <div class="columns"><div class="column column-1-1"><h2>Neuroanatomy for Neuroimagers: Basal Ganglia</h2>
     <div id="info-text">
     <div id="date">22.06.2021 – Andreas Horn @ <a href="https://www.humanbrainmapping.org/i4a/pages/index.cfm?pageid=4041">OHBM 2021</a></div>
