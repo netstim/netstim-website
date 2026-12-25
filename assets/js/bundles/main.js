@@ -6,6 +6,7 @@ import '../main/gallery.js';
 import '../main/covers.js';
 import '../main/publications.js';
 import '../main/people.js';
+import '../main/portraits.js';
 import '../main/news.js';
 import '../main/banner.js';
 import '../main/jobs-form.js';

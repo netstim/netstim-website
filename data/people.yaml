@@ -14,7 +14,7 @@
 #   now_at:       alumni only: where they work now (only confirmed facts)
 #   page:         only for a person with a page of their own
 #
-# TODO(netstim): portraits for Frauke Raaff, Michael Ferres and Celine Kölsch.
+# TODO(netstim): portraits for Frauke Raaff and Michael Ferres.
 
 - name: Andreas Horn
   role: Director
@@ -101,7 +101,7 @@
 - name: Adriana Arrais
   role: PhD student
   status: current
-  photo: f37dba08280a-arrais_adriana_06048h-1365x2048.jpg
+  photo: portrait-adriana-arrais.jpg
   photo_credit: Michael Wodak/MedizinFotoKöln
   links:
     researchgate: https://www.researchgate.net/profile/Adriana-Arrais
@@ -124,6 +124,7 @@
 - name: Celine Kölsch
   role: PhD student
   status: current
+  photo: portrait-celine-koelsch.jpg
   bio: |
     Celine joined Netstim in August 2026, where she supports a clinical study investigating personalized transcranial magnetic stimulation in adults with attention-deficit/hyperactivity disorder. She holds a Bachelor of Science and a Master of Science in Psychology from the University of Trier and is currently completing her training as a psychotherapist in Cologne alongside her research.
 
@@ -133,8 +134,7 @@
 - name: Christine Paulus
   role: PhD student
   status: current
-  photo: aad9d963d300-paulus_christine_lisa_marie_06035h-1365x2048.jpg
-  photo_credit: Michael Wodak/MedizinFotoKöln
+  photo: portrait-christine-paulus.jpg
   links:
     linkedin: https://www.linkedin.com/in/christine-paulus-689a56263/details/education/
   bio: |
@@ -175,7 +175,9 @@
 - name: Pepsi the dog
   role: Mental health coach
   status: current
-  photo: 1c6cdb003f13-Pepsi.png
+  photo: portrait-pepsi-1.jpg
+  # more photos, shown in turn after `photo` (assets/js/main/portraits.js)
+  photos: [portrait-pepsi-2.jpg, portrait-pepsi-3.jpg, portrait-pepsi-4.jpg, portrait-pepsi-5.jpg, portrait-pepsi-6.jpg]
   links:
     linkedin: https://www.linkedin.com/in/pepsi-the-dog-542b6b403/
   bio: |
