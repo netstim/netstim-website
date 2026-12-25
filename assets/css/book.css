@@ -8,7 +8,6 @@
   border-radius: var(--r-lg); border: 1px solid var(--line);
   background: color-mix(in oklab, var(--brand) 7%, var(--surface));
 }
-[data-theme="dark"] .book__cover { background: color-mix(in oklab, var(--brand) 10%, var(--surface)); }
 
 /* the hardcover book: gentle perspective, recessed ivory page block, spine hinge crease, grounded shadow */
 .book3d { --bw: 210px; --bd: calc(var(--bw) * .105); display: block; perspective: calc(var(--bw) * 9); }
@@ -38,8 +37,6 @@
   box-shadow: -12px 16px 32px -6px rgb(15 23 30 / .26), -3px 5px 10px -2px rgb(15 23 30 / .14);
   transform: translateZ(calc(var(--bd) / -2));
 }
-[data-theme="dark"] .book3d { --book-paper: #b9b5ad; --book-back: #7d8792; }
-[data-theme="dark"] .book3d__front img { filter: brightness(.92); }
 
 .book__intro { max-width: 38rem; }
 .book__meta { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.45; }

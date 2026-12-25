@@ -102,8 +102,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     680px (Markdown images do this themselves). The size is known before the file loads; the text does
     not jump.
   - **A picture keeps its own ground.** No plate, frame or white backing is added. Corners are rounded
-    (12px). In the dark theme pictures are dimmed a little, so a figure drawn on white reads as a quiet
-    light plate.
+    (12px).
   - **Captions** are centered under the picture, 14px, muted, no wider than the text. In Markdown the
     caption is the image title: `![What it shows](media/file.jpg "Caption")`.
   - **Small pictures stay small.** A picture the old site set beside the text (portrait, cover, logo) is
@@ -114,8 +113,8 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   - **The overview** is the title, two sentences in ink and four areas in two groups, all on one grid of
     twelve columns (24px between them). Every figure is the same plate: 4:3, 12px corners, soft gray on
     the page's white and white on the gray band, its caption (13px, gray) 12px under it. A picture fills
-    the plate; a figure drawn on white or an upright one is shown whole inside it (`drawing: true` is
-    turned around in the dark theme; `drawing: light` stays a light plate there). The research areas are
+    the plate; a figure drawn on white or an upright one is shown whole inside it (`drawing: true`, see
+    `docs/editing.md`). The research areas are
     rows: the text in columns 1–5, on the line of the page title, and the plate in columns 7–12; the text
     is top-aligned, the capitals of the title on the top of the plate. Rows are not mirrored. The methods
     and software stand on a soft-gray band under a heading: two abreast, six columns each, so the second
@@ -129,7 +128,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     gets a square plate, and the links are ruled rows with the arrow at the right. It does not repeat
     Home's three card pictures.
   - **A subject page** opens with the title, one sentence and one wide picture (16:7; a flat drawing on
-    white is shown whole in the same soft-gray frame, and the dark theme turns its lightness around). The
+    white is shown whole in the same soft-gray frame). The
     picture may be a silent loop instead (Lead-DBS): a self-hosted MP4 with a still, muted, playing only
     while it is on screen, with a round pause button in its corner; a visitor who asks for reduced motion
     gets the still and the button. One loop on a page at most. Below, each
@@ -152,11 +151,11 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   Deeper pages show a small breadcrumb. The footer is dark and short: address and email, three social
   icons, and the lab-members, imprint and privacy links. It does not repeat the header menu.
 - **Links stay in the text.** No stacks of "Learn more about X" under a paragraph that already links X.
-- **Community** is one row per series under a hairline: the picture in the left third (a flyer as the sheet it is, opening in the image viewer; a logo as it is, with no plate except the light one the dark theme needs), and in the right two thirds a small kicker, the title, one line, the facts as property rows and, for the journal club, its three newest sessions. No cards.
+- **Community** is one row per series under a hairline: the picture in the left third (a flyer as the sheet it is, opening in the image viewer; a logo as it is, with no plate), and in the right two thirds a small kicker, the title, one line, the facts as property rows and, for the journal club, its three newest sessions. No cards.
 - **Jobs** is built like a subject page: the title, one sentence (no open positions) and the wide group photo with its credit; then sections with the heading in the left third under a hairline and the content in the right two thirds (one column under 1024px). Like the Hsu lab's page it is practical and short: one paragraph on the lab (linking Research rather than repeating it), then how to apply with a short list of what to send. Open positions are ruled rows that run to the page's right edge (title, a gray line, an arrow). The address to write to is shown as the address itself, underlined. No status chip, no button, no cards.
 - **Publications** is one list in two parts on one grid: a narrow column at the left (240px: the picture, the year, the journal) and the paper at the right, so every title on the page starts on the same line. Type leads, pictures accompany. Selected papers: a row each, the paper's own picture at the left (3:2, 8px corners; a journal cover is shown whole on the soft-gray frame), then the title (20–24px, its capitals on the top of the picture), the authors and the journal and year; a plain link at the heading's right jumps to the full list. All papers: one row per year (the year in 22px, how many papers, a plus) that opens and closes; the newest year is open. A paper is the journal in gray italics at the left, the title in ink and the authors as "Horn A" in gray, under a hairline; the lab's own people stand in ink at the same weight, nothing is bold. Above the years one row of two plain fields: the filter box and the topics as a native select; both search every year, and a year then says "2 of 32". "Open all years" is a text link under the list. On a phone it is one column: the first five selected papers keep a small picture at the left and a "Show 4 more" text button shows the rest; the topics stand beside the "All papers" heading and the filter box under them; in a paper the journal moves under the authors. No cards, no chips, no grid of pictures in the lists, no paper without a picture among the selected, no icons, no arrow after each title.
 - **Publications, the covers and the Metrics view.** The journal covers (`data/covers.yaml`) stand as a small wall at the right of the title: two rows of 58–64px covers, the wall's foot on the line of the view switch, from 1200px; under that they are one row above the switch that scrolls sideways. A cover opens the image viewer; the wall is one Tab stop. A cover names the article it belongs to (`article` in the data): under the pointer, or with the keyboard on it, a box beside the cover shows the article's title, authors, year and the issue, with a link to the article (the pointer can go into the box, the Tab key too, Escape puts it away); a finger gets no box, and for everyone the image viewer prints the article with its link under the cover. The same holds for the covers on Home and in the story. The switch (Selected, All, Metrics; `?view=all`, `?view=metrics`) is the page's only tab control. Metrics is four parts on the page's grid, each heading in the left column under a hairline: three figures in display size (papers, citations, h-index); citations and papers per year as two bar charts; the citation network; the ten most-cited papers as ruled rows. Under them one line names the source and its date (OpenAlex).
-  - **One data colour.** Charts and network use `--data` (#00789a, dark theme #3ea9c4: the Netstim teal moved to where it passes the palette checks on both grounds) and gray; numbers and labels stay in ink. Bars are at most 24px wide with a 4px round top, on hairlines with few labels: the highest and the newest bar carry their number, the running year is lighter and the note under the charts says so. A bar gives its number under the pointer and by the arrow keys. The charts are drawn from a real table on the page, which a text button unfolds and which is what shows without scripts.
+  - **One data colour.** Charts and network use `--data` (#00789a: the Netstim teal moved to where it passes the palette checks) and gray; numbers and labels stay in ink. Bars are at most 24px wide with a 4px round top, on hairlines with few labels: the highest and the newest bar carry their number, the running year is lighter and the note under the charts says so. A bar gives its number under the pointer and by the arrow keys. The charts are drawn from a real table on the page, which a text button unfolds and which is what shows without scripts.
   - **The network** is one canvas on the gray plate: a dot per paper, placed by its year (left to right; newest at the top on a phone) and sized by its citations; small gray dots are the most-cited papers of others that cite the lab's. Lines are faint; a dot under the pointer or a tap brings its lines and its neighbours forward and shows the paper in a card, a click holds the card with one link (to the paper's row in the list, or to the citing paper). The topic select tints the papers of one topic. The dots settle once and then stand still (at once under reduced motion); nothing moves by itself afterwards. No second colour, no legend box beyond the two keys, no zoom, no physics toy.
 - **A person's own page** (Andreas Horn) is not a CV dump: the name and one role line; the portrait at the left with the email address and the profile links under it as two icon rows, the biography beside it at reading size. Then sections with the heading in the portrait's column under a hairline that crosses the page: the awards first, as large ruled rows; positions and education along a rail (a filled dot for a position still held); publications and press as plain ruled rows. Every list keeps its years in one narrow column; a row that links ends in an arrow (↗ to another site), nothing in the lists is underlined. No cards, no icons for profile sites.
 - **Logos** (funders) sit centered without boxes: a small line and the current funders, then a second small line and the past funders smaller and lighter. They are gray at rest and take their color on hover and focus; each links to the funder.
@@ -165,8 +164,8 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 
 - Hover styles only inside `@media (hover: hover)`. Transitions only on `transform`, `opacity` or `filter`.
   No gradients, no remote CSS. Reduced motion has its own branch.
-- Every page works at 320px without sideways scrolling, and in the dark theme (`[data-theme="dark"]`,
-  set by the button in the header, following the system until changed).
+- Every page works at 320px without sideways scrolling. The site has one light theme; only the first half of
+  the Home story is dark, and brings its own colors.
 - Images come from `assets/media/` through `layouts/_partials/picture.html` (WebP sizes); decorative images
   get `alt=""`, figures get a real alt text and a caption.
 - Hugo concatenates the CSS of the page's family (`layouts/_partials/page-family.html`), minifies and

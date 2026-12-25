@@ -19,8 +19,7 @@ date: '2017-12-29T11:56:26+00:00'
 modified: '2026-11-26T21:28:00+00:00'
 lead: Group-average wiring diagrams of the human brain built from large MRI cohorts.
 # A subject page (layouts/_partials/research-topic.html).
-# `drawing: true` is for a flat drawing on white: it is shown whole and blended into the gray frame, and the
-# dark theme turns its lightness around.
+# `drawing: true` is for a flat drawing on white: it is shown whole and blended into the gray frame.
 figure:
   image: media/research-connectome-horn2014.png
   alt: Whole-brain structural tractogram in MNI space from an axial view, color-coded by fiber orientation

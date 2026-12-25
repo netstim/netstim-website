@@ -48,17 +48,6 @@
   --shadow-3: 0 20px 60px -16px rgb(0 0 0 / .25);
   --font: Inter, "Inter Fallback", system-ui, sans-serif;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #e6e8e9;
-  --muted: #a3a9ad;
-  --bg: #161819;
-  --surface: #212426;
-  --action: #8fb5e3;
-  --action-ink: #10202e;
-  --brand: #71d3e5;
-  --pill-hover: #d9ddde;
-}
 @media (min-width: 640px) {
   :root { --gut: 48px; --nav: 72px; --section: 72px; --split-gap: 40px; --t-h1: 40px; --t-h2: 30px; --t-h3: 24px; --t-display: 60px; --t-lead: 20px; --t-read: 17px; }
 }

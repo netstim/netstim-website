@@ -34,7 +34,6 @@
 .home-frame__slide.is-on { opacity: 1; }
 .home-frame__slide.is-in { z-index: 1; }
 .home-frame__slide--right { --fx: 64%; }
-[data-theme="dark"] .home-frame img, [data-theme="dark"] .home-loop video { filter: brightness(.92); }
 /* stop and start: a 44px target around a small dark disc, so it reads on any photo */
 .home-banner__toggle { position: absolute; right: 6px; bottom: 6px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; opacity: .85; cursor: pointer; transition: opacity 150ms ease; }
 .home-banner__toggle::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgb(0 0 0 / .5); }
@@ -148,7 +147,6 @@
 /* one of the figures is drawn on white: every frame gets the same hairline, so that one has an edge too */
 .home-research__frame { position: relative; }
 .home-research__frame::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
-[data-theme="dark"] .home-research__frame img { filter: brightness(.92); }
 @media (hover: hover) {
   .media-card:hover .media-card__frame img { transform: scale(1.035); }
   .media-card:hover .media-card__title { color: var(--action); }
@@ -192,14 +190,12 @@
 .news-list__picture { position: relative; order: -1; flex: none; overflow: hidden; width: 112px; aspect-ratio: 1; border-radius: var(--r-md); background: var(--surface); }
 .news-list__picture::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
 .news-list__picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 500ms cubic-bezier(.2, .65, .3, 1); }
-[data-theme="dark"] .news-list__picture img { filter: brightness(.92); }
 .book-card { position: relative; display: flex; flex-direction: column; text-decoration: none; border-radius: var(--r-lg); }
 .book-card__plate {
   flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
   padding: 48px 32px 32px; border-radius: var(--r-lg); border: 1px solid var(--line);
   background: color-mix(in oklab, var(--brand) 8%, var(--surface));
 }
-[data-theme="dark"] .book-card__plate { background: color-mix(in oklab, var(--brand) 12%, var(--surface)); }
 .book-card__meta { color: var(--muted); font-size: 13.5px; letter-spacing: .01em; }
 .book3d { --bw: 268px; --bd: calc(var(--bw) * .105); display: block; perspective: calc(var(--bw) * 9); }
 .book3d__body {
@@ -228,8 +224,6 @@
   box-shadow: -12px 16px 32px -6px rgb(15 23 30 / .26), -3px 5px 10px -2px rgb(15 23 30 / .14);
   transform: translateZ(calc(var(--bd) / -2));
 }
-[data-theme="dark"] .book3d { --book-paper: #b9b5ad; --book-back: #7d8792; }
-[data-theme="dark"] .book3d__front img { filter: brightness(.92); }
 .news-list li:active, .book-card:active { opacity: .7; }
 @media (hover: hover) {
   .news-list li:hover a { color: var(--action); }
@@ -291,18 +285,6 @@
 @media (hover: hover) {
   .funder:hover img { filter: none; opacity: 1; }
   .funder:hover .funder__name { opacity: 1; }
-}
-[data-theme="dark"] .funder__logo img { filter: brightness(0) invert(1); opacity: .78; }
-[data-theme="dark"] .funder--shaded img { filter: grayscale(1) invert(1) brightness(1.25); opacity: .78; }
-[data-theme="dark"] .funder__name { opacity: .78; }
-[data-theme="dark"] .funders--past .funder__logo img { opacity: .46; }
-[data-theme="dark"] .funder:focus-visible img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
-[data-theme="dark"] .funder--shaded:focus-visible img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
-[data-theme="dark"] .funder:focus-visible .funder__name { opacity: 1; }
-@media (hover: hover) {
-  [data-theme="dark"] .funder:hover img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
-  [data-theme="dark"] .funder--shaded:hover img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
-  [data-theme="dark"] .funder:hover .funder__name { opacity: 1; }
 }
 
 @media (max-width: 1023px) {

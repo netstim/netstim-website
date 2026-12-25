@@ -13,7 +13,6 @@
 .jobs-photo { margin: 0; }
 .jobs-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 25%; border-radius: var(--r-lg); background: var(--surface); }
 .jobs-photo figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.45; }
-[data-theme="dark"] .jobs-photo img { filter: brightness(.92); }
 
 .jobs-section { margin-top: clamp(44px, 5.5vw, 64px); padding-top: 28px; border-top: 1px solid var(--line); }
 :is(.jobs-section, .jobs-tracks) h2 { margin-bottom: 16px; font-size: clamp(20px, .5vw + 17px, 23px); font-weight: 500; line-height: 1.25; letter-spacing: -.018em; }

@@ -24,10 +24,6 @@
 .series__flyer img { width: 100%; height: auto; }
 .series__logo img { width: 100%; height: auto; }
 .series :is(.series__flyer, .series__logo):active { opacity: .75; }
-[data-theme="dark"] .series__flyer { box-shadow: none; }
-[data-theme="dark"] .series__flyer img { filter: brightness(.9); }
-/* the logo is drawn in dark ink on nothing: only the dark theme gives it a light plate */
-[data-theme="dark"] .series__logo { padding: 11% 9%; background: #dfe2e3; }
 
 /* the text */
 .series__kicker { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.4; }

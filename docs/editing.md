@@ -113,9 +113,9 @@ An area:
 - Every figure is shown in the same plate (4:3, round corners). A picture fills the plate and is cut to
   its shape, so keep the subject near the middle. An upright figure (taller than wide) and a `drawing: true`
   figure are shown whole inside the plate instead; on a phone an upright figure gets a square plate.
-- `drawing: true` is for a figure drawn on white: it is blended into the plate, and the dark theme turns its
-  lightness around. `drawing: light` is for a white-ground picture that must keep its colors (a tissue
-  section, a 3D render, a map whose colors carry values): it stays a light plate in the dark theme.
+- `drawing: true` is for a figure drawn on white: it is shown whole and blended into the plate.
+  `drawing: light` is for another picture on a white ground (a tissue section, a 3D render, a map whose
+  colors carry values): it is blended in too, but fills the plate.
 - `first: true` marks the first figure of the page, which loads at once.
 - A link to the papers on a subject is `'@root@publications/?topic=lesion-mapping'` (the topics are listed
   in `data/publication_topics.yaml`).

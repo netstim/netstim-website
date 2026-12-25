@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="{{ if and .IsHome (eq (site.Params.homeview | default .Params.view) "story") }}#000000{{ else }}#ffffff{{ end }}">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 {{ $route := strings.TrimPrefix ("" | relURL) .RelPermalink }}
 {{ $canonical := .Params.canonical | default (printf "/%s" $route) }}
@@ -20,5 +21,3 @@
 {{ end }}
 {{ $css := $stylesheets | resources.Concat (printf "css/%s.css" (delimit $families "-")) | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-{{ $theme := resources.Get "js/main/theme-init.js" | minify | fingerprint }}
-<script src="{{ $theme.RelPermalink }}" integrity="{{ $theme.Data.Integrity }}"></script>

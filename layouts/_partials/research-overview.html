@@ -22,8 +22,7 @@
        order on a phone (one column under 700px) and for a screen reader; the grid places the plate beside
        or between them.
        A picture fills its plate (cut to the plate's shape). A figure drawn on white (`drawing: true`) and
-       an upright figure are shown whole inside it. `drawing: true` is turned around in the dark theme;
-       `drawing: light` is a white-ground picture that stays a light plate there. */ -}}
+       an upright figure are shown whole inside it. `drawing: light` is a white-ground picture that fills it. */ -}}
 <div class="page-body research-overview">
   {{ range $g, $group := .Params.groups }}
   {{ $pair := eq .layout "pair" }}

@@ -48,8 +48,7 @@
    centered on the text. With less room it takes what the page has; on a phone it is the column. A picture
    is shown at its `width` attribute and never larger, so nothing is scaled up and a small or upright one
    stays small, centered. The size is known before the file loads, so the text below does not jump.
-   A picture keeps its own ground: no plate, frame or white backing is added. Corners are rounded, and in
-   the dark theme pictures are dimmed, so a figure drawn on white reads as a quiet light plate.
+   A picture keeps its own ground: no plate, frame or white backing is added. Corners are rounded.
    The caption is centered under the picture, no wider than the text.
    A picture the source set beside the text (a portrait, a journal cover, a logo) stays small: up to 1199px
    it is part of the column, from 1200px it stands in the right margin, and the figures beside it keep to
@@ -98,7 +97,6 @@
 .page-body--article :is(.image-block figcaption, p > .attribution) { max-width: var(--measure); margin: 14px auto 0; font-size: 14px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .page-body--article a[data-lightbox] { cursor: zoom-in; }
 .page-body--post .slides { aspect-ratio: 3 / 2; }
-[data-theme="dark"] .page-body--article :is(.image-block, .slide, p) img, [data-theme="dark"] .page-body--article > :is(img, a) > img { filter: brightness(.88); }
 /* a picture the source set beside the text: a side column. Up to 1199px it is part of the column, at a
    modest size; from 1200px it stands in the right margin, beside the text it belongs to */
 .page-body--article .column:has(> .image-block:first-child):not(:only-child) { --out: 0px; max-width: 300px; font-size: 14px; line-height: 1.5; color: var(--muted); }

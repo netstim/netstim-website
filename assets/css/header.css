@@ -11,13 +11,11 @@
   --scrim: rgb(22 24 25 / .3);
   position: sticky; top: 0; z-index: 20; contain: layout; background: var(--bg);
 }
-[data-theme="dark"] .site-header { --scrim: rgb(0 0 0 / .56); }
 .header-inner { display: flex; align-items: center; gap: 12px; height: var(--nav); }
 .site-logo { display: flex; align-items: center; flex: none; min-height: 44px; color: inherit; }
 .site-logo img { width: auto; height: 46px; }
-/* the logo: the colour lockup on paper, the light lockup in the dark theme */
-.site-logo .logo-on-dark, [data-theme="dark"] .site-logo .logo-on-light { display: none; }
-[data-theme="dark"] .site-logo .logo-on-dark { display: block; }
+/* the logo: the colour lockup on paper, the light one while Home's story is dark (story.css) */
+.site-logo .logo-on-dark { display: none; }
 .header-actions { display: flex; align-items: center; margin-left: auto; gap: 4px; }
 .desktop-nav { position: relative; margin-left: auto; height: 100%; }
 .desktop-nav + .header-actions { margin-left: 4px; }
@@ -123,9 +121,6 @@
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
 .phone-menu .nav-nested { margin-bottom: 6px; padding-left: 20px; }
 .phone-menu .nav-sub > li:has(> .nav-nested) > .nav-sub__link .nav-sub__title { font-weight: 500; }
-/* the theme button shows what it switches to */
-.theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
-[data-theme="dark"] .theme-toggle .i-sun { display: block; }
 @media (max-width: 899px) {
   .desktop-nav { display: none; }
   .mobile-toggle { display: grid; }

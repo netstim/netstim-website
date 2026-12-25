@@ -26,10 +26,9 @@ lead: We map the brain circuits behind neurological and psychiatric disorders to
 #   image, alt, caption   one real figure from assets/media/. Every figure is shown in the same 4:3 plate:
 #            a picture fills it (cut to its shape); an upright figure and a `drawing: true` one are shown
 #            whole inside it.
-#   drawing  true for a figure drawn on a white ground: it is blended into the plate, and the dark theme
-#            turns its lightness around. `light` is a white-ground picture with a tissue section or
-#            a 3D render in it, or a figure whose colors carry values, which stays a light plate in the
-#            dark theme.
+#   drawing  true for a figure drawn on a white ground: it is blended into the plate. `light` is a
+#            white-ground picture with a tissue section or a 3D render in it, or a figure whose colors
+#            carry values: it fills the plate.
 # `id` is the anchor (/research/#id); `first: true` marks the first figure, which loads at once.
 # Key papers and people are on the subject pages and on People, not here.
 # Keep it short, and state only what a paper supports.

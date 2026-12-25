@@ -499,9 +499,6 @@ function network(block) {
     card.addEventListener('click', event => { if (event.target.closest('a')) pin(null); });
 
     select?.addEventListener('change', () => { topic = select.value; if (!frame) paint(); });
-    const retint = () => { read(); if (!frame) paint(); };
-    new MutationObserver(retint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retint);
     new ResizeObserver(() => {
       const fresh = !laid;
       if (!measure()) return;

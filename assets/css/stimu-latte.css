@@ -5,7 +5,6 @@
   --latte: #8a5a2b; --latte-soft: color-mix(in oklab, var(--latte) 9%, var(--surface));
   width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; padding-block: clamp(32px, 5vw, 64px) var(--section);
 }
-[data-theme="dark"] .latte { --latte: #d9a46e; --latte-soft: color-mix(in oklab, var(--latte) 12%, var(--surface)); }
 .latte svg { flex: none; }
 
 .latte__hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
@@ -13,7 +12,6 @@
 .flyer__plinth { padding: 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--latte-soft); }
 .flyer a { display: block; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 16px 32px -16px rgb(0 0 0 / .35); transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
 .flyer img { display: block; width: 100%; height: auto; }
-[data-theme="dark"] .flyer img { filter: brightness(.92); }
 
 .latte__intro { max-width: 38rem; }
 .latte__lead { margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.55; text-wrap: pretty; }

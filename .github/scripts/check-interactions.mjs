@@ -46,11 +46,6 @@ try {
       await menu.waitFor({state:'hidden', timeout:5000});
       assert(await menuButton.evaluate(el => el === document.activeElement));
 
-      await page.getByRole('button', {name:'Switch to dark mode'}).click();
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
-      await page.reload();
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
-
       await page.getByRole('button', {name:'Search', exact:true}).click();
       await page.getByRole('searchbox').fill('Normative Connectomes');
       await page.getByRole('dialog', {name:'Search'}).getByRole('link', {name:/^Normative Connectomes/}).first().click();
@@ -288,4 +283,4 @@ try {
     } finally { await browser.close(); }
   }
 } finally { await close(); }
-console.log('Chromium and WebKit passed the phone menu and its groups, the desktop menu sheets by keyboard and mouse, scroll lock, persisted theme, search, publications, gallery and consent-before-video checks.');
+console.log('Chromium and WebKit passed the phone menu and its groups, the desktop menu sheets by keyboard and mouse, scroll lock, search, publications, gallery and consent-before-video checks.');

@@ -51,7 +51,7 @@
 .image-dialog:focus-visible { outline: none; }
 .image-dialog .dialog-top { justify-content: flex-end; }
 .image-dialog .icon-button { color: #f3f4f5; }
-/* (on the dark stage in both themes: the light theme's hover ground would hide the light icon) */
+/* (on the dark stage: the usual hover ground would hide the light icon) */
 @media (hover: hover) { .image-dialog .icon-button:hover { background: rgb(255 255 255 / .14); } }
 /* (a column in which the picture takes the room the caption leaves: as a grid row with a height in percent,
    WebKit made the picture as high as the whole figure, over its caption) */
@@ -70,7 +70,6 @@
 .cover-note p { margin: 0; color: var(--muted); }
 .cover-note .cover-note__title { margin-bottom: 3px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; }
 .cover-note .text-action { justify-self: start; margin-top: 2px; font-size: 14px; }
-[data-theme="dark"] img[data-original*="/ws_header-2-"] { background: #f5f6f7; padding: 8px; }
 .video-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .video-embed--still .play-icon { position: relative; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 /* a definition list (the imprint): terms in a column, values beside them */
