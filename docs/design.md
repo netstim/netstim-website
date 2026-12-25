@@ -36,23 +36,24 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 - **Home as a story** (`view: story` in `content/_index.md`; the earlier `/story/` address remains available).
   The owner asked for a page with a wow effect, so this one page leaves the quiet frame of
   the rest: the opening, Research, the covers, the book, the news, the podcast, the journal club, People
-  and the place become one scroll.
+  and the place become one scroll. On a phone it is told differently: the brain is one picture behind the
+  words, and what follows is a light page in one column. Those rules are in `scripts/story/README.md` ("The
+  phone's story of the brain" and "The phone's light page"); the ones here are for a wide window.
   - **A step is a few words and one thing to look at.** That thing fills the window under the header and
     stays there while the words pass over it; then the next one fades in over it. Never two pictures that
     take turns within a step.
   - **Everything is tied to the scroll.** Nothing runs on a timer, and scrolling back runs it backwards.
     The live pictures follow the scroll with a short glide; from a mouse they also turn a few degrees.
-  - **The things**, in order: the opening render (the right part of the window from 900px, a band under
-    the header on a phone); the electrode film, which opens from that part to the whole window and is
-    moved through by the scroll, never played, its words on a card; the question, large on black, and
+  - **The things**, in order: the electrode film, on whose first frame the story opens, standing still, and
+    which the scroll then moves through, never played; the question, large on black, and
     after it a second line in another voice, which the scroll writes out by hand, stroke by stroke (a
     single-line script, the one place on the site that is not set in Inter); three pictures that the browser draws itself
     (`assets/js/story/gl.js`): the FOCUS nuclei and tracts and a connectome that grows outward from the
     subthalamic nucleus, as one continuous camera turn, which then comes to rest for the circuits of four
     symptoms: they grow out of the subthalamic nuclei one after the other, with their names beside them;
-    a Lead-DBS render; the journal covers, which fly in from the depth of the page and settle into a wall;
+    Lead-DBS in a few figures and quotes; the journal covers, which fly in from the depth of the page and settle into a wall;
     the book, which comes to the middle of the window and opens to its title page; the three newest news
-    posts as newspapers ("The Spark") that land on a desk; the podcast's logo, whose plug draws the cable
+    posts as the front page of a newspaper ("The Spark"); the podcast's logo, whose plug draws the cable
     out of the lamp before the lamp goes on, and its guests, who arrive one by one; the journal club's
     logo, which is put together (the cup, the coffee poured, the brain in the foam, the electrode, the
     lettering); the team photo, shown whole; and the campus, which is drawn building by building while
@@ -69,25 +70,19 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     one picture of each tract from a single point of view and lays it over the connectome; the camera
     stands still while they are on show, because a picture fits one point of view only. Never serve
     those tracts as streamlines, and never from more than that one view (`scripts/story/README.md`).
-  - **The news is not written twice.** The newspapers are made from the three newest posts when the site
-    is built: headline, date, first picture and first lines. A new post replaces the oldest paper.
+  - **The news is not written twice.** The front page is made from the three newest posts when the site
+    is built: headline, date, first picture and first lines. A new post becomes its lead.
   - **Everything is fetched when the page opens**, in the order of the story (the film, the data of the
     live pictures, every picture), so nothing has to load as the reader arrives. With the browser's data
     saver on, each thing waits until it is near.
-  - **On a phone** the words stand at the bottom of the window and their picture above them. The picture
-    gets the room the words leave (a shorter band over longer words, fewer rows of guests), and the choice
-    between the story and the plain page is made once for a width, since a phone's height changes while
-    scrolling as the browser's bars come and go. At the end of a step the words go as they begin to
-    move, before they would ride up over their picture.
-  - **Black scenes.** The question and the three live pictures are black in both themes; the header turns
+  - **Black scenes.** The opening, the film, the question and the three live pictures are black; the header turns
     black with them and back. Their words are light, and the picture is dimmed where the words stand.
   - **Say what a picture is.** Each live picture has a caption that names its source, and for the
     connectome that it is a sample. Colors are the atlases' own; the connectome is colored by direction.
     `scripts/story/README.md` lists what is done to the data.
   - **Without scripts, under reduced motion, and in a window too low** (under 560px high on a desktop, a
     phone on its side) the story is a plain page: each text beside its picture, the live pictures as
-    stills, the handwritten line whole, the book as a row of pages that scrolls sideways, the newspapers
-    side by side, the logos whole, the campus as a drawing from its final view. The same stills stand where a browser has no WebGL 2 (`assets/css/story.css`,
+    stills, the handwritten line whole, the book as a row of pages that scrolls sideways, the logos whole, the campus as a drawing from its final view. The same stills stand where a browser has no WebGL 2 (`assets/css/story.css`,
     `assets/js/home-story.js`).
 - **Home on a phone** keeps each section short: Research is three compact rows (the words at the left, the
   figure as a small square at the right) and not three full-width pictures; the news rows have their

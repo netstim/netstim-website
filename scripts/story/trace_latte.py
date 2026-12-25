@@ -12,7 +12,9 @@ use (assets/css/story.css, assets/js/home-story.js):
   is-cup     the cup: its shadow, its body, its rim
   is-coffee  the coffee: the darker edge, the surface
   is-art     the brain in the milk foam
-  is-lead    the electrode that stirs it
+  is-lead    the electrode that stirs it: drawn, not traced (lead_svg), in is-dip, which shows it only above
+             the coffee. Its shaft is there twice, one of them shown: is-shaft runs on and is cut by the edge
+             of the tan ground, is-stirrer ends above the cup, for the logo on a page without that ground
 Each colour's area takes in the areas that lie on it, so no gap can show between two colours. Where the
 electrode covers the cup, the coffee and the brain, their shapes are closed under it (`mend`), because the
 electrode comes in last.
@@ -57,6 +59,37 @@ REACH_FOAM = 40         # px: and the brain
 LONGER = 1100           # px that the shaft runs on beyond the picture
 ZOOM = 3                # fine shapes are followed in a picture enlarged this much
 
+
+
+def lead_svg(entry=(1258.0, 132.0), axis=(0.55655, -0.83082), half=10.5, stirrer=236.0):
+    """The DBS lead of the journal club's cup, drawn (not traced): a thin dark cylinder with a highlight, four
+    metal ring contacts near its end and a round tip. `entry` is where it enters the coffee: the surface cuts
+    it between its second and third contact, so two contacts and the tip are under the coffee (not drawn
+    there: the group is-dip shows the lead only above the surface). `stirrer`: how far above the surface the
+    shorter shaft ends, round."""
+    down = (-axis[0], -axis[1])
+    normal = (-axis[1], axis[0])
+    at = lambda s, o: (entry[0] + down[0] * s + normal[0] * o, entry[1] + down[1] * s + normal[1] * o)
+    quad = lambda s1, s2, o1, o2: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in (at(s1, o1), at(s2, o1), at(s2, o2), at(s1, o2))) + "Z"
+    ring, gap = 20.0, 13.0                      # a contact's length, and the insulation between two
+    first = gap / 2                             # the second contact begins this far under the surface
+    contacts = [first + ring + gap, first, -first - ring, -first - 2 * ring - gap]   # where each begins, the lowest first
+    tip = contacts[0] + ring + 9                # the middle of the round tip
+    far = -1300.0
+    cx, cy = at(tip, 0)
+    ex, ey = at(-stirrer, 0)
+    light = lambda start: f'<path fill="#3d5a6d" d="{quad(start, tip, -half + 3.2, -half + 6.4)}"/>'
+    parts = [f'<circle fill="#1f3646" cx="{cx:.1f}" cy="{cy:.1f}" r="{half:.1f}"/>',
+             f'<g class="is-shaft"><path fill="#1f3646" d="{quad(far, tip, -half, half)}"/>{light(far)}</g>',
+             f'<g class="is-stirrer"><circle fill="#1f3646" cx="{ex:.1f}" cy="{ey:.1f}" r="{half:.1f}"/>'
+             f'<path fill="#1f3646" d="{quad(-stirrer, tip, -half, half)}"/>{light(-stirrer)}</g>']
+    for s in contacts:
+        parts += [f'<path fill="#b9c3c9" d="{quad(s, s + ring, -half - 0.6, half + 0.6)}"/>',
+                  f'<path fill="#eef2f4" d="{quad(s, s + ring, -half + 2.4, -half + 7.2)}"/>',
+                  f'<path fill="#7e8b93" d="{quad(s, s + ring, half - 3.4, half + 0.6)}"/>']
+    x, y = entry
+    return (f'<clipPath id="story-latte-lead"><path d="M{x - 900:.0f} {y - 1400:.0f}H{x + 1100:.0f}V{y:.1f}H{x - 900:.0f}Z"/></clipPath>'
+            f'<g class="is-dip" clip-path="url(#story-latte-lead)"><g class="is-lead">{"".join(parts)}</g></g>')
 
 def hexa(colour):
     return "#%02x%02x%02x" % tuple(colour)
@@ -186,7 +219,7 @@ def main(source):
         f'<g class="is-cup">{fill("shadow", "shadow")}{fill("body", "body")}{fill("rim", "rim")}</g>'
         f'<g class="is-coffee">{fill("edge", "edge")}{fill("coffee", "coffee")}</g>'
         f'<g class="is-art">{fill("brain", "brain")}</g>'
-        f'<g class="is-lead"><clipPath id="story-latte-lead"><path d="{path(quad(TIP - 20, end, -HALF, HALF))}"/><path d="{end_d}"/></clipPath><g clip-path="url(#story-latte-lead)">{stripes}</g></g></svg>\n')
+        f'{lead_svg()}</svg>\n')
     for file in ("story-latte-cup.svg", "story-latte-name.svg"):
         print(f"{file}: {(MEDIA / file).stat().st_size / 1e3:.0f} kB")
     print(f"{points} points in all")

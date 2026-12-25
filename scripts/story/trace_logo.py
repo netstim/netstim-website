@@ -18,10 +18,11 @@ badge the cable runs twice and leaves through a small loop: TURN names that one 
 The script stops if the path does not cover the cable in the file.
 
 Classes in the file, for the page: is-glow (the lamp's light and its rays), is-cable (the cable: one line),
-is-plug, is-line (the other dark lines and the letters). The lighter areas are drawn first
+is-plug, is-line (the other dark lines and the letters), is-inside (the same, cut to the lamp's glass). The lighter areas are drawn first
 and a pixel larger, so no gap shows under the lines; the badge is whole under the cable.
 """
 import pathlib
+import re
 import sys
 
 import contourpy
@@ -53,6 +54,28 @@ STEP = 1.5                    # px
 # after so many steps (the second time round the badge), go by these points in turn: into the small loop,
 # round it, and out towards the plug
 TURN = (2800, [(2052, 552), (2012, 586), (1986, 560), (2085, 507)])
+
+
+def in_the_lamp(svg):
+    """The dark lines once more, cut to the lamp's glass (is-inside): where the page is dark it draws the lines
+    light (is-line), but the brain in the lamp stands on the lamp's light and has to stay dark."""
+    # the glass: the light's silhouette, from its left edge to its right edge in every row, a little inside the outline
+    light = next(line for line in svg.split("\n") if 'class="is-glow"' in line)
+    filled = Image.new("1", (700, 760))
+    pen = ImageDraw.Draw(filled)
+    for piece in re.search(r' d="([^"]*)"', light).group(1).split("M")[1:]:
+        numbers = [float(n) for n in re.findall(r"-?\d+\.?\d*", piece)]
+        pen.polygon(list(zip(numbers[0::2], numbers[1::2])), fill=1)
+    spans = [(y, np.flatnonzero(row)) for y, row in enumerate(np.array(filled))]
+    spans = [(y, xs[0] + 9, xs[-1] - 9) for y, xs in spans if len(xs) > 40][9::5]
+    outline = [(a, y) for y, a, _ in spans] + [(b, y) for y, _, b in reversed(spans)]
+    glass = "M" + "L".join(f"{x} {y}" for x, y in outline) + "Z"
+    ink = next(line for line in svg.split("\n") if 'class="is-line"' in line)
+    named = ink.replace('<path class="is-line"', '<path id="podcast-ink"').replace(' fill="#%02x%02x%02x"' % COLOURS[-1][1], "")
+    uses = ('<use class="is-line" href="#podcast-ink" fill="{0}"/>\n<use class="is-inside" href="#podcast-ink" fill="{0}" clip-path="url(#podcast-inside)"/>'
+            .format("#%02x%02x%02x" % COLOURS[-1][1]))
+    defs = f'<defs>{named}<clipPath id="podcast-inside"><path d="{glass}"/></clipPath></defs>'
+    return svg.replace(ink, defs + "\n" + uses)
 
 
 def follow(ink):
@@ -191,7 +214,7 @@ def main(source):
             fill = "#%02x%02x%02x" % colour
             parts.append(f'<path{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} fill="{fill}" fill-rule="evenodd" d="{"".join(d)}"/>')
     parts.append("</svg>")
-    OUT.write_text("\n".join(parts) + "\n")
+    OUT.write_text(in_the_lamp("\n".join(parts)) + "\n")
     print(f"{OUT.name}: {total} points, {OUT.stat().st_size / 1e3:.0f} kB")
 
 

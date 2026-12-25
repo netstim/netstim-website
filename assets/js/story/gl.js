@@ -22,6 +22,8 @@
 //   2 to 3  the camera stands; the connectome fades to a veil, and the four symptom circuits grow in, one
 //           after the other
 // The camera turns one way only; nothing here runs on a clock.
+//
+// The phone tells the same story in a scene of its own: assets/js/story/journey.js.
 
 const RAD = Math.PI / 180;
 const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
@@ -369,6 +371,7 @@ export function createBrain(canvas, urls, { dense, circuits = null }) {
   const meshes = []; // { name, colour, first, count, core }
   let meshVao = null;
   let lost = false;
+  let lastKey = '';
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); lost = true; });
 
   const addLines = (name, file, reach) => {
@@ -451,7 +454,7 @@ export function createBrain(canvas, urls, { dense, circuits = null }) {
   // the sheet as it is: its numbers are not colours, so nothing may convert them
   const picture = async url => {
     const bitmap = await createImageBitmap(await (await fetched(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-    if (lost) return;
+    if (lost) { bitmap.close(); return; }
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
@@ -479,19 +482,23 @@ export function createBrain(canvas, urls, { dense, circuits = null }) {
       addLines('connectome', await asked.first, 95);
       await asked.sheet;
       // the rest of the connectome may come while the first part is already on show
-      const rest = asked.more?.then(more => { if (!lost) addLines('more', more, 95); });
+      const rest = asked.more?.then(more => { if (!lost) { addLines('more', more, 95); lastKey = ''; } });
       if (all) await rest;
     },
     // how far each circuit has grown at u (0 to 1 each), for the legend beside the picture
     grown: u => groups.map((_, k) => clamp((u - CIRCUITS_FROM - k * CIRCUIT_EVERY) / CIRCUIT_GROWS)),
     // `still` (scripts/story/render_stills.mjs): the picture alone, in the middle and undimmed; its value is
-    // how much it is enlarged (1: as in a wide window)
-    draw({ u, wide, px = 0, py = 0, still = 0, words = -0.34 }) {
+    // how much it is enlarged (1: as in a wide window). `cw`/`ch` are the canvas's cached CSS size so the caller need not
+    // read layout after writing styles in the same frame.
+    draw({ u, wide, px = 0, py = 0, still = 0, words = -0.34, cw = 0, ch = 0 }) {
       if (lost) return;
       const ratio = Math.min(devicePixelRatio || 1, 2);
-      const width = Math.round(canvas.clientWidth * ratio);
-      const height = Math.round(canvas.clientHeight * ratio);
+      const width = Math.round((cw || canvas.clientWidth) * ratio);
+      const height = Math.round((ch || canvas.clientHeight) * ratio);
       if (!width || !height) return;
+      const key = `${u.toFixed(4)}|${px.toFixed(3)}|${py.toFixed(3)}|${words.toFixed(3)}|${width}x${height}|${wide ? 1 : 0}|${still}`;
+      if (key === lastKey && !still) return;
+      lastKey = key;
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       fit(width, height);
       const summed = !!light?.good;

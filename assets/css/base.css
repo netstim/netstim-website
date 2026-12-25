@@ -81,6 +81,8 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 :is(.btn, .action, .icon-button):active { transform: scale(.97); }
 :is(.media-card, .community-card, .news-card, .news-row, .home-news__row, .update-card, .person-card, .poster-card, .phone-menu .nav-row > a):active { opacity: .7; }
 :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; border-radius: 3px; }
+/* (after a tap or a click the focus is not the keyboard's, whatever Safari says: assets/js/main/dialog.js) */
+.is-pointed :is(a, button):focus-visible { outline: none; }
 /* the main area takes focus from the skip link; it gets no ring */
 main:focus { outline: none; }
 .sr-only, .skip-link:not(:focus) {

@@ -67,11 +67,18 @@ hero:
 # Home uses the scrollable story (layouts/_partials/home-story.html), selected by `view: story` above.
 # The earlier /story/ address stays available for existing links. To preview the previous sections view
 # without changing the home page, build with HUGO_PARAMS_HOMEVIEW=sections.
-# In the story every step is a few words and ONE thing to look at, which fills the window while the words
-# pass over it. It opens with `hero` above (its title, place, text and links, and one photo); then come
+# On a phone the brain is one picture, as large as the window, which goes on behind the words while they move over it
+# (assets/js/story/journey.js); every other illustration moves with its text in the document.
+# On desktop every step is a few words and ONE thing to look at, which fills the window and stays in its
+# place while the step builds with the scroll. The opening, the film, the question and the three live
+# pictures are black and one scene: the story opens on the film's first frame (`first` of the film step),
+# standing still; the scroll moves through the film from there, and in that scene words and pictures change
+# in their place. Every step after it comes up with the page, picture and words together, stays while it
+# builds, and goes on up with the page. (As a plain page the opening shows its photo, as before.) It opens
+# with `hero` above (its title, place, text and links, and one photo); then come
 # the `steps` here; then the journal covers (`covers` below), the book (`book` below, which opens to its
-# Contents: data/book_contents.yaml), the news (`news` below: the three newest posts as newspapers on a
-# desk, taken from the posts at every build), the podcast (`podcast` here), the people (`people` below, with
+# Contents: data/book_contents.yaml), the news (`news` below: the three newest posts as one front page
+# of a newspaper, the newest as its lead, taken from the posts at every build), the podcast (`podcast` here), the people (`people` below, with
 # one photo) and the place (`place` here). Of `hero` and `people` the story shows the first photo that is
 # not marked `tall: false`.
 # A step has a `title`, a `text` of one or two sentences (state only what the Research pages say),
@@ -79,20 +86,34 @@ hero:
 #   image       a picture in assets/media/, with `alt` and optionally `caption` (one line; name the paper a
 #               figure is from) and `focus` (`right`: the part kept in view) or `whole: true`
 #               (a picture that must not be cut, such as a group photo: fitted in, not filling)
-#   film        a silent MP4 in assets/media/ that is not played: the scroll moves through it, back and
-#               forth. Its `image` is the still that stands for it without scripts. Encode it for that,
-#               with a key frame every few frames, for example
-#               ffmpeg -i in.mp4 -an -vf fps=12,scale=1280:-2 -c:v libx264 -crf 27 -g 4 -keyint_min 4 -bf 0 -movflags +faststart out.mp4
+#               In a wide window a picture that fills its frame fades into the page at its left edge;
+#               a `whole` one keeps a hard edge.
+#   film        a silent MP4 in assets/media/ for the live sequence. On desktop it fills the window, on black, with its
+#               words in light type over its lower (in a wide window: left) part, and the
+#               scroll moves through it, back and forth, beginning at the very top of the page. `first` is
+#               its first frame as a picture (ffmpeg -i film.mp4 -frames:v 1 first.jpg). Its `image` is the still that stands for it without scripts. Encode it for that,
+#               with a key frame every few frames and all the frames the source has (24 a second: with
+#               fewer, a slow scroll holds some frames longer than others and the film stutters), for example
+#               ffmpeg -i in.mp4 -an -vf fps=24,scale=1280:-2 -c:v libx264 -crf 27 -g 8 -keyint_min 8 -bf 0 -movflags +faststart out.mp4
 #               `film_wide` is the same film at 1600px (crf 26), loaded instead in windows from 900px.
+#   figures     Lead-DBS in one picture: its logo, numbers and quotes (see the step below)
 #   question    `true`: nothing but the words, large, on black. `tagline` is a second line that comes in a
 #               little later, set differently.
 #   live        focus, connectome or circuits: one of the three pictures the browser draws itself
 #               (assets/js/story/gl.js says what happens in them; scripts/story/README.md where their data
 #               comes from, and that the circuits are pictures, because that atlas must not be published).
 #               Its `image` is the still shown without scripts and where a browser cannot draw.
+# `names`: words of the text that say what the phone's picture shows in amber (what passes the stimulated site);
+# they take that colour as it comes on (assets/js/story/journey.js).
 # Without scripts, under reduced motion and in a window too low for it, the story is a plain page: each
 # text beside its picture.
 story:
+  opening:
+    image: media/story-electrode-reader.jpg
+    alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
+    phone: # (a phone opens on a picture of its own, media/story/start.webp: scripts/story/render_stills.mjs --phone)
+      alt: A human brain seen from the front and above, as a slice of a 100 µm MRI, in its middle the subthalamic nuclei, red nuclei, substantia nigra and pallidum in the colors of the FOCUS atlas, and a DBS lead coming down to the left subthalamic nucleus
+    eager: true
   steps:
   - title: An electrode, deep in the brain
     text: Deep brain stimulation delivers continuous electrical stimulation to deep brain nuclei through implanted electrodes, to relieve neurological and psychiatric symptoms.
@@ -100,6 +121,7 @@ story:
     film: media/story-electrode-scrub.mp4
     film_wide: media/story-electrode-scrub-wide.mp4 # the same at 1600px, for windows from 900px
     image: media/research-leaddbs-electrode-poster.jpg
+    first: media/story-electrode-first.jpg
     alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
   - title: Where, precisely, should we stimulate?
     tagline: … to treat which symptom?
@@ -114,14 +136,23 @@ story:
     image: media/story-focus-still.jpg
     alt: Three-dimensional view of deep brain nuclei around the subthalamic nucleus with the fiber tracts of the FOCUS atlas running between them
     caption: Nuclei around the subthalamic nucleus and the fiber tracts of the FOCUS atlas (Friedrich et al., 2026).
+    phone:
+      image: media/story/still-focus.jpg
+      alt: The left half of the FOCUS atlas in its own colors, seen from the middle of the brain, with caudate nucleus, fornix and thalamus and bundles fanning out to the cortex, the brainstem and the cerebellum
+      caption: The left half of the FOCUS atlas (Friedrich et al., 2026). The first picture of this page shows some of its nuclei on a 100 µm MRI (Edlow et al., 2019).
     links:
     - {label: FOCUS atlas, url: 'https://focusatlas.org/'}
   - title: A wiring diagram of the brain
     text: Connectomes chart the brain’s connections from diffusion MRI. Normative ones, averaged over large cohorts, show which networks a stimulation site connects to, even without a patient-specific connectivity scan.
+    names: networks a stimulation site connects to
     live: connectome
     image: media/story-connectome-still.jpg
     alt: Whole-brain tractography seen from the front right, thousands of streamlines colored by their direction
     caption: A sample of 5 million streamlines from one brain scanned at 760 µm (data from Wang et al., 2021), colored by direction.
+    phone:
+      image: media/story/still-connectome.jpg
+      alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue; it makes way for the streamlines, in orange, that pass a stimulated site in the left subthalamic nucleus, in front of an MRI
+      caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024). A selection of its streamlines within the white matter, colored by direction. In orange, streamlines that pass within 3 mm of the stimulated contact. MRI from Edlow et al., 2019.
     links:
     - {label: Normative Connectomes, url: '@root@research/normative-connectomes/'}
   - title: Circuits behind individual symptoms
@@ -130,22 +161,41 @@ story:
     image: media/story-circuits-still.jpg
     alt: Four colored fiber bundles running from the subthalamic nuclei to the cortex, the brainstem and the cerebellum, over a faint whole-brain tractography
     caption: Tracts linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024).
+    phone:
+      image: media/story/still-circuits.jpg
+      alt: Four colored fiber bundles running from a DBS lead in the left subthalamic nucleus to the cortex, the brainstem and the cerebellum, in front of an MRI of a brain cut near its middle
+      caption: Tracts of the left side linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024). MRI from Edlow et al., 2019.
     links:
     - {label: Research overview, url: '@root@research/'}
   - title: Open science as our contribution to the community
     text: We bring these methods together in Lead-DBS, a free open-source toolbox developed since 2012 with contributors from over 20 institutions.
-    # TODO(netstim): which study this Lead-DBS scene comes from (LEAD_Scene 2 in the lab's folder of renders),
-    # so the alt text can name the structures and the tract. (No caption, by the owner's wish.)
-    image: media/story-leaddbs-thalamus-cerebellum.jpg
-    alt: Lead-DBS render of a DBS electrode in the thalamus, with thalamic nuclei in blue and a yellow fiber tract running down into the cerebellum, over histological sections of the brain
+    # Figures and quotations from the Lead-DBS website, alongside the original introduction.
+    # Source (github.com/netstim/lead-dbs-website): its logo, the downloads and countries of
+    # its data/downloads.json, the people named in its data/contributors.json (update the numbers and the
+    # caption when those are updated), quotes of its data/quotes.yaml with the logos of its
+    # assets/images/logos.
+    logo: media/story-leaddbs-logo.png
+    logo_alt: Lead-DBS
+    # where it has been downloaded, from the same downloads.json (scripts/story/draw_world.py)
+    world:
+      data: media/story-world.json
+      image: media/story-world.svg
+      alt: World map of the 124 countries Lead-DBS has been downloaded from, brighter where there were more downloads, most of them in the United States, China and Germany.
+    figures:
+    - {key: downloads, value: '39,403', label: downloads}
+    - {key: countries, value: '124', label: countries}
+    - {key: contributors, value: '56', label: contributors}
+    caption: 'Downloads from November 2015 to November 2026. Contributors are those named in the toolbox.'
+    quotes:
+    - {text: 'For me, Lead-DBS is one of the most important developments in the field of DBS research in recent years.', name: Andreas Nowacki, role: 'Associate Professor of Neurosurgery, Inselspital Bern', institution: Inselspital Bern, logo: media/story-logo-inselspital.png}
+    - {text: 'The spatial mapping approaches of Lead DBS have really accelerated the field.', name: Simon Little, role: 'Assistant Professor of Neurology, UCSF', institution: UCSF, logo: media/story-logo-ucsf.svg}
+    - {text: 'I really appreciate this brilliant toolbox and the support from Andreas Horn, Ningfei Li and colleagues that comes with it.', name: Vladimir Litvak, role: 'Professor of Translational Neurophysiology, UCL London', institution: UCL, logo: media/story-logo-ucl.svg}
     links:
     - {label: Lead-DBS, url: '@root@research/lead-dbs/'}
     - {label: Resources, url: '@root@resources/'}
-  # The newspapers of the news step (its title, lede and link are `news` below): their name, and its
-  # lettering as a vector (scripts/story/trace_spark.py), which stands in the masthead of each paper.
+  # The newspaper uses a typeset masthead. Set logo: media/the-spark.svg for the lab's original mark.
   news:
     masthead: The Spark
-    logo: media/the-spark.svg
   # The book's step: its words are `book` below; `editor` and `imprint` stand on the title page that the
   # cover opens to.
   book:
@@ -156,7 +206,7 @@ story:
   # `logo` is the podcast's logo redrawn as a vector (scripts/story/trace_logo.py): the scroll runs the
   # cable from the lamp to the plug, and the lamp goes on. `guests`: some of the people interviewed for the
   # podcast, newest first; `image` is the episode's own picture from stimulatingbrains.org, cut to a square
-  # of 360px around the face (assets/media/podcast/). Sixteen are shown from 900px, twelve on a phone.
+  # of 360px around the face (assets/media/podcast/). Sixteen are shown from 900px, four on a phone.
   podcast:
     title: Stimulating Brains
     link: stimulatingbrains.org

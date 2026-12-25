@@ -8,8 +8,10 @@
 <meta http-equiv="refresh" content="0; url={{ $to }}">
 <p><a href="{{ $to }}">Continue to the new address</a>.</p></html>
 {{- else -}}
+{{- /* The story opens at night: its header is black from the first paint, not once the scripts run. */ -}}
+{{- $night := and .IsHome (eq (site.Params.homeview | default .Params.view) "story") -}}
 <!doctype html>
-<html lang="{{ site.Language.Locale }}">
+<html lang="{{ site.Language.Locale }}"{{ if $night }} class="is-story-night"{{ end }}>
 <head>{{ partial "head.html" . }}</head>
 <body class="family-{{ .Params.family | default "page" }}">
   <a href="#main" class="skip-link">Skip to content</a>

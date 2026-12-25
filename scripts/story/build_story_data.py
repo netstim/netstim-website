@@ -9,7 +9,7 @@ writes to assets/media/. It needs numpy, scipy and h5py.
 
 What each one writes, and what is done to the data:
 
-connectome  story-connectome-a.bin (every window) and story-connectome-b.bin (added from 900px).
+connectome  story-connectome-a.bin and story-connectome-b.bin (from 900px; the phone has one of its own: prepare_wiring.py).
             A random sample of the 5,000,000 streamlines of the Lead-DBS connectome "MGH Single Subject
             760um (Wang 2021)", drawn without replacement with a fixed seed; streamlines shorter than
             MIN_LENGTH are left out, longer ones are a little likelier to be drawn (see `sample`).

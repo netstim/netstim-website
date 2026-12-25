@@ -5,17 +5,18 @@
       other. From 900px each is two columns, the words at the left at mid-height and the picture at the
       right; under 900px the words, then the picture (the opening: the picture first). A picture is a 3:2
       frame with 12px corners and a hairline, and a caption under it.
-   2. Live (assets/js/home-story.js sets `is-live` where there is room): the steps dissolve into one grid
-      (display: contents). Every picture becomes a layer that fills the window under the header and stays
-      there (position: sticky) for the whole story; a step's words ride in a track as long as the step
-      lasts (--len, in percent of the window), held at mid-height while it passes. Layers are of three
-      kinds: a half picture (from 900px the right part of the window from --half, under 900px a band of
-      --band at the top, which the script fits to the words; the words stand on the page beside or under it), a full one (the film, with its
-      words on a card), and the black ones (the question and the three live pictures; their words are
-      light, and the header turns black with them: `is-story-night`, --night).
-      The script sets custom properties: --row (a step's row), --len, --end (the line after the last
-      row); with the scroll --o (a layer's opacity), --w (the words'), --y (a half picture's slow drift,
-      in percent), --open (how far the film has opened from a half picture to the whole window), --e (how
+   2. Live (assets/js/home-story.js sets `is-live` where there is room): each step is a part of the page,
+      as high as its track (--len, in percent of the window). Its picture is a layer that fills the window
+      under the header, and its words stand in a frame as high as the window; both stay there (position:
+      sticky) while the step's track passes.
+      The black steps (the opening on the film's first frame, the film, the question and the three live
+      pictures) are one scene, in one box (.story-act): its ground (.story-ground) and pictures lie still
+      for all of it, and words and pictures change in their place (--w, and --c: what is on a layer); the
+      header is black with it (`is-story-night`, --night). The live pictures share one canvas.
+      Touch, compact windows and reduced motion use normal document flow (.is-reader).
+      The script sets custom properties: --row (a step's row), --len, --gap, and with the scroll --o and
+      --c (above; --o also the canvas's opacity and its black ground's), --w (the words' opacity: as they come and go, and the
+      book's as it opens), --e (how
       far a cover, a newspaper, a guest, the book's buttons or a part of the journal club's logo has
       arrived), --draw (how much of the campus drawing is drawn, where the script does not draw the campus
       itself on a canvas: .story-campus), --lit (a legend entry; the lamp of the podcast's logo), --t (a
@@ -24,32 +25,37 @@
       --night (the header's black); for the book --lw and --lh (a leaf's size), --bx, --by and --bs
       (where its spine is and how large it is), --bar (where its buttons stand), and for each leaf --turn
       (0 lying at the right, 1 turned over to the left), --z and --shade, for each page --type (the size
-      of type at which its lines fit); for the journal club's logo --pour (the coffee), --art (the brain
-      in the foam), --lead (the electrode) and --zap (the moment it arrives), --free (the room it has on
-      a narrow window). The podcast's cable is drawn by the script as a path that grows; its plug rides
-      at the path's end. A layer that has not come near yet is not drawn. On a phone the window grows when the browser's bars go: the words keep to
-      the smaller window (--stage-h), the layers fill the larger one (--layer-h). */
+      of type at which its lines fit); for the journal club's logo --art (the brain
+      in the foam), --lead (the electrode) and --zap (the moment it arrives). The podcast's cable is drawn
+      by the script as a path that grows; its plug rides at the path's end. A layer that has not come near
+      yet is not drawn. On a phone the window grows when the browser's bars go: the words keep to the
+      smaller window (--stage-h), the layers fill the larger one (--layer-h). */
 .story { --stage-h: calc(100svh - var(--nav)); --layer-h: calc(100lvh - var(--nav)); --half: 47vw; --band: 42svh; --stage-gap: clamp(32px, 4.4vw, 64px); padding-block: 0 var(--section); }
 .story__grid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(56px, 9vw, 104px); }
 .story-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
 .story-step__words { display: grid; justify-items: start; }
-.story-step h1 { font-size: clamp(34px, 10.4vw, 44px); font-weight: 540; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
-.story-step h2 { font-size: clamp(26px, 1.6vw + 14px, 36px); font-weight: 520; line-height: 1.12; letter-spacing: -.028em; text-wrap: balance; }
-.story-step__text { max-width: 31em; margin-top: 16px; font-size: var(--t-lead); line-height: 1.5; letter-spacing: -.01em; text-wrap: pretty; }
-.story-step h1 + .story-step__text { margin-top: 22px; }
-.story-step .home-links { margin-top: 10px; }
+.story-step h1 { font-size: clamp(32px, 10vw, 46px); font-weight: 560; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+.story-step h1 .home-intro__pair { white-space: nowrap; }
+.story-step h2 { font-size: clamp(30px, 2.4vw + 12px, 48px); font-weight: 560; line-height: 1.06; letter-spacing: -.034em; text-wrap: balance; }
+.story-step__text { max-width: 31em; margin-top: 14px; color: var(--muted); font-size: var(--t-lead); line-height: 1.45; letter-spacing: -.012em; text-wrap: pretty; }
+.story-step h1 + .story-step__text { margin-top: 20px; }
+.story-step .home-links { margin-top: 16px; }
 .story-media { min-width: 0; margin: 0; }
 .story-media--night { display: none; }
 .story-frame { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--r-lg); background: var(--surface); }
 .story-frame::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
 .story-frame img, .story-frame__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+.story-frame__first { display: none; }
+/* a phone has pictures of its own */
+.story-narrow { display: none; }
+@media (max-width: 899px) { .story-wide { display: none; } .story-narrow { display: inline; } .story-frame img.story-narrow { display: block; } }
 .story-frame--whole { aspect-ratio: auto; }
 .story-frame--whole img { position: static; height: auto; object-fit: contain; }
 .story-frame--dark { background: var(--render); }
 .story-frame--right { --fx: 64%; }
-[data-theme="dark"] .story-frame :is(img, video) { filter: brightness(.92); }
 .story-media figcaption { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.5; text-wrap: balance; }
 .story-media figcaption a { color: inherit; }
+.story-shot { display: none; }
 .story-step--opening .story-media { order: -1; margin-inline: calc(var(--gut) * -1); }
 .story-step--opening .story-frame { aspect-ratio: 1; border-radius: 0; }
 .story-step--opening .story-frame::after { border: 0; }
@@ -61,7 +67,6 @@
 .story-podcast { display: grid; justify-items: center; gap: clamp(20px, 3.4svh, 36px); }
 .story-podcast__logo { width: min(100%, 400px); }
 .story-podcast__logo svg { display: block; width: 100%; height: auto; }
-[data-theme="dark"] .story-podcast__logo { padding: 14px 18px; border-radius: var(--r-lg); background: #fff; }
 .story-guests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .story-guest { display: grid; align-content: start; justify-items: center; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.25; text-align: center; text-wrap: balance; }
 .story-guest img { display: block; width: min(100%, 88px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
@@ -74,14 +79,21 @@
 .story-guest__play svg { width: 22px; height: 22px; }
 .story-guest__face::after { content: ""; position: absolute; right: 0; bottom: 0; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
 .story-guest__face::before { content: ""; position: absolute; z-index: 1; right: 6.8%; bottom: 7.5%; width: 11%; aspect-ratio: 1; background: var(--bg); clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
-@media (hover: hover) { .story-guest a:hover .story-guest__play { opacity: 1; } }
-@media (hover: hover) { .story-guest a:hover .story-guest__face::before, .story-guest a:hover .story-guest__face::after { opacity: 0; } }
+@media (hover: hover) and (pointer: fine) { .story-guest a:hover .story-guest__play { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .story-guest a:hover .story-guest__face::before, .story-guest a:hover .story-guest__face::after { opacity: 0; } }
+/* a tap shows at once (the tap's own flash is off, base.css) */
+.story :is(a, button), .story-player button { touch-action: manipulation; }
+.story-guest__face, .story-covers a, .story-book__bar .icon-button, .story-player .icon-button { transition: transform 120ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; }
+.story-guest a:active .story-guest__face, .story-covers a:active { transform: scale(.97); opacity: .78; }
+.story-item a:active { opacity: .7; }
 .story-guest a:focus-visible { outline: 0; }
-.story-guest a:focus-visible .story-guest__play { opacity: 1; outline: 2px solid var(--action); outline-offset: 2px; }
+:root:not(.is-pointed) .story-guest a:focus-visible .story-guest__play { opacity: 1; outline: 2px solid var(--action); outline-offset: 2px; }
 /* the podcast player: a card that stays at the bottom of the window, over the page (assets/js/story/player.js):
    who and what, the transcript (it can be folded away), Spotify's player, a note */
-.story-player { position: fixed; z-index: 15; right: 12px; bottom: 12px; display: grid; width: min(400px, 100vw - 24px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg); color: var(--ink); box-shadow: 0 20px 50px -18px rgb(0 0 0 / .55); }
+.story-player { position: fixed; z-index: 15; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: grid; width: min(400px, 100vw - 24px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg); color: var(--ink); box-shadow: 0 20px 50px -18px rgb(0 0 0 / .55); transition: opacity 220ms ease, transform 220ms cubic-bezier(.23, 1, .32, 1); }
+@starting-style { .story-player { opacity: 0; transform: translateY(10px) scale(.97); } }
 .story-player[hidden] { display: none; }
+.story-player button { user-select: none; -webkit-user-select: none; }
 .story-player__head { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 12px; }
 .story-player__face { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .story-player__title { display: grid; flex: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.3; }
@@ -100,9 +112,11 @@
 .story-player__note { margin: 0; padding: 7px 14px 9px; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .story-player__note a { color: inherit; }
 /* the journal club: its logo in two drawings, the lettering and the cup, on the logo's own ground. The
-   electrode runs on beyond the cup's drawing and is cut at the frame, as in the logo. */
+   electrode runs on beyond the cup's drawing and is cut at the frame, as in the logo. (On a phone the logo stands on
+   the page itself, and the electrode is a stirrer with an end.) */
 .story-latte { display: grid; grid-template-columns: minmax(0, 916fr) minmax(0, 515fr); align-items: center; overflow: hidden; padding: 0 0 0 6%; border-radius: var(--r-lg); background: #c59c6b; }
 .story-latte svg { display: block; width: 100%; height: auto; overflow: visible; }
+.story-latte .is-stirrer { display: none; }
 /* the campus: ink lines on the page; the building the label names is filled */
 .story-drawing svg { display: block; width: 100%; height: auto; overflow: visible; }
 .story-drawing :is(path, line, polyline) { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -116,9 +130,9 @@
 .story-step__tagline { margin-top: 12px; color: var(--brand); font-size: clamp(20px, 1vw + 14px, 26px); font-style: italic; font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
 .story-script { display: block; font-size: clamp(40px, 2vw + 30px, 58px); font-style: normal; line-height: 1; text-wrap: balance; }
 .story-script svg { display: inline-block; max-width: 100%; height: auto; margin-block: -.05em; overflow: visible; vertical-align: top; fill: none; stroke: currentColor; stroke-width: 48; stroke-linecap: round; stroke-linejoin: round; }
-/* the book: as a plain page its leaves lie in a row that scrolls sideways, the cover first. A page is paper
-   in both themes; its type is set in shares of the leaf's width (--lw), like a printed page. */
-.story-book { --lw: min(74vw, 340px); display: flex; align-items: center; gap: 14px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x proximity; }
+/* the book: as a plain page its leaves lie in a row that scrolls sideways, the cover first. A page is paper;
+   its type is set in shares of the leaf's width (--lw), like a printed page. */
+.story-book { --lw: min(74vw, 340px); display: flex; align-items: center; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px 4px 20px; scroll-snap-type: x proximity; }
 .story-leaf { display: contents; }
 .story-leaf--end { display: none; }
 .story-leaf__face { position: relative; flex: none; overflow: hidden; width: var(--lw); min-height: calc(var(--lw) * 1.23); border-radius: 3px; background: #fdfcf8; color: #1f2325; box-shadow: 0 10px 26px -14px rgb(0 0 0 / .5); scroll-snap-align: center; }
@@ -145,20 +159,127 @@
 .story-page__imprint { margin: 1.4em 0 0; font-size: .86em; }
 .story-page .text-action { color: #2b5c8a; }
 /* the book's buttons are for the live book only: leaf back, leaf on, close */
-.story-book__bar { display: none; }
-/* the news: each of the newest posts as the front page of a newspaper. A paper's type is set in shares of
-   its own width (cqw), so it reads the same at every size. */
-.story-papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.story-paper { container-type: inline-size; }
-.story-paper a { display: flex; flex-direction: column; gap: 3.4cqw; overflow: hidden; aspect-ratio: 100 / 138; padding: 6cqw 6cqw 0; background: #f3f0e6; color: #1c1b19; text-decoration: none; box-shadow: 0 12px 30px -16px rgb(0 0 0 / .6); }
-.story-paper__head { display: grid; justify-items: center; gap: 2.4cqw; padding-bottom: 2.6cqw; border-bottom: 3px double; }
-.story-paper__mark { display: block; width: 60cqw; height: auto; }
-.story-paper__name { font-size: 10cqw; font-weight: 800; line-height: .9; letter-spacing: -.045em; text-transform: uppercase; white-space: nowrap; }
-.story-paper time { font-size: 2.8cqw; font-weight: 500; line-height: 1; letter-spacing: .09em; text-transform: uppercase; }
-.story-paper__title { font-size: 7.4cqw; font-weight: 720; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
-.story-paper__picture { flex: none; overflow: hidden; aspect-ratio: 16 / 10; }
-.story-paper__picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(1.06); }
-.story-paper__text { flex: 1; min-height: 0; overflow: hidden; columns: 2; column-gap: 4.4cqw; font-size: 3.05cqw; line-height: 1.42; letter-spacing: 0; text-align: justify; hyphens: auto; }
+.story-book-link, .story-book__bar { display: none; }
+@font-face {
+  font-family: Newsreader;
+  src: url("../fonts/newsreader-latin-ext-var.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("../fonts/newsreader-latin-var.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: UnifrakturCook;
+  src: url("../fonts/unifrakturcook-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+/* (eight letters of it: a phone's masthead) */
+@font-face {
+  font-family: Chomsky;
+  src: url("../fonts/chomsky-spark.woff2") format("woff2");
+  font-display: swap;
+}
+/* The news: the newest posts as the front page of a newspaper: a page of newsprint with room around it, in
+   ink and almost no colour. The date and place flank a centred masthead, with a thin rule, folio strip and
+   double rule under it; a broadsheet grid with vertical hairlines: the lead (kicker date, serif headline,
+   summary, and uncropped figure/photo beside them), a two-story rail (feature photo on the first, type-led
+   second), and under a black rule three headline briefs. On a phone one column: masthead, dateline strip,
+   lead with figure, and as many headlines as fit cleanly above the link. */
+.story-sheet { --serif: Newsreader, Georgia, "Times New Roman", serif; --paper: #fffefa; --print: #111; --body-ink: #33322f; --faint: #5a5955; --rule: rgb(20 19 17 / .2); padding: 12px 15px 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--print); }
+.story-sheet__head::after { content: ""; display: block; height: 2px; border-top: 2px solid var(--print); border-bottom: 1px solid var(--print); box-sizing: content-box; }
+.story-sheet__mast { display: grid; justify-items: center; padding-bottom: 8px; }
+.story-sheet__mark { display: block; width: min(56%, 185px); height: auto; }
+.story-sheet__name { font: 700 clamp(44px, 14.5vw, 66px)/1 UnifrakturCook, var(--serif); letter-spacing: -.012em; word-spacing: .01em; transform: scaleX(1.08); white-space: nowrap; }
+/* Diagonal arm and leg in place of the font's looped k. Keep the actual letter
+   for text selection, assistive technology and browsers without shape support. */
+@supports (clip-path: polygon(0 0, 100% 0, 0 100%)) {
+  .story-sheet__k { display: inline-block; vertical-align: baseline; overflow: hidden; width: .49em; height: .75em; margin-left: .012em; background: currentColor; clip-path: polygon(0 12%, 35% 0, 33% 16%, 33% 58%, 61% 40%, 55% 36%, 75% 28%, 95% 40%, 62% 56%, 89% 83%, 100% 87%, 79% 100%, 69% 96%, 41% 65%, 33% 69%, 33% 82%, 45% 88%, 25% 100%, 0 88%, 6% 82%, 6% 18%); }
+}
+.story-sheet__date, .story-sheet__edition, .story-item__read { display: none; }
+.story-sheet__folio { display: flex; justify-content: center; padding: 7px 0 5px; border-top: 1px solid var(--print); color: var(--faint); font: 520 10.5px/1.2 var(--serif); letter-spacing: .065em; text-transform: uppercase; }
+.story-sheet__org { display: none; }
+.story-sheet__fdate { color: var(--print); }
+.story-sheet__stories { display: grid; margin: 0; padding: 0; list-style: none; }
+.story-item { padding-block: 8px; border-top: 1px solid var(--rule); }
+.story-item--lead { padding-block: 10px 11px; border-top: 0; }
+.story-item--rail:nth-child(2) { border-top: 1px solid var(--print); }
+.story-item a { display: grid; gap: 8px; color: inherit; text-decoration: none; }
+.story-item__words { display: block; min-width: 0; }
+.story-item time { display: block; margin-bottom: 3px; color: var(--faint); font-size: 9px; font-weight: 600; line-height: 1.2; letter-spacing: .11em; text-transform: uppercase; }
+.story-item--lead time { display: none; }
+.story-item__title { display: block; font: 600 16px/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.012em; text-wrap: balance; }
+.story-item--lead .story-item__title { font-size: clamp(22px, 6vw, 26px); line-height: 1.07; letter-spacing: -.022em; }
+.story-item--brief .story-item__title { font-size: 14.5px; font-weight: 560; line-height: 1.2; }
+.story-item__text { display: -webkit-box; overflow: hidden; margin-top: 4px; color: var(--body-ink); font: 400 13px/1.4 var(--serif); font-optical-sizing: auto; letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.story-item--lead .story-item__text { margin-top: 5px; font-size: 13.5px; -webkit-line-clamp: 2; line-clamp: 2; }
+.story-item__picture { display: block; overflow: hidden; background: var(--paper); isolation: isolate; }
+.story-item__picture img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; filter: saturate(.88) contrast(1.03); }
+.story-item--lead .story-item__picture img { max-height: clamp(148px, 24svh, 200px); object-fit: contain; object-position: 50% 0%; }
+.story-item--rail .story-item__picture { display: none; }
+@media (hover: hover) and (pointer: fine) { .story-item a:hover .story-item__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; } }
+@media (min-width: 900px) {
+  .story-step--news { grid-template-columns: minmax(0, 1fr); }
+  .story-sheet { max-width: 960px; margin-inline: auto; padding: clamp(14px, 2svh, 22px) clamp(22px, 2.6vw, 32px) clamp(10px, 1.5svh, 16px); }
+  .story-sheet__mast { grid-template-columns: 1fr auto 1fr; align-items: end; gap: 18px; padding-bottom: clamp(8px, 1.2svh, 12px); }
+  .story-sheet__mark { grid-column: 2; width: clamp(200px, 22vw, 276px); }
+  .story-sheet__name { grid-column: 2; font-size: clamp(58px, min(6.6vw, 9.5svh), 86px); }
+  .story-sheet__date { display: block; grid-column: 1; grid-row: 1; justify-self: start; color: var(--print); font-size: 11px; font-weight: 500; line-height: 1.35; letter-spacing: .01em; }
+  .story-sheet__date span { display: block; font-weight: 700; }
+  .story-sheet__edition { display: block; grid-column: 3; grid-row: 1; justify-self: end; max-width: 11.5em; color: var(--faint); font-size: 11px; font-weight: 500; line-height: 1.35; text-align: right; text-wrap: balance; }
+  .story-sheet__folio { padding-block: 4px; font-size: 9.5px; letter-spacing: .16em; }
+  .story-sheet__org { display: block; }
+  .story-sheet__fdate { display: none; }
+  .story-sheet__stories { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, .92fr); }
+  .story-item { padding: clamp(9px, 1.3svh, 13px) 0 clamp(9px, 1.3svh, 13px) 20px; border-left: 1px solid var(--rule); }
+  .story-item--lead { grid-column: 1 / span 2; grid-row: 1 / span 2; padding: clamp(12px, 1.6svh, 16px) 22px clamp(12px, 1.6svh, 16px) 0; border-left: 0; }
+  .story-item--lead time { display: block; }
+  .story-item--lead a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+  .story-item--rail { grid-column: 3; }
+  .story-item--rail:nth-child(2) { border-top: 0; }
+  .story-item--rail a { gap: 8px; }
+  .story-item--rail .story-item__picture { display: block; order: -1; aspect-ratio: 3 / 2; max-height: clamp(96px, 14.5svh, 134px); width: 100%; }
+  .story-item--rail:nth-child(3) .story-item__picture { display: none; }
+  .story-item--rail .story-item__picture img { height: 100%; object-fit: cover; object-position: 50% 6%; }
+  .story-item--brief { padding: clamp(10px, 1.3svh, 13px) 20px; border-top: 1px solid var(--print); }
+  .story-item--brief:nth-child(4) { padding-left: 0; border-left: 0; }
+  .story-item--brief:nth-child(6) { padding-right: 0; }
+  .story-item time { margin-bottom: 4px; font-size: 9.5px; }
+  .story-item__title { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.16; }
+  .story-item--lead .story-item__title { font-size: clamp(27px, 2.5vw, 34px); line-height: 1.05; letter-spacing: -.022em; }
+  .story-item--brief .story-item__title { font-size: clamp(14.5px, 1.15vw, 15.5px); font-weight: 600; line-height: 1.22; text-wrap: pretty; }
+  .story-item__text { margin-top: 4px; font-size: 13.5px; line-height: 1.4; -webkit-line-clamp: 2; line-clamp: 2; }
+  .story-item--lead .story-item__text { margin-top: 9px; font-size: 14.5px; line-height: 1.48; -webkit-line-clamp: 7; line-clamp: 7; }
+  .story-item--lead .story-item__picture img { max-height: clamp(195px, 36svh, 326px); }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .story-sheet__mark { width: clamp(185px, 20vw, 225px); }
+  .story-item--lead .story-item__text { -webkit-line-clamp: 4; line-clamp: 4; }
+}
+/* Lead-DBS. Keep the numbers with the introduction and each logo with its attribution. */
+.story-reach { display: grid; justify-items: center; gap: 16px; }
+.story-reach__logo { width: min(48%, 190px); }
+.story-reach__logo img { display: block; width: 100%; height: auto; }
+.story-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 0; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.story-figures > div { display: flex; gap: .3em; }
+.story-figures > div + div::before { content: "·"; margin-inline: .55em; }
+.story-figures dt { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.story-figures dd { margin: 0; }
+.story-voices { display: grid; gap: 10px; width: 100%; }
+.story-quote { display: grid; grid-template-columns: 1fr 24%; grid-template-rows: 1fr auto; align-items: center; gap: 16px 12px; margin: 0; }
+.story-quote p { grid-area: 1 / 1 / 2 / -1; margin: 0; text-wrap: balance; font: 430 clamp(23px, 6.15vw, 31px)/1.18 Newsreader, Georgia, serif; letter-spacing: -.022em; }
+.story-quote footer { display: grid; grid-area: 2 / 1; margin: 0; color: var(--muted); line-height: 1.35; font-size: 12.5px; text-wrap: pretty; }
+.story-quote footer strong { color: var(--ink); margin-bottom: 2px; font-size: 14px; }
+.story-quote img { grid-area: 2 / 2; align-self: center; width: 100%; height: 28px; object-fit: contain; object-position: right; }
+.story-reach__note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; text-align: center; text-wrap: balance; }
 .story-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .story-legend li { display: flex; align-items: center; gap: 8px; }
 .story-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot, currentColor); }
@@ -173,7 +294,7 @@
   .story { padding-top: clamp(20px, 3vw, 44px); }
   .story-step { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--stage-gap); }
   .story-step--question, .story-step--covers { grid-template-columns: minmax(0, 1fr); }
-  .story-step h1 { font-size: clamp(38px, 4vw, 56px); }
+  .story-step h1 { font-size: clamp(40px, 4.2vw, 60px); }
   .story-step--opening .story-media { order: 0; margin-inline: 0; }
   .story-step--opening .story-frame { border-radius: var(--r-lg); }
   .story-step--opening .story-frame::after { border: 1px solid var(--line); }
@@ -182,36 +303,115 @@
 }
 
 /* 2. live */
-.story.is-live { padding-block: 0; }
+/* The values the script writes with the scroll, each read only by the element it is written on. Registered
+   as not inherited, a change restyles that element alone, not everything inside it (the book's pages, the
+   logo's paths). Browsers without @property inherit them as before. */
+@property --o { syntax: "*"; inherits: false; }
+@property --c { syntax: "*"; inherits: false; }
+@property --w { syntax: "*"; inherits: false; }
+@property --e { syntax: "*"; inherits: false; }
+@property --lit { syntax: "*"; inherits: false; }
+@property --night { syntax: "*"; inherits: false; }
+@property --bx { syntax: "*"; inherits: false; }
+@property --by { syntax: "*"; inherits: false; }
+@property --bs { syntax: "*"; inherits: false; }
+@property --turn { syntax: "*"; inherits: false; }
+@property --z { syntax: "*"; inherits: false; }
+@property --t { syntax: "*"; inherits: false; }
+@property --drop { syntax: "*"; inherits: false; }
+@property --art { syntax: "*"; inherits: false; }
+@property --zap { syntax: "*"; inherits: false; }
+@property --lead { syntax: "*"; inherits: false; }
+/* (so are the ones that move a whole thing: the depth of a layer, the drift of words, the newspaper's and the
+   podcast logo's; inherited, each frame of a change restyled every page of the book, every path of a logo) */
+@property --cs { syntax: "*"; inherits: false; }
+@property --wy { syntax: "*"; inherits: false; }
+@property --ns { syntax: "*"; inherits: false; }
+@property --down { syntax: "*"; inherits: false; }
+@property --lift { syntax: "*"; inherits: false; }
+@property --my { syntax: "*"; inherits: false; }
+@property --y { syntax: "*"; inherits: false; }
+@property --fs { syntax: "*"; inherits: false; }
+@property --ftx { syntax: "*"; inherits: false; }
+/* (a layer that passes, coming closer, is wider than the window for a moment: that is never a sideways scroll;
+   clip, unlike hidden, leaves what stays under the header (sticky) as it is) */
+.story.is-live { padding-block: 0; overflow-x: clip; }
 .story.is-live .story__grid { row-gap: 0; }
-.story.is-live .story-step { display: contents; }
-.story.is-live .story-step__track { position: relative; z-index: 2; grid-column: 1; grid-row: var(--row); min-height: calc(var(--stage-h) * var(--len, 150) / 100); pointer-events: none; }
-.story.is-live .story-step__hold { position: sticky; top: var(--nav); display: grid; align-content: end; width: min(100% - 2 * var(--gut), var(--container)); height: var(--stage-h); margin-inline: auto; padding-block: 20px 28px; }
+/* A step reaches a window further up and down than its track (the words), into the steps beside it; its
+   layer stays under the header for all of that, so it lies still from before it shows until the next one
+   has covered it. A step is drawn over the one before it (each is a stacking context; the later one is on
+   top), and its track begins --gap of a window under the end of the one before: that far behind the
+   leaving words its own come up. The first and the last step reach no further than the story. */
+.story.is-live { --gap: .6; }
+.story.is-live .story-step { grid-row: var(--row); grid-column: 1; grid-template: var(--stage-h) auto var(--stage-h) / minmax(0, 1fr); gap: 0; align-items: start; width: auto; margin: calc(var(--stage-h) * (var(--gap) - 2)) 0 calc(var(--stage-h) * -1); isolation: isolate; }
+.story.is-live .story-step > .story-step__track { grid-area: 2 / 1; }
+.story.is-live .story-step > .story-media { grid-area: 1 / 1 / 4; }
+.story.is-live .story__grid > .story-step:first-child { margin-top: 0; grid-template-rows: 0 auto var(--stage-h); }
+.story.is-live .story__grid > .story-step:last-child { margin-bottom: 0; grid-template-rows: var(--stage-h) auto 0; }
+.story.is-live .story-step__track { position: relative; z-index: 3; min-height: calc(var(--stage-h) * var(--len, 150) / 100); pointer-events: none; }
+.story.is-live .story-step__hold { position: sticky; top: var(--nav); display: grid; align-content: end; width: min(100% - 2 * var(--gut) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), var(--container)); height: var(--stage-h); margin-inline: auto; padding-block: 20px max(28px, env(safe-area-inset-bottom, 0px) + 12px); }
 .story.is-live .story-step__words { max-width: 31em; opacity: var(--w, 1); pointer-events: auto; }
-.story.is-live .story-media { position: sticky; top: var(--nav); z-index: 1; grid-column: 1; grid-row: 1 / var(--end); align-self: start; order: 0; height: var(--layer-h); margin: 0; overflow: hidden; opacity: var(--o, 0); pointer-events: none; }
-.story.is-live .story-media:not(.is-near) { display: none; }
+/* under a finger a link is at least 44px high */
+@media (pointer: coarse) { .story.is-live .home-links a { display: inline-flex; align-items: center; min-height: 44px; } .story.is-live .story-step .home-links { margin-top: 4px; row-gap: 0; } }
+.story.is-live .story-media { position: sticky; top: var(--nav); z-index: 1; align-self: start; order: 0; height: var(--layer-h); margin: 0; overflow: hidden; contain: layout paint; background: var(--bg); pointer-events: none; }
+/* how much of a layer shows: with its ground (--o), and what is on the ground (--c; the book's buttons
+   have their own) */
+.story.is-live .story__grid > .story-step > .story-media { opacity: var(--o, 0); }
+.story.is-live .story-step > .story-media > :not(.story-book__bar) { opacity: var(--c, 1); }
 .story.is-live .story-media.is-off { visibility: hidden; }
+/* (a light layer is blended and moved whole; on black, and on a layer of its own, what is on it.
+*/
+.story.is-live .story-media.is-fading { will-change: opacity, transform; }
+.story.is-live .story-step--night > .story-media.is-fading { will-change: auto; }
+.story.is-live .story-step--night > .story-media.is-fading > *, .story.is-live .story__grid > .story-step > .story-media.is-fading > * { will-change: opacity, transform; }
+/* a layer that has not come near yet is not drawn */
+.story.is-live .story-media:not(.is-near) { display: none; }
 .story.is-live .story-frame { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
 .story.is-live .story-frame::after { border: 0; }
 .story.is-live .story-frame--whole { background: none; }
 .story.is-live .story-frame--whole img { position: absolute; height: 100%; }
+/* a picture that comes slowly closer with the scroll (home-story.js) is kept as drawn meanwhile */
+.story.is-live .story-media--half:not(.is-off) .story-frame img { will-change: transform; }
 .story.is-live .story-media figcaption { position: absolute; top: 10px; left: var(--gut); right: var(--gut); margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; text-wrap: pretty; }
 /* a half picture: a band at the top, the words under it */
 .story.is-live .story-media--half .story-frame { inset: 0 0 auto; height: var(--band); }
-.story.is-live .story-media--half img { transform: translate3d(0, calc(var(--y, 0) * 1%), 0) scale(1.06); }
-.story.is-live .story-media--half .story-frame--whole img { transform: none; }
 .story.is-live .story-media--half figcaption { top: calc(var(--band) + 8px); }
-.story.is-live .story-step:has(> .story-media--half figcaption) { --cap: 30px; }
-.story.is-live .story-step:has(> .story-media--half) .story-step__hold { align-content: start; padding-top: calc(var(--band) + 40px + var(--cap, 0px)); }
-/* the film: it comes in as a half picture and opens to the whole window; its words are on a card */
-.story.is-live .story-media--film { clip-path: inset(0 0 calc((var(--layer-h) - var(--band)) * (1 - var(--open, 0))) 0); }
+/* the film: black, over the whole window and over its still once it can be shown; it goes into the black
+   where the words stand (an eased mask so the edge never bands) */
+.story.is-live .story-media--film { background: #000; }
+.story.is-live .story-media--film .story-frame { inset: 0 0 auto; height: 62%; background: #000; -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / .86) 68%, rgb(0 0 0 / .5) 80%, rgb(0 0 0 / .16) 91%, transparent); mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / .86) 68%, rgb(0 0 0 / .5) 80%, rgb(0 0 0 / .16) 91%, transparent); }
+/* (the script brings the nuclei, which stand low and at the left in the film's first frames, towards the
+   middle of the picture and pans across the wide frame using transform alone (--fs, --ftx) over a frame-tall
+   16:9 box (--fw), so nothing repaints object-position while scrolling.) */
+.story.is-live .story-media--film .story-frame :is(img, video) { width: var(--fw, 100%); max-width: none; object-position: 50% 50%; transform: scale(var(--fs, 1)) translate3d(var(--ftx, 0px), 0, 0); transform-origin: 0% 100%; }
+/* its first frame, over its still: the story opens on it (the opening's own picture is for the plain page) */
+.story.is-live .story-frame__first { display: block; }
+.story.is-live .story-act > .story-step--opening > .story-media { display: none; }
+.story.is-live .story__grid > .story-act--first { margin-top: 0; }
 .story.is-live .story-frame__video { opacity: 0; }
 .story.is-live .story-frame__video.is-ready { opacity: 1; }
-.story.is-live .story-media--film figcaption { right: auto; padding: 5px 9px; border-radius: var(--r-sm); background: var(--bg); opacity: var(--open, 0); }
-.story.is-live .story-step--card .story-step__words { padding: 20px 22px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
 /* black: the question and the live pictures */
 .story.is-live .story-media--night { display: block; background: #000; }
 .story.is-live :is(.story-media--live, .story-media--canvas) { background: #000; }
+/* Steps that share a scene lie in a box of theirs (home-story.js sets its rows). The box reaches up and down as a step does; in it the steps are only their parts:
+   their tracks one under the other, each beginning a window and SWAP (--gap, negative) before the end of
+   the one before, so that both lie still while the one changes into the other; their pictures, and under
+   them the scene's ground, across the whole box, so that they stay under the header for all of it. The
+   live pictures' canvas lies there too, over their stills and under the words; once it draws, the stills
+   are not drawn. */
+.story-act { display: contents; }
+.story-ground { display: none; }
+.story.is-live .story-act { display: grid; grid-row: var(--row); grid-column: 1; grid-template-columns: minmax(0, 1fr); margin: calc(var(--stage-h) * (var(--gap) - 2)) 0 calc(var(--stage-h) * -1); isolation: isolate; }
+.story.is-live .story-act > .story-step { display: contents; }
+.story.is-live .story-act > .story-step > .story-step__track { grid-area: var(--row) / 1; }
+.story.is-live .story-act > :where(.story-step) ~ .story-step > .story-step__track { margin-top: calc(var(--stage-h) * (var(--gap) - 1)); }
+.story.is-live .story-act > .story-step > .story-media, .story.is-live .story-act > .story-media--canvas { grid-area: 1 / 1 / -1; background: none; }
+.story.is-live .story-act > .story-step > .story-media--night { display: none; }
+.story.is-live .story-ground { display: block; position: sticky; top: var(--nav); grid-area: 1 / 1 / -1; align-self: start; height: var(--layer-h); background: var(--bg); opacity: var(--o, 0); pointer-events: none; }
+.story.is-live .story-ground--night { background: #000; }
+.story.is-live :is(.story-ground, .story-media--canvas).is-off { visibility: hidden; }
+.story.is-live .story-media--canvas { grid-column: 1; z-index: 2; opacity: var(--o, 0); }
+.story.is-live.is-drawn .story-media--live { visibility: hidden; }
 .story.is-live .story-media--live .story-frame { inset: 0 0 34%; }
 .story.is-live :is(.story-media--live, .story-media--canvas) figcaption { left: calc(var(--gut) - 8px); right: calc(var(--gut) - 8px); padding: 4px 8px; border-radius: var(--r-sm); background: rgb(0 0 0 / .5); color: #a9afb3; }
 .story-canvas { display: block; width: 100%; height: 100%; }
@@ -220,43 +420,61 @@
 .story.is-live .story-legend li { opacity: calc(.5 + .5 * var(--lit, 1)); }
 .story.is-live .story-step--question .story-step__hold { align-content: center; justify-items: center; text-align: center; }
 .story.is-live .story-step--question .story-step__words { justify-items: center; max-width: 22em; }
-.story.is-live .story-step--question h2 { font-size: clamp(32px, 8.6vw, 60px); line-height: 1.06; }
+.story.is-live .story-step--question h2 { font-size: clamp(34px, 9.4vw, 68px); line-height: 1.04; }
 .story.is-live .story-step--question .story-step__text { margin-top: 22px; }
+@media (min-width: 640px) { .story.is-live .story-step--question .story-step__words { max-width: 34em; } }
 /* its second line is written later (the script draws its lines; in type it comes in with --t), then the
-   rest comes (--t2); until then the first line stands in the middle (--drop) */
-.story.is-live .story-step--question .story-step__words { transform: translate3d(0, var(--drop, 0px), 0); }
+   rest comes (--t2); until then the first line stands in the middle (--drop).  */
+.story.is-live .story-step--night .story-step__words { translate: 0 calc(var(--drop, 0px) + var(--wy, 0px)); }
+.story.is-live .story-step--night > .story-media > :not(.story-book__bar), .story.is-live .story-media--canvas { scale: var(--cs, 1); translate: 0 var(--my, 0px); }
+/* and so do the light ones: the words with `translate`, the picture whole with `scale` and `translate` (what
+   is on it has transforms of its own), from the middle of the window. */
+.story.is-live .story-step:not(.story-step--night) .story-step__words { translate: 0 var(--wy, 0px); }
+.story.is-live .story-act > .story-step:not(.story-step--night) > .story-media { opacity: var(--c, 1); scale: var(--cs, 1); translate: 0 var(--my, 0px); }
+.story.is-live .story__grid > .story-act--last { margin-bottom: 0; }
 .story.is-live .story-step__tagline { margin-top: 16px; font-size: clamp(22px, 5.6vw, 38px); opacity: var(--t, 1); transform: translate3d(0, calc((1 - var(--t, 1)) * 18px), 0); }
 .story.is-live .story-script { font-size: clamp(38px, 10vw, 74px); }
-.story.is-live .story-step--question :is(.story-step__text, .home-links) { opacity: var(--t2, 1); }
+.story.is-live .story-step--question :is(.story-step__text, .home-links) { opacity: var(--t2, 1); translate: 0 calc((1 - var(--t2, 1)) * 16px); }
 .is-story-night .site-header { --ink: #e6e8e9; --muted: #a3a9ad; --surface: #212426; --brand: #71d3e5; --action: #8fb5e3; color: var(--ink); }
-.site-header.is-story { background: color-mix(in oklab, #000 calc(var(--night, 0) * 100%), var(--bg)); }
+/* the header's black backdrop is its own layer whose opacity fades on the compositor, synced with the black
+   act's ground instead of repainting background color-mix every frame */
+.site-header.is-story { isolation: isolate; }
+.site-header__night { position: absolute; inset: 0; z-index: -1; background: #000; opacity: var(--night, 0); pointer-events: none; }
 .is-story-night .site-logo .logo-on-light { display: none; }
 .is-story-night .site-logo .logo-on-dark { display: block; }
-/* the covers: each flies in from the depth of the page to its place in the wall (--x, --y, --cw) */
-.story.is-live .story-step--covers .story-step__hold { align-content: start; padding-top: clamp(16px, 3.4svh, 40px); }
+/* the covers: each flies in to its place in the wall (--x, --y, --cw) from the depth of the page, from
+   somewhere else and turned (--dx, --dy, --dz, --ry, --rz) */
 .story.is-live .story-covers { position: absolute; inset: 0; display: block; perspective: 1400px; }
-.story.is-live .story-covers li {
-  position: absolute; top: 0; left: 0; width: var(--cw, 96px); opacity: clamp(0, var(--e, 0) * 2.5, 1);
-  transform: translate3d(calc(var(--x, 0px) + var(--dx, 0px) * (1 - var(--e, 0))), calc(var(--y, 0px) + var(--dy, 0px) * (1 - var(--e, 0))), calc(var(--dz, 0px) * (1 - var(--e, 0)))) rotateY(calc(var(--ry, 0deg) * (1 - var(--e, 0)))) rotateZ(calc(var(--rz, 0deg) * (1 - var(--e, 0))));
-}
+.story.is-live .story-covers li { position: absolute; top: 0; left: 0; width: var(--cw, 96px); opacity: clamp(0, var(--e, 0) * 2.5, 1); transform: translate3d(calc(var(--x, 0px) + var(--dx, 0px) * (1 - var(--e, 0))), calc(var(--y, 0px) + var(--dy, 0px) * (1 - var(--e, 0))), calc(var(--dz, 0px) * (1 - var(--e, 0)))) rotateY(calc(var(--ry, 0deg) * (1 - var(--e, 0)))) rotateZ(calc(var(--rz, 0deg) * (1 - var(--e, 0)))); }
+/* (each its own layer only while they fly on the script path) */
+.story.is-live .story-media--covers:not(.is-set, .is-off) .story-covers li { will-change: transform, opacity; }
 .story.is-live .story-media--covers.is-set a { pointer-events: auto; }
+/* while a guest or the book moves on the script path (home-story.js: `moving`) */
+.story.is-live .story-guest.is-moving, .story.is-live .story-book.is-moving, .story.is-live .story-book.is-moving .story-leaf { will-change: transform, opacity; }
 /* the book: its leaves are stacked at the right of its spine, which the script places (--bx, --by, --bs).
    A leaf turns about the spine (--turn); from half-way (is-over) it shows its back, which is its mirror
    image so that it reads the right way round once turned. No 3D nesting: a leaf is one flat sheet. */
 .story.is-live .story-step__words.is-gone { visibility: hidden; }
-.story.is-live .story-step--book .story-step__hold { align-content: end; }
 .story.is-live .story-book { position: absolute; top: 0; left: 0; display: block; overflow: visible; width: 0; height: 0; padding: 0; perspective: 2600px; transform: translate3d(var(--bx, 50vw), var(--by, 40svh), 0) scale(var(--bs, 1)); }
 .story.is-live .story-leaf { position: absolute; top: calc(var(--lh) / -2); left: 0; z-index: var(--z, 0); display: block; width: var(--lw); height: var(--lh); transform-origin: 0 50%; transform: rotateY(calc(var(--turn, 0) * -180deg)); }
-.story.is-live .story-leaf__face { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0 4px 4px 0; box-shadow: 0 18px 44px -22px rgb(0 0 0 / .55); }
+.story.is-live .story-leaf__face { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0 4px 4px 0; box-shadow: none; }
+/* the book's shadow is cast once on each side: by the cover (the lowest leaf at the left once it is turned)
+   and by the last leaf (the lowest at the right). Every leaf casting its own, the faint ends of a dozen
+   shadows added up to a gray box around the book. */
+.story.is-live .story-leaf:first-child > .story-leaf__face, .story.is-live .story-leaf--end > .story-leaf__face { box-shadow: 0 12px 26px -14px rgb(0 0 0 / .5); }
 .story.is-live .story-leaf__face::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
 .story.is-live .story-leaf__face--back { visibility: hidden; transform: scaleX(-1); }
+.story.is-live .story-leaf.is-under { visibility: hidden; }
+.story.is-live .story-leaf.is-under > .story-leaf__face:nth-child(n) { visibility: hidden; }
 .story.is-live .story-leaf.is-over > .story-leaf__face { visibility: hidden; }
 .story.is-live .story-leaf.is-over > .story-leaf__face--back { visibility: visible; }
-.story.is-live .story-media--book.is-set .story-leaf__face { pointer-events: auto; cursor: pointer; }
+/* (not even a turned leaf's back is drawn while the book's layer is out of sight) */
+.story.is-live .story-media.is-off .story-leaf__face:nth-child(n) { visibility: hidden; }
+.story.is-live .story-media--book.is-set .story-leaf__face { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 /* its buttons come in under it as it opens (--e; --bar: their top) */
 .story.is-live .story-book__bar { position: absolute; top: var(--bar, 80%); left: 50%; display: flex; align-items: center; gap: 4px; opacity: var(--e, 0); transform: translate3d(-50%, 0, 0); }
 .story.is-live .story-media--book.is-open .story-book__bar { pointer-events: auto; }
-.story-book__bar .icon-button { border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg); }
+.story-book__bar .icon-button { touch-action: manipulation; user-select: none; -webkit-user-select: none; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg); }
 .story-book__bar .icon-button:first-child svg { transform: scaleX(-1); }
 .story-book__bar .icon-button:disabled { opacity: .35; }
 .story-book__count { min-width: 4.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
@@ -264,92 +482,585 @@
 /* the book itself is a point (its spine): with the keyboard on it, the line goes around its pages */
 .story.is-live .story-book:focus-visible { outline: 0; }
 .story.is-live .story-book:focus-visible .story-leaf__face { outline: 2px solid var(--action); outline-offset: -2px; }
-/* the news: a desk, and the papers land on it one after the other (--e), the newest last and on top */
-.story.is-live .story-media--news { background: #26303a; }
-.story.is-live .story-papers { --pw: min(62vw, 34svh); position: absolute; inset: 0; display: block; perspective: 1500px; }
-.story.is-live .story-paper {
-  position: absolute; top: var(--py, 16px); left: var(--px, 0px); width: var(--pw); opacity: clamp(0, var(--e, 0) * 3, 1);
-  transform: translate3d(calc(var(--dx, 0px) * (1 - var(--e, 0))), calc(var(--dy, 0px) * (1 - var(--e, 0))), calc(600px * (1 - var(--e, 0)))) rotate(calc(var(--r, 0deg) + var(--dr, 0deg) * (1 - var(--e, 0))));
-}
-.story.is-live .story-paper:nth-child(1) { --px: calc(50% - var(--pw) / 2); --py: 14px; --r: -2deg; --dx: 30vw; --dy: -60svh; --dr: 34deg; z-index: 3; }
-.story.is-live .story-paper:nth-child(2) { --px: calc(50% - var(--pw) * .86); --py: 34px; --r: -8deg; --dx: -60vw; --dy: -30svh; --dr: -46deg; z-index: 2; }
-.story.is-live .story-paper:nth-child(3) { --px: calc(50% - var(--pw) * .14); --py: 46px; --r: 8deg; --dx: 60vw; --dy: 20svh; --dr: 52deg; z-index: 1; }
-.story.is-live .story-paper a { transition: transform 220ms cubic-bezier(.2, .65, .3, 1); }
-.story.is-live .story-media--news.is-set .story-paper a { pointer-events: auto; }
-@media (hover: hover) { .story.is-live .story-media--news.is-set .story-paper a:hover { transform: translate3d(0, -8px, 0) scale(1.02); } }
-.story.is-live .story-media--news.is-set .story-paper a:focus-visible { transform: translate3d(0, -8px, 0) scale(1.02); }
+/* the news: the page lies on the page's ground with room around it, over its link; it comes up printed and
+   comes slowly closer while it is there (--ns: home-story.js). Its step's heading
+   and lede are not shown (the page is the news): only its link. Where height is tight, the script trims
+   from the end (is-out, is-tight) so the sheet never touches the link. */
+.story.is-live .story-media--news { display: grid; align-content: start; justify-items: center; padding: 10px 14px 0; }
+.story.is-live .story-sheet { width: min(100%, 960px); }
+.story.is-live .story-sheet { transform: scale(var(--ns, 1)); transform-origin: 50% 35%; }
+.story.is-live .story-media--news:not(.is-off) .story-sheet { will-change: transform; }
+.story.is-live .story-media--news.is-set .story-item a { pointer-events: auto; }
+.story.is-live .story-step--news .story-step__hold { align-content: end; justify-items: center; }
+.story:is(.is-live, .is-reader) .story-step--news :is(h2, .story-step__text) { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; }
+.story.is-live .story-step--news .home-links { margin-top: 0; }
+.story.is-live .story-item.is-out { display: none; }
+.story.is-live .story-sheet.is-tight .story-item--rail .story-item__text { display: none; }
 /* the podcast: the logo, then the guests one after the other */
 .story.is-live .story-podcast { position: absolute; inset: 12px var(--gut) auto; gap: 16px; height: var(--free, auto); align-content: center; }
-.story.is-live .story-podcast__logo { width: min(56%, 240px); opacity: var(--e, 0); transform: translate3d(0, calc((1 - var(--e, 0)) * 16px), 0); }
+.story.is-live .story-podcast__logo { --grow: .06; width: min(78%, 306px); opacity: var(--e, 0); transform: translate3d(0, calc(var(--down, 0) * var(--lift, 0px)), 0) scale(calc(1 + var(--down, 0) * var(--grow))); }
+.story.is-live .story-media--podcast:not(.is-off) .story-podcast__logo { will-change: transform; }
 /* the script draws the cable only as far as its plug has come; the lamp's light comes on after it */
 .story.is-live .story-podcast__logo .is-glow { opacity: var(--lit, 1); }
 .story.is-live .story-guests { gap: 10px 8px; max-width: 520px; }
-.story.is-live .story-guest { font-size: 11px; line-height: 1.2; opacity: var(--e, 0); transform: translate3d(0, calc((1 - var(--e, 0)) * 26px), 0) scale(calc(.72 + .28 * var(--e, 0))); }
+.story.is-live .story-guest { font-size: 11px; line-height: 1.2; opacity: var(--e, 0); transform: translate3d(0, calc((1 - var(--e, 0)) * 18px), 0) scale(calc(.9 + .1 * var(--e, 0))); }
 .story.is-live .story-guest :is(img, .story-guest__face) { width: min(100%, 56px); }
 .story.is-live .story-guest__face img { width: 100%; }
 .story.is-live .story-guest__play span { display: none; }
 .story.is-live .story-media--podcast.is-set .story-guest a { pointer-events: auto; }
-.story.is-live .story-guest.is-out { display: none; }
-.story.is-live .story-step--podcast .story-step__hold, .story.is-live .story-step--place .story-step__hold { align-content: end; }
-/* the journal club: the logo's ground fills the window. The cup comes up (--e), the coffee is poured
-   (--pour), the brain appears in the foam (--art), the electrode comes in along its own direction (--lead)
-   and the brain answers it (--zap); the lettering arrives line by line and letter by letter (--e). */
-.story.is-live .story-media--latte { background: #c59c6b; }
-.story.is-live .story-latte { position: absolute; inset: 12px var(--gut) auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 14px; overflow: visible; height: var(--free, 50svh); padding: 0; border-radius: 0; background: none; }
+/* the journal club: its logo on its own ground, on the page. The cup comes up (--e),
+   the coffee in it, the brain appears in the foam (--art), the electrode comes down along its own
+   direction (--lead), its tip going into the foam, and the brain answers it (--zap); the lettering arrives line by line and letter by letter (--e). */
+.story.is-live .story-latte { position: absolute; inset: 0 0 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 14px; overflow: hidden; height: var(--free, 50svh); padding: 22px var(--gut) 24px; border-radius: 0; }
 .story.is-live .story-latte__cup { order: -1; height: 100%; aspect-ratio: 515 / 430; max-width: 100%; }
 .story.is-live .story-latte__cup svg { height: 100%; opacity: var(--e, 0); transform: translate3d(0, calc((1 - var(--e, 0)) * 36px), 0); }
 .story.is-live .story-latte__name { width: min(100%, 400px); }
-.story.is-live .story-latte :is(.is-coffee, .is-art) { transform-box: fill-box; transform-origin: 50% 50%; }
-.story.is-live .story-latte .is-coffee { transform: scale(var(--pour, 1)); }
-.story.is-live .story-latte .is-art { opacity: var(--art, 1); transform: rotate(calc((1 - var(--art, 1)) * -50deg)) scale(calc(.3 + .7 * var(--art, 1) + .06 * var(--zap, 0))); }
+.story.is-live .story-latte .is-art { transform-box: fill-box; transform-origin: 50% 50%; }
+.story.is-live .story-latte .is-art { opacity: var(--art, 1); transform: scale(calc(.94 + .06 * var(--art, 1) + .05 * var(--zap, 0))); }
 .story.is-live .story-latte .is-lead { transform: translate(calc((1 - var(--lead, 1)) * 334px), calc((1 - var(--lead, 1)) * -498px)); }
 .story.is-live .story-latte :is(.is-line, .is-claim, .is-name path) { opacity: var(--e, 0); transform: translate(0, calc((1 - var(--e, 0)) * 22px)); }
 /* the campus: each line is drawn as the scroll reaches it (--at: where in the drawing it starts) */
-.story.is-live .story-drawing { position: absolute; inset: 8px 12px auto; height: 50svh; }
+.story.is-live .story-drawing { position: absolute; inset: 8px 12px auto; height: var(--free, 50svh); }
 .story.is-live .story-drawing svg { height: 100%; }
 .story.is-live .story-drawing :is(path, line, polyline) { stroke-dasharray: 1; stroke-dashoffset: calc(1px * (1 - clamp(0, (var(--draw, 1) - var(--at, 0)) * 7, 1))); }
 .story.is-live .story-drawing :is(.is-face, .is-named) { fill-opacity: clamp(0, (var(--draw, 1) - var(--at, 0)) * 7 - .4, 1); }
 .story.is-live .story-drawing :is(text, .is-label) { opacity: clamp(0, var(--draw, 1) * 6 - 5, 1); }
-.story.is-live .story-media--place figcaption { top: calc(50svh + 16px); }
+.story.is-live .story-media--place figcaption { top: calc(var(--free, 50svh) + 16px); }
+/* The stage reveals one speaker at a time. */
+.story.is-live .story-reach { position: absolute; inset: 12px var(--gut) auto; align-content: center; gap: 12px; height: var(--free, 50svh); }
+.story.is-live .story-figures, .story.is-live .story-reach__note { opacity: var(--e, 0); }
+.story.is-live .story-voices { gap: 0; overflow: clip; }
+.story.is-live .story-quote { grid-area: 1 / 1; opacity: var(--e, 0); transform: translate3d(0, var(--y, 0px), 0); }
+.story.is-live .story-reach.is-tight { gap: 8px; }
+.story.is-live .story-reach.is-tight .story-reach__logo { width: min(30%, 104px); }
+.story.is-live .story-reach.is-tight .story-quote { gap: 10px; }
+.story.is-live .story-reach.is-tight .story-quote p { font-size: 22px; }
+.story.is-live .story-reach.is-tight .story-quote footer { padding-top: 8px; font-size: 12px; }
+.story.is-live .story-reach.is-tight .story-reach__note { display: none; }
 /* where the script draws the campus itself (a canvas over the layer), this drawing only keeps its place */
 .story-campus { display: none; }
 .story.is-live .story-campus { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .story.is-live .story-drawing.is-drawn svg { visibility: hidden; }
 @media (min-width: 900px) {
+  /* Move the edge of the white ground across the brain, keeping the image in full contrast
+     until the edge reaches it. The entire viewport never turns grey. */
+  .story.is-live .story-act--last .story-ground { width: 145%; opacity: 1; -webkit-mask-image: linear-gradient(to right, #000 69%, transparent); mask-image: linear-gradient(to right, #000 69%, transparent); }
   .story.is-live .story-step__hold { align-content: center; padding-block: 24px; }
-  .story.is-live .story-step__words { max-width: min(31em, 36vw); }
+  .story.is-live .story-step__words { max-width: min(34em, 38vw); }
   .story.is-live .story-media figcaption { top: auto; right: var(--gut); bottom: 18px; left: auto; max-width: 30em; font-size: 12.5px; text-align: right; }
   .story.is-live .story-media--half .story-frame { inset: 0 0 0 var(--half); height: auto; }
+  /* a picture that fills its frame (the renders) fades into the page at its left edge; one fitted in whole (a
+     group photo) keeps its edge, which would otherwise fade through the people at its side */
+  .story.is-live .story-media--half .story-frame:not(.story-frame--whole) { -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .16) 5%, rgb(0 0 0 / .5) 11%, rgb(0 0 0 / .86) 17%, #000 24%); mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .16) 5%, rgb(0 0 0 / .5) 11%, rgb(0 0 0 / .86) 17%, #000 24%); }
   .story.is-live .story-media--half figcaption { top: auto; padding: 5px 9px; border-radius: var(--r-sm); background: var(--bg); }
   .story.is-live .story-media--half .story-frame--whole img { object-position: 100% 50%; }
   .story.is-live :is(.story-media--live, .story-media--canvas) figcaption { left: auto; right: calc(var(--gut) - 8px); }
-  .story.is-live .story-step:has(> .story-media--half) .story-step__hold { align-content: center; padding-top: 24px; }
-  .story.is-live .story-media--film { clip-path: inset(0 0 0 calc(var(--half) * (1 - var(--open, 0)))); }
-  .story.is-live .story-media--film figcaption { right: var(--gut); }
-  .story.is-live .story-step--card .story-step__words { max-width: min(27em, 34vw); padding: 26px 30px 18px; }
+  .story.is-live .story-media--film .story-frame { inset: 0 0 0 26%; height: auto; -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .16) 8%, rgb(0 0 0 / .5) 18%, rgb(0 0 0 / .86) 28%, #000 38%); mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .16) 8%, rgb(0 0 0 / .5) 18%, rgb(0 0 0 / .86) 28%, #000 38%); }
+  .story.is-live .story-step--covers .story-step__hold { align-content: start; padding-top: clamp(16px, 3.4svh, 40px); }
   .story.is-live .story-media--live .story-frame { inset: 0 0 0 36%; }
   .story.is-live .story-step--question .story-step__words { max-width: 44em; }
   .story.is-live .story-step--question .story-step__text { max-width: 26em; }
   .story.is-live .story-step--covers .story-step__words { max-width: none; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 20px; width: 100%; }
   .story.is-live .story-step--covers .story-step__text { margin-top: 0; }
   .story.is-live .story-step--covers .home-links { margin-top: 0; }
-  .story.is-live .story-step--book .story-step__hold { align-content: center; }
-  .story.is-live .story-papers { --pw: min(27vw, 52svh); }
-  .story.is-live .story-paper:nth-child(1) { --px: 55%; --py: 9svh; }
-  .story.is-live .story-paper:nth-child(2) { --px: 39%; --py: 15svh; --r: -7deg; }
-  .story.is-live .story-paper:nth-child(3) { --px: 70%; --py: 19svh; --r: 7deg; }
+  .story.is-live .story-step--news .story-step__hold { align-content: end; padding-bottom: clamp(16px, 2.8svh, 28px); }
+  .story.is-live .story-media--news { align-content: center; padding: 12px var(--gut) clamp(56px, 8svh, 76px); }
   .story.is-live .story-podcast { inset: 0 var(--gut) 0 var(--half); height: auto; gap: clamp(20px, 3.4svh, 36px); }
   .story.is-live .story-guest { font-size: 13px; line-height: 1.25; }
-  .story.is-live .story-podcast__logo { width: min(80%, 480px); }
-  .story.is-live .story-guests { gap: 18px 12px; max-width: 560px; }
-  .story.is-live .story-guest :is(img, .story-guest__face) { width: min(100%, 84px); }
+  .story.is-live .story-podcast__logo { --grow: .12; width: min(80%, 52svh, 480px); }
+  .story.is-live .story-guests { gap: min(2svh, 18px) 12px; max-width: 560px; }
+  .story.is-live .story-guest :is(img, .story-guest__face) { width: min(100%, 9svh, 84px); }
   .story.is-live .story-guest__face img { width: 100%; }
   .story.is-live .story-guest__play span { display: block; }
-  .story.is-live .story-step--podcast .story-step__hold, .story.is-live .story-step--place .story-step__hold { align-content: center; }
-  .story.is-live .story-latte { inset: 0 var(--gut) 0 var(--half); grid-template-rows: auto auto; align-content: center; gap: clamp(18px, 4svh, 40px); height: auto; }
+  .story.is-live .story-latte { inset: 0 0 0 var(--half); grid-template-rows: auto auto; align-content: center; gap: clamp(18px, 4svh, 40px); height: auto; padding: clamp(20px, 4svh, 44px) clamp(24px, 4vw, 72px); }
   .story.is-live .story-latte__cup { width: min(100%, 60svh, 560px); height: auto; }
   .story.is-live .story-latte__cup svg { height: auto; }
   .story.is-live .story-latte__name { width: min(100%, 76svh, 620px); }
   .story.is-live .story-drawing { inset: 24px var(--gut) 44px 40vw; height: auto; }
+  .story.is-live .story-reach { inset: 0 var(--gut) 0 var(--half); gap: clamp(16px, 3svh, 30px); height: auto; }
+  .story-reach__logo { width: clamp(200px, 19vw, 300px); }
+  .story-figures { font-size: clamp(15px, 1.15vw, 17px); }
+  .story.is-live .story-voices { width: min(100%, 30em); margin-top: clamp(4px, 1.4svh, 14px); }
+  .story.is-live .story-quote { padding-block: 10px; }
+  .story.is-live .story-quote p { font-size: clamp(23px, 2.1vw, 32px); }
+  .story.is-live .story-reach.is-tight .story-reach__logo { width: clamp(130px, 13vw, 190px); }
   .story.is-live .story-media--place figcaption { top: auto; bottom: 18px; }
 }
+/* The mobile reader. */
+.story.is-reader { --chapter-gap: clamp(60px, 16vw, 92px); padding-top: 0; }
+.story.is-reader .story__grid { row-gap: var(--chapter-gap); }
+.story.is-reader .story-act { display: flex; flex-direction: column; gap: var(--chapter-gap); }
+.story.is-reader .story-act--first { --ink: #f3f5f6; --muted: #c3c9cd; --brand: #71d3e5; --action: #8fb5e3; padding-bottom: var(--chapter-gap); background: #000; color: var(--ink); }
+.story.is-reader .story-step--night .story-frame { border-radius: 0; background: #000; }
+.story.is-reader .story-step--night .story-frame::after { border: 0; }
+.story.is-reader .story-frame__video, .story.is-reader .story-step--film .story-media { display: none; }
+.story.is-reader .story-step--film { grid-template-columns: 1fr; }
+.story.is-reader .story-legend button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.story.is-reader .story-legend button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--dot); }
+.story.is-reader .story-legend:has(li:not([hidden]) [aria-pressed="true"]) [aria-pressed="false"] { opacity: .64; }
+/* On the picture (where the scripts put them; without those they are a list under the words) the names of the circuits stand
+   beside their tracts. Of a still, which lies in its frame as `contain` or `cover` would have it, the marks are where the
+   four pictures of data/story_circuits.json have them, in their order there. */
+.story.is-reader .story-legend:is(.story-frame > *, .is-on-stage) {
+  position: absolute; inset: 0; z-index: 3; container-type: size; margin: 0; display: block;
+  pointer-events: none; font-size: clamp(12px, 3.45vw, 16px); line-height: 1.15; font-weight: 500;
+  & li {
+    --art: min(100cqw, 150cqh);
+    position: absolute; top: calc(50% + var(--y) * var(--art)); transform: translateY(-50%);
+    left: min(5%, 24px); right: calc(50% - var(--x) * var(--art));
+  }
+  & li:nth-child(1) { --x: -.117; --y: .165; }
+  & li:nth-child(2) { --x: -.098; --y: -.243; }
+  & li:nth-child(3) { --x: .102; --y: -.243; }
+  & li:nth-child(4) { --x: -.072; --y: .143; }
+  & li:nth-child(n+3) { left: calc(50% + var(--x) * var(--art)); right: 5%; }
+  & button {
+    width: 100%; pointer-events: auto; white-space: nowrap; letter-spacing: -.012em;
+    text-shadow: 0 1px 5px #000, 0 0 3px #000; color: color-mix(in srgb, var(--dot) 45%, white);
+  }
+  & li:nth-child(-n+2) button { flex-direction: row-reverse; }
+  & i { position: relative; flex: 1; width: auto; height: 1px; border-radius: 0; background: var(--dot); box-shadow: 0 0 3px #000; }
+  & i::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px rgb(0 0 0 / .65);
+  }
+  & li:nth-child(-n+2) i::before { left: 100%; }
+  &:has(li:not([hidden]) [aria-pressed="true"]) [aria-pressed="false"] i { visibility: hidden; }
+}
+.story.is-reader .story-frame .story-pathway { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.story.is-reader .story-step--opening .story-frame :is(img, video) { mask-image: linear-gradient(to right, transparent, black 22%, black 78%, transparent); }
+.story.is-reader .story-step--question .home-links { justify-content: center; }
+.story.is-reader .story-step--question .story-step__words { justify-items: center; margin-inline: auto; max-width: 32rem; text-align: center; }
+.story.is-reader .story-step--question h2 { font-size: clamp(33px, 8vw, 46px); }
+.story.is-reader .story-step--question { padding-block: clamp(20px, 5vw, 42px) 0; }
+.story.is-reader .story-step--news { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.story.is-reader .story-media--news { order: -1; }
+.story.is-reader .story-step--news .story-step__words { justify-items: center; }
+.story.is-reader .story-step--news .home-links { margin: 0; }
+.story.is-reader .home-links a { min-height: 44px; }
+.story-reach__facts { display: contents; }
+.story-world { display: none; }
+
+.story.is-reader .story-reach { grid-template-columns: minmax(0, 1fr); }
+.story.is-reader .story-reach__facts { display: grid; width: 100%; grid-template-columns: clamp(42px, 13vw, 72px) 1fr auto; align-items: center; column-gap: 8px; }
+.story.is-reader .story-reach__logo { width: 100%; }
+.story.is-reader .story-step--reach .home-links li:first-child { display: flex; align-items: center; gap: 7px; }
+.story.is-reader .home-links .story-reach__logo { width: 42px; }
+.story.is-reader .story-reach__facts:has(.story-figures-info) { grid-template-columns: 1fr auto; column-gap: 18px; }
+.story.is-reader .story-figures { justify-content: space-between; width: 100%; font-size: clamp(12px, 3.4vw, 15px); }
+.story.is-reader .story-figures > div { display: grid; justify-items: start; gap: 0; }
+.story.is-reader .story-figures > div + div::before { content: none; }
+.story.is-reader .story-figures dt { font-size: clamp(19px, 5.2vw, 24px); letter-spacing: -.025em; }
+.story-figures-info { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; padding: 0; border: 0; color: var(--muted); background: transparent; font: italic 600 13px Georgia, serif; cursor: pointer; }
+.story-figures-info::after { content: ""; position: absolute; width: 16px; height: 16px; border: 1px solid; border-radius: 50%; }
+.story.is-reader .story-reach__note { grid-column: 1 / -1; margin-top: 10px; text-align: left; font-size: 12px; }
+.story.is-reader .story-figures dt { position: relative; }
+.story-digits { position: absolute; inset: 0; display: flex; height: 1.4em; overflow: hidden; background: var(--bg); }
+.story-digits span { display: block; height: 100%; white-space: pre; }
+.story.is-reader .story-voices { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: stretch; background: #f0f5f7; border-radius: 28px; padding: 18px 20px 0; }
+.story.is-reader .story-quote { grid-template-columns: 1fr 26%; gap: 12px; }
+.story.is-reader .story-quote[aria-hidden] { grid-area: 1 / 1; }
+.story.is-reader .story-quote[aria-hidden="true"] { opacity: 0; pointer-events: none; visibility: hidden; }
+.story.is-reader .story-quote p { font: 470 clamp(16px, 4.35vw, 21px)/1.38 var(--font); letter-spacing: -.015em; text-wrap: pretty; color: #173847; }
+.story.is-reader .story-quote footer { font-size: 12px; }
+.story.is-reader .story-quote footer strong { font-size: 13px; }
+.story.is-reader .story-quote img { height: 24px; }
+.story-quote-nav { display: flex; justify-content: center; align-items: center; position: relative; }
+.story-quote-nav button { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--brand); }
+.story-quote-nav button[aria-pressed]::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: currentColor; opacity: .25; }
+.story-quote-nav button[aria-pressed="true"]::before { width: 18px; opacity: 1; }
+.story-quote-nav .story-quote-toggle { position: absolute; right: -9px; }
+.story-quote-toggle[hidden] { display: none; }
+.story-quote-toggle::before { content: ""; width: 8px; height: 10px; border-inline: 2px solid; }
+.story-quote-toggle.is-paused::before { border: 5px solid transparent; border-right: 0; border-left: 8px solid; width: 0; height: 0; }
+.story.is-reader .story-guest { overflow-wrap: anywhere; }
+.story.is-reader .story-covers li:nth-child(n+9), .story.is-reader .story-guest:nth-child(n+5) { display: none; }
+.story.is-reader .story-covers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2.6vw, 16px); width: min(100%, 428px); }
+.story.is-reader .story-guests { max-width: 420px; margin-top: 4px; }
+.story.is-reader .story-guest__face { width: min(100%, 68px); }
+@media (min-width: 900px) {
+  .story.is-reader .story-step--covers { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .story.is-reader .story-podcast__logo { width: min(70%, 300px); }
+}
+.story.is-reader .story-book { display: none; }
+.story.is-reader .story-book-link { display: block; width: min(74%, 300px); margin-inline: auto; box-shadow: 0 14px 28px -14px rgb(0 0 0 / .38); }
+.story.is-reader .story-book-link img { display: block; width: 100%; height: auto; }
+.story.is-reader .story-step--opening .story-frame { aspect-ratio: 14 / 13; }
+@media (max-width: 899px) {
+  .story.is-reader .story-step { max-width: 620px; }
+  .story.is-reader .story-step--opening h1 {
+    font-size: clamp(40px, min(15vw, 8.6svh), 88px); font-weight: 550;
+    line-height: .98; letter-spacing: -.043em; text-wrap: wrap;
+  }
+  .story.is-reader .home-intro__pair { display: block; width: min-content; white-space: normal; }
+  .story.is-reader .home-intro__place {
+    margin-top: 17px; font-size: clamp(16px, 4.6vw, 22px); font-weight: 450;
+    line-height: 1.3; letter-spacing: -.015em;
+  }
+  .story.is-reader .story-step--opening .story-media { display: none; }
+  @media (orientation: portrait) {
+    .story.is-reader .story-step--opening h1 {
+      font-size: clamp(40px, min(16vw, 9.2svh), 88px); letter-spacing: -.05em; line-height: .96;
+    }
+    .story.is-reader .home-intro__name { font-size: .6em; font-weight: 430; line-height: 1.15; letter-spacing: -.04em; }
+    .story.is-reader .home-intro__pair {
+      margin-top: .09em; font-size: 1.66667em; font-weight: 560; line-height: .96; letter-spacing: -.05em;
+    }
+    .story.is-reader .home-intro__place { margin-top: 15px; font-size: clamp(16px, 4.2vw, 21px); }
+  }
+  .story.is-reader .story-step__words { max-width: 33rem; }
+  .story.is-reader .story-step__text { margin-top: 12px; }
+  .story.is-reader .story-step h1 + .story-step__text { margin-top: 18px; max-width: 31ch; font-size: clamp(17px, 4.65vw, 21px); }
+  .story.is-reader .story-step--opening :is(.story-step__text, .home-links) { display: none; }
+  .story.is-reader .story-legend:is(.story-frame > *, .is-on-stage) li { --art: max(100cqw, 150cqh); }
+  .story.is-reader .story-step h2 {
+    font-size: clamp(29px, 8vw, 40px); font-weight: 550; line-height: 1.09; letter-spacing: -.038em;
+  }
+  .story.is-reader .story-step__text {
+    font-size: clamp(17px, 4.45vw, 20px); line-height: 1.5; letter-spacing: -.01em;
+  }
+  .story.is-reader :is(.story-step--film, .story-step--question) h2 {
+    font-size: clamp(31px, 8.7vw, 44px); line-height: 1.05; letter-spacing: -.038em;
+  }
+  .story.is-reader :is(.story-step--film, .story-step--question) .story-step__text {
+    margin-top: 14px;
+  }
+  .story-spot { color: color-mix(in oklab, #ff6f52 calc(var(--on, 0) * 100%), var(--ink)); }
+  .story.has-shot .story-names { color: color-mix(in oklab, #f2a55c calc(var(--on, 0) * 100%), var(--muted)); }
+  /* A chapter's parts lie one under the other. The desktop scroll wrappers don't need their own boxes in this layout. */
+  .story.is-reader .story-step:not(:where(.story-step--opening, .story-step--film, .story-step--question)) {
+    gap: 14px;
+    & :is(.story-step__track, .story-step__hold, .story-step__words) { display: contents; }
+    & .story-step__text { margin: 0; }
+    & .home-links { order: 1; margin: 0; }
+  }
+  .story.is-reader :is(.story-step--reach, .story-step--covers, .story-step--book, .story-step--podcast, .story-step--latte) :is(.story-media, .story-reach, .story-podcast) { display: contents; }
+  .story.is-reader :is(.story-step--podcast, .story-step--latte) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story.is-reader .story-act--last .story-step:not(.story-step--place) .story-step__text { text-wrap: balance; }
+  .story.is-reader .story-guest { font-size: clamp(12px, 3.35vw, 14px); }
+  .story.is-reader .story-guests { column-gap: 8px; }
+  .story.is-reader .story-step--reach :is(.story-voices, .story-reach__logo, .story-figures > div:last-child) { display: none; }
+  .story.is-reader .story-step--reach .story-step__text strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  /* Lead-DBS: where in the world it is used, year by year as the page goes by */
+  .story.is-reader .story-world { display: block; position: relative; width: calc(100% + 2 * var(--gut)); margin: 0 calc(-1 * var(--gut)); }
+  .story-world img { display: block; width: 100%; height: auto; }
+  .story-world__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story-world.is-drawn img { opacity: 0; }
+  .story-world span { position: absolute; left: var(--gut); bottom: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* Its two figures are one line of the text, the numbers in the weight and size of a figure; the note on
+     them stays behind the "i" at the line's end. */
+  .story.is-reader .story-step--reach .story-reach__facts { grid-template-columns: 1fr auto; column-gap: 12px; margin-block: -2px; }
+  .story.is-reader .story-step--reach .story-figures { justify-content: start; align-items: baseline; gap: 0 .36em; font-size: clamp(13px, 3.8vw, 16px); }
+  .story.is-reader .story-step--reach .story-figures > div:not(:last-child) { display: flex; align-items: baseline; gap: .3em; }
+  .story.is-reader .story-step--reach .story-figures > div:nth-child(2)::before { content: "in"; margin: 0; }
+  .story.is-reader .story-step--reach .story-figures dt { font-size: clamp(18px, 5.4vw, 24px); letter-spacing: -.03em; }
+  .story.is-reader .story-step--reach .story-figures-info { top: 2px; }
+  /* The front page, as the New York Times has its own on a phone: the masthead; the day, in bold, over a narrow double
+     rule; the lead, with its first sentence in gray, how long it takes to read, and its picture; then a story for each
+     hairline, its picture at the right. (Its frame: see the series below.) */
+  .story.is-reader .story-sheet { --print: #121212; --body-ink: #5a5a5a; --faint: #5a5a5a; --rule: #dcdcdc; --paper: transparent; padding: 0 0 2px; border: 0; background: none; }
+  .story.is-reader .story-sheet__mast { padding-bottom: 12px; }
+  .story.is-reader .story-sheet__name { font: 400 clamp(50px, 16.4vw, 92px)/1 Chomsky, UnifrakturCook, var(--serif); letter-spacing: -.004em; word-spacing: -.04em; transform: none; }
+  .story.is-reader .story-sheet__k { display: inline; width: auto; height: auto; margin: 0; overflow: visible; background: none; clip-path: none; }
+  .story.is-reader .story-sheet__folio { justify-content: start; padding: 10px 0 9px; border-top-color: var(--rule); font: 700 12.5px/1.2 Inter, sans-serif; letter-spacing: -.005em; text-transform: none; }
+  .story.is-reader .story-sheet__head::after { height: 2px; border-width: 1px 0; }
+  .story.is-reader .story-item { padding-block: 16px; }
+  .story.is-reader .story-item__title { color: var(--print); font-weight: 700; letter-spacing: -.012em; }
+  .story.is-reader .story-item__words { display: grid; }
+  .story.is-reader :is(.story-item__read, .story-item time) { display: block; order: 1; margin: 9px 0 0; color: var(--faint); font: 500 10.5px/1.2 Inter, sans-serif; letter-spacing: .035em; text-transform: uppercase; }
+  .story.is-reader .story-item__picture { background: none; isolation: auto; & img { mix-blend-mode: normal; filter: none; } }
+  .story.is-reader .story-item--lead {
+    padding-block: 15px 20px;
+    & a { gap: 14px; }
+    & time, & .story-item__more { display: none; }
+    & .story-item__title { font-size: clamp(27px, 7.4vw, 40px); line-height: 1.09; }
+    & .story-item__text { display: block; overflow: visible; margin-top: 9px; font-size: clamp(16px, 4.1vw, 18px); line-height: 1.44; text-wrap: pretty; -webkit-line-clamp: none; line-clamp: none; }
+    & .story-item__picture img { max-height: none; }
+  }
+  .story.is-reader .story-item--rail {
+    border-top: 1px solid var(--rule);
+    & a { grid-template-columns: minmax(0, 1fr) clamp(100px, 29vw, 170px); gap: 18px; align-items: start; }
+    & a:not(:has(.story-item__picture)) { grid-template-columns: 1fr; }
+    & .story-item__picture { display: block; margin-top: 3px; aspect-ratio: 3 / 2; }
+    & .story-item__picture img { height: 100%; object-fit: cover; object-position: 50% 20%; }
+    & .story-item__title { font-size: clamp(18px, 4.8vw, 24px); line-height: 1.18; text-wrap: pretty; }
+    & .story-item__text, & .story-item__read { display: none; }
+  }
+  .story.is-reader .story-item--brief { display: none; }
+}
+
+/* The phone's story of the brain: one picture, as large as the window, which assets/js/story/journey.js draws live, and over it the
+   words. They are a page and move with the finger; the picture's place (`story-stage`) begins under the name, comes up with the page
+   and stays as soon as it fills the window, until the last words have gone by. Without it (`has-shot` is not set: no scripts, less motion,
+   no WebGL) every chapter has its own still, --shot high, in the page's flow: a picture, its heading, its words, and the next one. */
+@media (max-width: 899px) {
+  .story.is-reader { --shot: clamp(270px, min(103vw, 58svh), 660px); --apart: clamp(40px, 7.5svh, 72px); --foot: 26svh; }
+  .story.is-reader .story-act--first { display: block; padding: 0 0 calc(var(--lap) + var(--apart)); }
+  .story.is-reader .story-act--first .story-step { max-width: 620px; margin-block: 0 var(--apart); }
+  .story.is-reader .story-act--first .story-step:last-child { margin-bottom: 0; }
+  .story.is-reader :is(.story-shot, .story-media--live .story-frame) {
+    display: block; position: relative; width: 100vw; height: var(--shot); max-height: none; margin-inline: calc(50% - 50vw); aspect-ratio: auto; overflow: hidden;
+  }
+  .story.is-reader .story-act--first .story-step--opening { gap: 0; grid-template-rows: 1fr auto; align-items: start; min-height: calc(100svh - var(--nav)); margin-bottom: 0; padding-top: clamp(16px, 3.6svh, 40px); }
+  .story.is-reader .story-step--opening .story-step__words { max-width: none; }
+  /* The first picture's still lies exactly where the live one takes over from it: the picture's middle is --foot above the foot of the
+     first window (journey.js: 0.43 down the stage), and it is as wide as the window. Both end softly there. */
+  .story-start { position: absolute; inset: 0; mask-image: linear-gradient(transparent, #000 9% calc(100% - 13lvh), transparent); transition: opacity 500ms ease-out; }
+  .story-start img { position: absolute; bottom: var(--foot); left: 50%; width: min(100vw, 75lvh); height: auto; transform: translate(-50%, 50%); }
+  .is-drawn > .story-start { opacity: 0; }
+  .story-descend {
+    position: absolute; right: 5px; bottom: 10px; z-index: 3; display: none; place-items: center; width: 48px; height: 48px; padding: 0;
+    color: var(--ink); background: none; border: 0; opacity: var(--w, 1); cursor: pointer;
+  }
+  .story.has-shot .story-descend { display: grid; }
+  .story.is-reader .story-act--first .story-step--film { padding-top: 10px; }
+
+  /* the picture, and over it the words */
+  .story-stage { position: sticky; top: 0; --down: calc(100svh - var(--foot) - var(--nav) - 43lvh); width: 100vw; height: 100lvh; margin: var(--down) calc(50% - 50vw) calc(-100lvh - var(--down)); overflow: hidden; pointer-events: none; }
+  .story-stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease-out; }
+  .story-stage.is-drawn .story-stage__canvas { opacity: var(--lit, 1); transition-duration: 60ms; }
+  .story.has-shot .story-act--first {
+    --muted: #d3d8db; padding-bottom: 0;
+    & > .story-step { position: relative; z-index: 1; margin-bottom: 0; pointer-events: none; text-shadow: 0 0 6px rgb(0 0 0 / .55), 0 0 24px rgb(0 0 0 / .9); }
+    & > .story-step :is(h1, h2, p, a, button, summary) { pointer-events: auto; }
+    & > .story-step--film { padding-top: 5svh; }
+    & > .story-step:not(.story-step--opening, .story-step--film) { margin-top: 0; padding-top: 82lvh; }
+    & > .story-step:last-child { padding: 0 0 calc(var(--lap) + 36lvh); & h2 { margin-top: 108lvh; } }
+    & .story-media--night, & .story-frame { display: none; }
+  }
+
+  /* the stills are not fetched where the live picture comes */
+  .story.is-reader .story-media--live .story-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .story.is-reader .story-media--live .story-frame:not(.is-still) > img { display: none; }
+  }
+  /* A picture's source, behind an "i", opens under it. The "i" is in the picture's corner, or at the end of the line of links. */
+  .story.is-reader .story-media--live { position: relative; }
+  .story.is-reader .story-media--live figcaption { margin: 0; color: var(--muted); font-size: 13px; text-wrap: pretty; }
+  .story.is-reader .story-media--live details[open] { padding-block: 10px 2px; }
+  .story.is-reader .story-note { margin: 0; }
+  .story.is-reader .story-media--live summary { position: absolute; z-index: 4; top: calc(var(--shot) - 46px); right: -12px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); list-style: none; cursor: pointer; }
+  .story.has-shot .story-media--live { order: 2; margin-top: -14px; }
+  .story.has-shot .story-media--live summary { top: -48px; }
+  .story.is-reader .story-media--live summary::-webkit-details-marker { display: none; }
+  .story.is-reader .story-media--live summary::before { content: "i"; display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid; border-radius: 50%; font: italic 600 13px Georgia, serif; }
+  .story.is-reader .story-media--live details[open] summary { color: var(--brand); }
+
+  /* the names of the circuits stand on the picture, as it does */
+  .story.has-shot .story-legend.is-on-stage {
+    position: sticky; inset: 0 auto auto; width: 100vw; height: 100lvh; margin: 0 calc(50% - 50vw) calc(-100lvh - 14px); container-type: normal;
+    & li { top: var(--my); left: 16px; right: calc(100% - var(--mx)); }
+    & li:nth-child(n+3) { left: var(--mx); right: 16px; }
+    & li[hidden] { display: flex; opacity: 0; visibility: hidden; transition: opacity 240ms ease-out, visibility 0s 240ms; }
+  }
+
+  /* The question: its first line, and the second in handwriting (inline/story-script.html). */
+  .story.is-reader .story-act--first .story-step--question { padding: 0; }
+  .story.is-reader .story-step--question .story-step__words { justify-items: center; max-width: none; margin-inline: auto; text-align: center; }
+  .home--story .story.is-reader .story-step--question h2 { font-size: clamp(31px, 9.1vw, 54px); line-height: 1.05; letter-spacing: -.042em; }
+  .story.is-reader .story-step--question .story-step__tagline { margin-top: 18px; }
+  .story.is-reader .story-script { font-size: clamp(38px, 12.4vw, 76px); line-height: 1; }
+  .story-script__last { white-space: nowrap; }
+  .story.is-reader .story-step--question .story-step__text { max-width: 22em; margin-top: 22px; }
+  .story.is-reader .story-step--question .home-links { justify-content: center; margin-top: 6px; }
+  .story.has-shot .story-step--question :is(.story-step__text, .home-links) { opacity: var(--t2, 1); translate: 0 calc((1 - var(--t2, 1)) * 14px); }
+  .story.has-shot .story-step--question:has(:focus-visible) :is(.story-step__text, .home-links) { opacity: 1; translate: none; }
+
+  /* Low windows: the words at the left, the picture beside them. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .story.is-reader { --shot: calc(100svh - var(--nav)); --foot: 41svh; }
+    .story.is-reader .story-act--first .story-step { max-width: none; }
+    .story.is-reader .story-act--first .story-step--opening { grid-template: 1fr / 44% 56%; align-items: center; padding-top: 0; }
+    .story.is-reader .story-step--opening h1 { font-size: clamp(30px, 7.5vw, 58px); }
+    .story.is-reader .story-step--opening .story-shot { width: auto; margin: 0 calc(-1 * var(--gut)) 0 0; mask-image: linear-gradient(90deg, transparent, #000 24%); }
+    .story-start img { width: 120lvh; max-width: none; }
+    .story-stage { --down: calc(-1 * var(--nav)); mask-image: linear-gradient(90deg, transparent 34%, #000 52%); }
+    .story.is-reader:not(.has-shot) .story-act--first [data-story-step="live"] {
+      grid-template: 1fr repeat(3, auto) 1fr / 1fr 54%; column-gap: 28px;
+      & .story-media { grid-area: 1 / 2 / -1; } & h2 { grid-area: 2 / 1; } & .story-step__text { grid-area: 3 / 1; } & .home-links { grid-area: 4 / 1; }
+      & .story-frame { width: auto; margin: 0 calc(-1 * var(--gut)) 0 0; }
+    }
+    .story.has-shot .story-act--first > .story-step:not(.story-step--opening) {
+      & h2, & .story-step__tagline, & .story-step__text, & .home-links, & .story-media { max-width: 40vw; }
+    }
+    .story.has-shot .story-step--question .story-step__words { justify-items: start; margin-inline: 0; text-align: left; }
+    .story.has-shot .story-step--question .home-links { justify-content: start; }
+    .home--story .story.has-shot .story-step--question h2 { font-size: clamp(24px, 7.4svh, 40px); }
+    .story.has-shot .story-script { font-size: clamp(28px, 9.4svh, 50px); }
+    .story.has-shot .story-legend.is-on-stage { font-size: 12.5px; & li { left: calc(var(--mx) - 132px); } & li:nth-child(n+3) { right: calc(100% - var(--mx) - 132px); } }
+  }
+}
+.is-story-night .site-header:not(.is-story) { background: #000; }
+
+/* The phone's page has two halves: the brain is told in the dark, and what the lab makes and who it is on a light page
+   that comes up over the dark one with its corners rounded. In the dark the picture leads, and the heading under it says
+   what one has seen. On the light page every chapter is told in one way and on the page itself, in no box and on no ground
+   of its own: its name (a heading, a masthead or a logo), a sentence, what there is to see, the way to more. */
+@media (max-width: 899px) {
+  .home--story { --lap: 24px; --rise: 26px; background: var(--bg); }
+  /* one scale of type for both halves */
+  .home--story .story.is-reader .story-step h2 { font-size: clamp(27px, 7.3vw, 40px); font-weight: 540; line-height: 1.1; letter-spacing: -.034em; }
+  .home--story .story.is-reader .story-step__text { font-size: clamp(16px, 4.15vw, 18px); line-height: 1.5; letter-spacing: -.008em; }
+  /* the browser's own bars take the colour of the header and of the page behind it */
+  .is-story-night:has(.home--story), .is-story-night body:has(.home--story) { background: #000; }
+  .is-story-night .site-header { background: #000; box-shadow: 0 -2px 0 #000; }
+  .home--story .story-ground { display: none; }
+  .home--story .story.is-reader { padding-bottom: 0; }
+  .home--story .story.is-reader .story__grid { row-gap: 0; }
+  .home--story .story-act--last {
+    --chapter-gap: clamp(60px, 9.5svh, 88px);
+    position: relative; z-index: 3; margin-top: calc(-1 * var(--lap)); padding-block: 38px clamp(56px, 9svh, 84px);
+    border-radius: var(--lap) var(--lap) 0 0; background: var(--bg);
+  }
+  .home--story .story-act--last .story-step { max-width: none; }
+  .home--story .story-act--last .story-step > *, .home--story .story-step--reach :is(h2, .story-step__text, .story-reach__facts, .home-links) { min-width: 0; }
+  /* from the words to what there is to see: the same step everywhere (14px of it are the grid's gap) */
+  .home--story .story-act--last :is(.story-world, .story-covers, .story-guests) { margin-top: calc(var(--rise) - 14px); }
+
+  /* the covers: two rows that pass each other as the page goes by */
+  .story.is-reader .story-covers {
+    --w: clamp(96px, 29vw, 168px); --g: clamp(8px, 2.6vw, 14px);
+    grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: var(--w); gap: var(--g);
+    width: 100vw; margin-inline: calc(50% - 50vw); padding: 2px var(--gut) 14px; margin-bottom: -14px; overflow-x: auto; scrollbar-width: none;
+  }
+  .story.is-reader .story-covers li:nth-child(n+9) { display: block; }
+  .story.is-reader .story-covers li:nth-child(n+13) { display: none; }
+  @media (min-width: 700px) { .story.is-reader .story-covers li:is(:nth-child(13), :nth-child(14)) { display: block; } }
+  .story.is-reader .story-covers a { border-radius: 5px; box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 8px 18px -12px rgb(0 0 0 / .4); }
+
+  /* the book: open, it is as wide as the page's column */
+  .home--story .story-act--last .story-book-link { margin: calc(var(--rise) - 14px) 0 0; }
+  .home--story .story.is-reader .story-book-link:has(.story-spread) { --lw: min(calc(50vw - var(--gut)), 230px); }
+
+  /* the news: a newspaper's front page, a page within the page */
+  .home--story .story-step--news .story-sheet { padding: 24px 20px 0; border: 1px solid var(--line-strong); border-radius: var(--r-lg); }
+
+  /* the podcast and the journal club: their logos are their headings, on the page itself and as wide as its column. (The
+     cup's drawing has some room at its right: it lies in the page's margin, where the electrode comes in.) */
+  .story.is-reader :is(.story-podcast__logo, .story-latte) { order: -1; width: min(100%, 420px); margin-bottom: 4px; }
+  .story.is-reader .story-latte { grid-template-columns: minmax(0, 916fr) minmax(0, 415fr); overflow: visible; padding: 0; border-radius: 0; background: none; }
+  .story.is-reader .story-latte__cup { overflow: hidden; overflow: clip visible; margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); & svg { width: calc(100% * 515 / 415); max-width: none; } }
+  .story.is-reader .story-latte .is-line { fill: #865829; }
+  .story.is-reader .story-latte .is-claim { transform-box: fill-box; transform-origin: left center; transform: scale(1.11, 1.16); }
+  .story.is-reader .story-latte .is-shaft { display: none; }
+  .story.is-reader .story-latte .is-stirrer { display: inline; }
+  /* (the portraits fill their columns: the row begins and ends where the text does; every name takes two lines) */
+  .story.is-reader .story-guest__face { width: 100%; }
+  .story.is-reader .story-guest a > :last-child { width: min-content; overflow-wrap: normal; }
+
+  /* the people: their picture under the name, then how to get in touch */
+  .story.is-reader .story-step--people {
+    & h2 { display: contents; }
+    & .home-people__title { order: -2; }
+    & .story-media { order: -1; margin-top: 4px; }
+    & .home-people__subtitle { margin: 8px 0 -6px; color: var(--ink); font-size: 22px; font-weight: 560; }
+    & .home-links { row-gap: 0; }
+  }
+
+  /* the campus, as wide as the window (its two names stand above it, close under the words) */
+  .story.is-reader .story-media--place {
+    margin: 0 calc(-1 * var(--gut));
+    & figcaption { margin: 20px var(--gut) 0; text-wrap: pretty; }
+  }
+
+  /* who pays for it: at the same left edge as everything else */
+  .home--story .home-funding { padding-block: 0 clamp(56px, 9svh, 84px); text-align: left; }
+  .home--story .funders { justify-content: start; align-items: start; }
+  .home--story .funders--past { align-items: center; gap: 10px 30px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* (a wide touch screen writes the line by itself: reader.js) */
+  @media (min-width: 900px) {
+    .story.is-reader .story-step--question:has(.story-script.is-waiting) :is(.story-step__text, .home-links) { opacity: .4; }
+    .story.is-reader .story-step--question:has(.story-script:not(.is-waiting)) :is(.story-step__text, .home-links) { transition: opacity 480ms ease-out 260ms; }
+    .story.is-reader .story-step--question:focus-within :is(.story-step__text, .home-links) { opacity: 1; transition: opacity 0s; }
+  }
+  .story.is-reader .story-quote[aria-hidden="false"] { animation: story-quote-in 320ms ease-out; }
+  .story-quote-nav button::before { transition: opacity 160ms ease-out; }
+  .story-quote-nav button:active::before { opacity: .6; }
+  .story.is-reader .story-sheet__head::after { transform-origin: left; transition: transform 540ms cubic-bezier(.22, 1, .36, 1); }
+  .story.is-reader .story-sheet__head.is-waiting::after { transform: scaleX(0); }
+  .story.is-reader :is(.story-guest, .story-figures > div) { transition: transform 460ms cubic-bezier(.22, 1, .36, 1); }
+  .story.is-reader .story-figures > :nth-child(2) { transition-delay: 40ms; }
+  .story.is-reader .story-figures > :nth-child(3) { transition-delay: 80ms; }
+  .story.is-reader .story-guests.is-waiting .story-guest { transform: translateY(8px); }
+  .story.is-reader .story-figures.is-waiting > div { transform: translateY(6px); }
+  .story.is-reader .story-podcast__logo .is-glow { opacity: var(--lit, 1); }
+}
+
+@keyframes story-quote-in { from { opacity: 0; transform: translateY(4px); } }
+/* A single moving spread, with the original title and contents. Its outer
+   link always occupies the same rectangle and remains a native scroll target. */
+.story.is-reader .story-book-link:has(.story-spread) { --lw: min(calc((100vw - 2 * var(--gut)) * .48), 190px); width: calc(2 * var(--lw)); height: calc(var(--lw) * 1.23); position: relative; perspective: 1000px; box-shadow: none; }
+.story.is-reader .story-book-link:has(.story-spread) > img { display: none; }
+.story-spread { position: absolute; inset: 0 0 0 50%; transform: translateX(-50%); }
+/* (a line that only half fits on the small page is left out) */
+.story-spread .story-toc:nth-child(n+24) { visibility: hidden; }
+.story-spread__cover { position: absolute; inset: 0; perspective: 1000px; perspective-origin: left center; }
+.story-spread .story-page, .story-spread__cover img { position: absolute; inset: 0; background: #fdfcf8; color: #1f2325; border: 1px solid #e6e3da; border-radius: 1px 4px 4px 1px; box-shadow: 0 10px 24px -11px rgb(30 34 41 / .32); overflow: hidden; }
+.story-spread > .story-page { box-shadow: inset 6px 0 9px -8px #51472d, 0 10px 24px -11px rgb(30 34 41 / .32); }
+.story.is-reader .story-spread__cover img { transform-origin: left center; height: 100%; object-fit: cover; border: 0; }
+.story-spread__cover .story-page { left: -100%; right: 100%; transform-origin: right center; transform: rotateY(90deg); border-radius: 4px 1px 1px 4px; box-shadow: inset -6px 0 9px -8px #51472d, 0 10px 24px -11px rgb(30 34 41 / .32); }
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .story.is-reader .story-media--place { position: relative; & .story-drawing { display: grid; align-items: center; aspect-ratio: 1.3; } }
+  .story.is-reader .story-media--place:has(.is-building) .story-campus { display: block; position: absolute; inset: 0 0 auto; width: 100%; }
+  .story.is-reader .story-drawing.is-building svg { visibility: hidden; }
+  .story.is-reader .story-frame .story-pathway { z-index: 2; }
+  @starting-style {
+    .story-frame .story-pathway, .story.is-reader .story-legend li { opacity: 0; }
+  }
+  .story-frame .story-pathway, .story.is-reader .story-legend li { transition: opacity 240ms ease-out; }
+  /* The combined Lead-DBS view, covers, book and cup all follow the
+     same clock. A range is a percentage of the figure crossing the view. */
+  .story.is-reader .is-animated {
+    view-timeline-name: --illustration;
+    & :is(.story-covers li, .story-frame > *, .story-spread, .story-spread__cover > img, .story-spread__cover > .story-page, .is-lead, .is-art) {
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: --illustration;
+      animation-range: cover calc(var(--start) * 1%) cover calc(var(--end) * 1%);
+      @supports not ((animation-timeline: view()) and (animation-range: cover 30% cover 60%)) {
+        animation-play-state: paused;
+        animation-delay: calc(var(--start) * 10ms);
+        animation-duration: calc((var(--end) - var(--start)) * 10ms);
+      }
+    }
+  }
+  /* The covers drift past each other slowly enough to be looked at: for a hundred pixels of the page some thirteen. In the
+     middle of the window the newest one stands where the words begin, the lower row half a cover further left. Two older ones
+     stand before the newest, so that the rows run through the window from edge to edge all the way. */
+  .story-covers.is-animated { --drift: 70px; overflow-x: clip; }
+  .story-covers.is-animated li { --aside: calc(-100% - var(--g)); --start: 0; --end: 100; animation-name: story-pass; animation-timing-function: linear; }
+  .story-covers.is-animated li:nth-child(even) { --aside: calc(-150% - 1.5 * var(--g)); animation-direction: reverse; }
+  .story-covers.is-animated li:is(:nth-child(9), :nth-child(10)) { order: -1; }
+  /* (the keyboard needs the covers where they can be scrolled to) */
+  :root:not(.is-pointed) .story-covers.is-animated:has(:focus-visible) { overflow-x: auto; }
+  :root:not(.is-pointed) .story-covers.is-animated:has(:focus-visible) li { order: 0; transform: none !important; }
+  @keyframes story-pass {
+    from { transform: translateX(calc(var(--aside) + var(--drift))); }
+    to { transform: translateX(calc(var(--aside) - var(--drift))); }
+  }
+  .story-frame.is-animated > * { --start: 0; --end: 100; animation-name: story-settle; animation-timing-function: linear; }
+  @keyframes story-settle { from { transform: scale(1.14) translateY(-3%); } to { transform: scale(1.02) translateY(3%); } }
+  .story-spread, .story-spread__cover > :where(img, .story-page) {
+    --start: 18; --end: 55;
+    animation-name: story-spine; animation-timing-function: ease-in-out;
+  }
+  .story-spread__cover img { animation-name: story-open; animation-timing-function: ease-in; }
+  .story-spread__cover .story-page { animation-name: story-title; animation-timing-function: ease-out; }
+  .story-latte.is-animated .is-lead {
+    --start: 10; --end: 39;
+    animation-name: story-stir; animation-timing-function: ease-out;
+  }
+  .story-latte.is-animated .is-art {
+    --start: 23; --end: 42;
+    animation-name: story-foam; animation-timing-function: linear;
+  }
+  /* (along its own direction, from where its tip is just over the coffee) */
+  @keyframes story-stir { from { transform: translate(52px, -78px); } to { transform: none; } }
+  @keyframes story-foam { from { opacity: .15; } to { opacity: 1; } }
+}
+@keyframes story-spine { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes story-open { from { transform: rotateY(0); } 50%, to { transform: rotateY(-90deg); } }
+@keyframes story-title { from, 50% { transform: rotateY(90deg); } to { transform: rotateY(0); } }
