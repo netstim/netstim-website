@@ -18,8 +18,9 @@
   color-scheme: light;
   --ink: #2f3437;
   --muted: #62696e;
-  --bg: #fff;
-  --surface: #f5f6f7;
+  /* the page is a warm, very light gray and not white, so that what is white on it (covers, figures, the book) stands out */
+  --bg: #f8f8f6;
+  --surface: #efefec;
   --line: color-mix(in oklab, var(--ink) 11%, transparent);
   --line-strong: color-mix(in oklab, var(--ink) 22%, transparent);
   --action: #2b5c8a;
@@ -52,7 +53,7 @@
   :root { --gut: 48px; --nav: 72px; --section: 72px; --split-gap: 40px; --t-h1: 40px; --t-h2: 30px; --t-h3: 24px; --t-display: 60px; --t-lead: 20px; --t-read: 17px; }
 }
 @media (min-width: 1024px) {
-  :root { --gut: clamp(32px, 5vw, 80px); --nav: 72px; --section: 96px; --split-gap: 64px; --t-h1: clamp(40px, 1.6vw + 22px, 46px); --t-h2: 34px; --t-display: clamp(60px, 4.2vw + 10px, 72px); }
+  :root { --gut: clamp(48px, 18vw - 130px, 150px); --nav: 72px; --section: 96px; --split-gap: 64px; --t-h1: clamp(40px, 1.6vw + 22px, 46px); --t-h2: 34px; --t-display: clamp(60px, 4.2vw + 10px, 72px); }
 }
 *, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

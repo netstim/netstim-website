@@ -1,4 +1,4 @@
-// The phone's picture of the brain, drawn live, from wherever the camera stands (shot.js says where, and what is there): the nuclei
+// The picture of the brain, drawn live, from wherever the camera stands (shot.js says where, and what is there): the nuclei
 // around the target and the electrode on a plane of the 100 micron MRI; the electrode with what it stimulates; the left half of the
 // FOCUS atlas, its nuclei and its tracts, and of a normative connectome; the streamlines of it that pass the stimulated site, and the
 // circuits behind symptoms, both in front of the same MRI's plane near the middle of the brain. All in MNI152 millimetres (x right, y
@@ -32,10 +32,11 @@ const LAMPS = {
 };
 // What the strands are made of. uWide: a cable's radius (mm); uLeast: the least there is of it (device px); uTaper: how far from
 // its end it begins to get thinner (mm); the lamps' light, that from everywhere and that from behind; what shines, across a cable
-// (uShine, the higher uGloss the narrower) and along the bend of a bundle (uSilk); how dark its sides are; how clear its colour.
+// (uShine, the higher uGloss the narrower) and along the bend of a bundle (uSilk); how dark its sides are; how clear its colour; uTips: how
+// much darker it is at its end.
 // uVary: how much brighter or darker than the others a cable may be, so that they can be told apart
 const MADE = {
-  tracts: { uWide: 0.2, uLeast: 0.6, uTaper: 0, uKeyLight: [2.15, 2.05, 1.85], uRoomLight: [0.6, 0.65, 0.72], uRimLight: [0.8, 0.95, 1.2], uShine: 0.3, uGloss: 46, uSilk: 0.12, uSides: 0.36, uClear: 1.6, uTips: 0, uVary: 0 },
+  tracts: { uWide: 0.18, uLeast: 0.6, uTaper: 24, uKeyLight: [2.15, 2.05, 1.85], uRoomLight: [0.6, 0.65, 0.72], uRimLight: [0.8, 0.95, 1.2], uShine: 0.3, uGloss: 46, uSilk: 0.12, uSides: 0.36, uClear: 1.6, uTips: 0.8, uVary: 0 },
   half: { uWide: 0.155, uLeast: 0.6, uTaper: 0, uKeyLight: [2.1, 2.04, 1.95], uRoomLight: [1.5, 1.54, 1.6], uRimLight: [0.4, 0.44, 0.5], uShine: 0.14, uGloss: 36, uSilk: 0.08, uSides: 0.42, uClear: 0.95, uTips: 0, uVary: 0.22 },
   site: { uWide: 0.24, uLeast: 0.7, uTaper: 8, uKeyLight: [2.1, 2, 1.8], uRoomLight: [1.1, 1.05, 1], uRimLight: [0.5, 0.5, 0.5], uShine: 0.25, uGloss: 40, uSilk: 0.2, uSides: 0.5, uClear: 1, uTips: 0.2, uVary: 0.15 },
 };
@@ -56,7 +57,8 @@ float grain() { return (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) *
 `;
 const SOURCES = {
   // The nuclei: the light on them is in their corners' colours; only what shines depends on where one stands. uPool: how far from
-  // uSite the light goes (mm), uDim: how much of it there is beyond (0: what is there is not seen at all, nor hides anything)
+  // uSite the light goes (mm), uDim: how much of it there is beyond (0: what is there is not seen at all, nor hides anything); and
+  // uFrom: how far from it they are gone
   nuclei: [`${TOP}
 layout(location = 0) in vec3 aAt;
 layout(location = 1) in vec2 aNormal;
@@ -72,7 +74,7 @@ void main() {
 }`, `${TOP}
 uniform vec3 uKey, uRim, uSite;
 uniform vec2 uPool;
-uniform float uThere, uLight, uGlass, uShine, uWhole, uDim;
+uniform float uThere, uLight, uGlass, uShine, uWhole, uDim, uFrom;
 in vec3 vColour, vNormal, vAt;
 out vec4 colour;
 ${GRAIN}
@@ -81,13 +83,13 @@ void main() {
   float lit = max(vColour.r, max(vColour.g, vColour.b)), high = max(dot(n, normalize(uKey + v)), 0.0);
   float shine = pow(high, 26.0) * (0.3 + uShine) * smoothstep(0.12, 0.6, lit), edge = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   vec3 c = vColour + shine + edge * (0.05 + 0.12 * max(dot(n, uRim), 0.0));
-  float there = uThere * mix(1.0, edge, uGlass), dark = smoothstep(uPool.x, uPool.y, distance(vAt, uSite));
+  float off = distance(vAt, uSite), there = uThere * mix(1.0, edge, uGlass) * smoothstep(uFrom - 7.0, uFrom, off), dark = smoothstep(uPool.x, uPool.y, off);
   if (uDim > 0.0) c *= mix(1.0, uDim, dark); else there *= 1.0 - dark;
   if (there < uWhole) discard;
   colour = vec4(max(c * uLight + grain(), 0.0) * there, there);
 }`],
   // a plane of the MRI, lying (at the height uAt) or upright (uAt: how far to the right): darker (uDim) where the light around uMiddle
-  // does not reach, and seen only as far as uOut from uSite
+  // does not reach; gone as far as uFrom from uSite, or there only as far as uTo from it
   scan: [`${TOP}
 uniform vec4 uBox;
 uniform float uAt, uUpright;
@@ -99,15 +101,16 @@ void main() {
   gl_Position = uView * vec4(uUpright > 0.5 ? vec3(uAt, vAt) : vec3(vAt, uAt), 1.0);
 }`, `${TOP}
 uniform sampler2D uPicture;
-uniform float uLight, uDim;
-uniform float uOut;
+uniform float uLight, uDim, uFrom, uTo;
 uniform vec2 uPool, uMiddle, uSite;
 in vec2 vPicture, vAt;
 out vec4 colour;
 ${GRAIN}
 void main() {
-  float c = texture(uPicture, vPicture).r * uLight * mix(1.0, uDim, smoothstep(uPool.x, uPool.y, length(vAt - uMiddle))) * (1.0 - smoothstep(uOut - 26.0, uOut, length(vAt - uSite)));
-  colour = vec4(max(c * vec3(0.98, 1.0, 1.025) + grain(), 0.0), 1.0);
+  float off = length(vAt - uSite), there = smoothstep(uFrom, uFrom + 44.0, off) * (1.0 - smoothstep(uTo - 30.0, uTo, off));
+  if (there < 0.004) discard;
+  float c = texture(uPicture, vPicture).r * uLight * mix(1.0, uDim, smoothstep(uPool.x, uPool.y, length(vAt - uMiddle)));
+  colour = vec4(max(c * vec3(0.98, 1.0, 1.025) + grain(), 0.0) * there, there);
 }`],
   // The electrode, a Medtronic B33005: a tube with a round end, its parts told by where on it a point is (degrees, mm from its
   // end). A surface looks as the ball of its material does where that faces the same way.
@@ -166,13 +169,13 @@ void main() {
   // that points at the reader is seen too. They are traced: a trace sets out from the electrode's contact and goes along them
   // (light_strands.py), and uTrace says how far it has got (mm), some strands behind the others by up to uRagged; what it has just
   // come to is brighter, by uHead. What it has not reached lies folded up in its tip. uGone: they are gone again as far as that, uSoft:
-  // in how many mm. uWave: a wave of light in them, which is at uFront
+  // in how many mm. uLowest: and there is nothing of them below that (mm). uWave: a wave of light in them, which is at uFront
   strands: [`${TOP}
 layout(location = 0) in vec3 aAt;
 layout(location = 1) in vec2 aLight;
 layout(location = 2) in vec4 aAlong;
 layout(location = 3) in vec4 aMore;
-uniform float uUnit, uWide, uLeast, uPixel, uTaper, uVary, uReach, uTrace, uRagged, uHead, uGone, uSoft, uWays, uFront, uWave, uClear, uGray;
+uniform float uUnit, uWide, uLeast, uPixel, uTaper, uVary, uReach, uTrace, uRagged, uHead, uGone, uSoft, uLowest, uWays, uFront, uWave, uClear, uGray;
 uniform vec3 uAcross, uColour, uPalette[64];
 uniform mat3 uDirections;
 out mediump vec3 vAcross, vTowards, vColour, vEye;
@@ -182,7 +185,7 @@ void main() {
   vec3 at = aAt * uUnit, along = normalize(aAlong.xyz);
   float when = aLight.y / 255.0 * uReach, own = aMore.z / 255.0 * uRagged, past = uTrace - when - own, ends = mod(aMore.w, 4.0);
   at += along * (aMore.w > 3.5 ? -1.0 : 1.0) * max(min(past, 0.0), -FOLD);
-  float there = sqrt(clamp(past / 8.0, 0.0, 1.0)) * smoothstep(uGone - uSoft, uGone, when - own);
+  float there = sqrt(clamp(past / 8.0, 0.0, 1.0)) * smoothstep(uGone - uSoft, uGone, when - own) * smoothstep(uLowest, uLowest + 1.5, at.z);
   float head = uHead * exp(-max(past, 0.0) / 5.0);
   vEye = normalize(uEye - at);
   vec3 across = cross(along, vEye);
@@ -292,6 +295,18 @@ precision highp float;
 uniform vec2 uGone;
 out vec4 colour;
 void main() { colour = vec4(0.0, 0.0, 0.0, smoothstep(uGone.x, uGone.y, gl_FragCoord.y)); }`],
+  // the shade under words that stand on the picture: soft at its top and foot (uBand), and so deep
+  shade: [`#version 300 es
+uniform vec2 uFrom;
+void main() { gl_Position = vec4(float(gl_VertexID & 1) * 2.0 - 1.0, mix(uFrom.x, uFrom.y, float(gl_VertexID >> 1)), 0.0, 1.0); }`, `#version 300 es
+precision highp float;
+uniform vec2 uBand;
+uniform float uDeep;
+out vec4 colour;
+void main() {
+  float at = (gl_FragCoord.y - uBand.x) / (uBand.y - uBand.x);
+  colour = vec4(0.0, 0.0, 0.0, 1.0 - uDeep * smoothstep(0.0, 0.28, at) * smoothstep(0.0, 0.28, 1.0 - at));
+}`],
 };
 
 async function read(url) {
@@ -464,7 +479,7 @@ export function createScene(canvas, { circuits }) {
   const have = {}, since = {};
   const add = {
     async lead({ surfaces: balls }) {
-      ['lead', 'body', 'edge'].forEach(compile);
+      ['lead', 'body', 'edge', 'shade'].forEach(compile);
       const made = await picture(balls, 'RGBA8', 'RGBA', { smaller: false });
       await ready();
       if (lost) return;
@@ -473,20 +488,20 @@ export function createScene(canvas, { circuits }) {
     },
     // `plain`: without the MRI
     async near({ near, scan }, plain) {
-      ['nuclei', ...(plain ? [] : ['scan']), 'edge'].forEach(compile);
+      ['nuclei', ...(plain ? [] : ['scan']), 'edge', 'shade'].forEach(compile);
       const [file, plane] = await Promise.all([parts(near), plain ? null : picture(scan, 'R8', 'RED', { aslant: true })]);
       await ready();
       if (!lost) have.near = { ...surfaces(file), scan: plane, plane: file.head.scan };
     },
     async atlas({ atlas }) {
-      ['nuclei', 'strands', 'edge'].forEach(compile);
+      ['nuclei', 'strands', 'edge', 'shade'].forEach(compile);
       const file = await parts(atlas), tracts = await strands(file, 'tract');
       await ready();
       if (!lost) Object.assign(have, { atlas: surfaces(file), tracts });
     },
     // the connectome, or only what passes the site; and the MRI's plane behind it
     async wiring({ wiring, side }, only) {
-      ['strands', 'scan', 'edge'].forEach(compile);
+      ['strands', 'scan', 'edge', 'shade'].forEach(compile);
       const [file, plane] = await Promise.all([parts(wiring), picture(side, 'R8', 'RED')]), site = await strands(file, 'site'), half = only ? null : await strands(file, 'half');
       await ready();
       if (!lost) Object.assign(have, { half, site, side: { picture: plane, ...file.head.side } });
@@ -508,8 +523,8 @@ export function createScene(canvas, { circuits }) {
     close() { lost = true; gl.getExtension('WEBGL_lose_context')?.loseContext(); },
 
     // width, height: the picture in CSS px, `ratio` device px to one; where `centre` is, which `shift` (CSS px) puts beside the middle,
-    // `across` mm are `wide` CSS px; it ends softly, at its top in `top` px, at its foot in `foot`, `floor` px above it. The rest: see
-    // shot.js
+    // `across` mm are `wide` CSS px; it ends softly, at its top from `roof` to `top` px, at its foot in `foot`, `floor` px above it. The rest:
+    // see shot.js. `shades`: [top, bottom (px from the picture's top), how deep] of each shade under words
     draw(s) {
       const w = Math.round(s.width * s.ratio), h = Math.round(s.height * s.ratio);
       if (lost || !w || !h) return;
@@ -552,26 +567,29 @@ export function createScene(canvas, { circuits }) {
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.disable(gl.CULL_FACE);
-      if (s.scan?.light > 0.004 && have.near) {
+      const ground = () => {
         const { z, box } = have.near.plane;
-        use('scan', { uBox: box, uAt: z, uUpright: 0, uPicture: have.near.scan, uLight: s.scan.light, uDim: 0, uPool: s.scan.pool, uMiddle: s.scan.middle ?? [8, -13], uOut: 999, uSite: [0, 0] });
+        use('scan', { uBox: box, uAt: z, uUpright: 0, uPicture: have.near.scan, uLight: s.scan.light, uDim: s.scan.dim ?? 0, uPool: s.scan.pool, uMiddle: s.scan.middle ?? [8, -13], uFrom: s.scan.from ?? -99, uTo: 999, uSite: CONTACT.slice(0, 2) });
         sheet();
-      }
+      };
+      // (as it opens it comes last, so that what is under it shows through)
+      const opens = s.scan?.from > -44, lies = s.scan?.light > 0.004 && have.near;
+      if (lies && !opens) ground();
       // (it lies in the middle of the half, and is seen only where that is gone: so it hides nothing)
-      if (s.side?.out > 0 && have.side) {
+      if (s.side?.light > 0.004 && have.side) {
         const { x, box, picture: plane } = have.side;
         gl.depthMask(false);
-        use('scan', { uBox: box, uAt: x, uUpright: 1, uPicture: plane, uLight: s.side.light * came('side'), uDim: s.side.dim, uPool: s.side.pool, uMiddle: s.side.middle, uOut: s.side.out, uSite: CONTACT.slice(1) });
+        use('scan', { uBox: box, uAt: x, uUpright: 1, uPicture: plane, uLight: s.side.light * came('side'), uDim: s.side.dim, uPool: s.side.pool, uMiddle: s.side.middle, uFrom: -99, uTo: s.side.to, uSite: CONTACT.slice(1) });
         sheet();
         gl.depthMask(true);
       }
       gl.disable(gl.BLEND);
-      const threads = (name, { light = 1, gray = 0, trace = 1, head = 0, gone = 0, front = -999, wave = 0 } = {}) => {
+      const threads = (name, { light = 1, gray = 0, trace = 1, head = 0, gone = 0, lowest = -999, front = -999, wave = 0 } = {}) => {
         const set = have[name], there = came(name);
         if (!set || !(light * there > 0.004) || trace <= 0 || gone >= 1) return;
         const all = set.reach + RAGGED + 8;
         use('strands', {
-          ...MADE[name], ...lamps, uUnit: set.unit, uPixel: sx * w / 2, uReach: set.reach, uTrace: trace * all, uRagged: RAGGED, uHead: head, uGone: gone ? gone * (all + 8) - RAGGED : -999, uSoft: 14, uFront: front, uWave: wave,
+          ...MADE[name], ...lamps, uUnit: set.unit, uPixel: sx * w / 2, uReach: set.reach, uTrace: trace * all, uRagged: RAGGED, uHead: head, uGone: gone ? gone * (all + 8) - RAGGED : -999, uSoft: 14, uLowest: lowest, uFront: front, uWave: wave,
           uWays: set.palette ? 2 : name === 'half' ? 1 : 0, uDirections: DIRECTIONS, uColour: SITE, uAcross: across, uGray: gray, uLight: light * there,
         });
         if (set.palette) gl.uniform3fv(program.at.uPalette, set.palette);
@@ -599,26 +617,25 @@ export function createScene(canvas, { circuits }) {
       gl.enable(gl.CULL_FACE);
       // some of a set's nuclei: `there` as a whole, `glass`: only their edges. As far as they are that much there (`hides`), one does
       // not see through them what lies behind
-      const nuclei = (set, { there = 1, light = 1, glass = 0, shine = 0, hides = 0.4, pool = [998, 999], dim = 1, at = CONTACT }, only) => {
+      const nuclei = (set, { there = 1, light = 1, glass = 0, shine = 0, hides = 0.4, pool = [998, 999], dim = 1, from = -99, at = CONTACT }, only) => {
         if (there <= 0) return;
-        use('nuclei', { ...lamps, uUnit: set.unit, uThere: there, uLight: light, uGlass: glass, uShine: shine, uPool: pool, uDim: dim, uSite: at });
+        use('nuclei', { ...lamps, uUnit: set.unit, uThere: there, uLight: light, uGlass: glass, uShine: shine, uPool: pool, uDim: dim, uFrom: from, uSite: at });
         gl.bindVertexArray(set.array);
-        // (first only where they are)
-        for (const whole of there * (1 - glass) < 1 || !dim ? [hides, 0] : [0]) {
+        // (first only where they are: what is hardly there yet hides nothing, or it would be a black shape in front of the slice)
+        const partly = there * (1 - glass) < 1 || !dim || from > 0;
+        for (const whole of partly ? [hides, 0] : [0]) {
           gl.uniform1f(program.at.uWhole, whole);
           gl.colorMask(!whole, !whole, !whole, !whole);
+          gl.depthMask(!partly || whole > 0);
           for (const mesh of set.meshes) if (only(mesh.name)) gl.drawElements(gl.TRIANGLES, mesh.corners, gl.UNSIGNED_SHORT, mesh.from);
         }
         gl.colorMask(true, true, true, true);
+        gl.depthMask(true);
       };
       const some = (name, how, only) => { if (have[name]) nuclei(have[name], how, only); };
-      // (of the nuclei around the target both sides, or one)
-      const target = name => name === 'STN_left', wanted = name => !s.nuclei.side || name.endsWith(s.nuclei.side);
-      // (`beside`: how much there is of all but the target and the two that lie next to it)
-      const { beside = 1 } = s.nuclei ?? {}, share = name => (name.endsWith('right') || name.startsWith('GP') ? beside : 1);
-      const late = s.nuclei?.pallidum; // (what is different about it)
-      if (s.nuclei) some('near', { ...s.nuclei, glass: s.nuclei.all ? s.nuclei.glass : 0 }, name => wanted(name) && !target(name) && share(name) === 1 && !(late && name.startsWith('GP')));
-      if (late) some('near', { ...s.nuclei, ...late }, name => wanted(name) && name.startsWith('GP'));
+      // (of the nuclei around the target those on the right only as far as they are wanted)
+      const target = name => name === 'STN_left';
+      if (s.nuclei) for (const [side, there] of [['right', s.nuclei.right ?? 1], ['left', 1]]) some('near', { ...s.nuclei, glass: 0, there }, name => name.endsWith(side) && !target(name));
       if (s.lead && have.lead) {
         use('lead', { uTip: CONTACT.map((v, i) => v + AXIS[i] * (s.lead.out - 3.75)), uX: lead.x, uY: lead.y, uAxis: AXIS, uAcross: across, uUp: up, uSurfaces: have.lead, uThere: s.lead.there, uLight: s.lead.light, uHot: 3.75 + s.lead.hot, uOn: s.lead.on, uEnds: s.lead.ends, uAhead: s.lead.ahead ?? 0 });
         gl.bindVertexArray(lead.array);
@@ -631,12 +648,12 @@ export function createScene(canvas, { circuits }) {
         }
         gl.colorMask(true, true, true, true);
       }
-      // the target after it, as one can see the electrode in it; and what lies around all of them last
-      if (s.nuclei) some('near', s.nuclei, name => wanted(name) && target(name));
-      if (beside < 1) some('near', { ...s.nuclei, there: beside, glass: 0, hides: 0.004 }, name => wanted(name) && share(name) === beside);
+      // (the target after it, as one can see the electrode in it)
+      if (s.nuclei) some('near', s.nuclei, target);
       if (s.around) some('atlas', s.around, () => true);
       gl.disable(gl.CULL_FACE);
       gl.depthMask(false);
+      if (lies && opens) ground();
 
       gl.disable(gl.DEPTH_TEST);
       if (s.body?.there > 0 && have.lead) {
@@ -647,8 +664,13 @@ export function createScene(canvas, { circuits }) {
       }
       const edge = (from, to, gone) => { use('edge', { uFrom: [2 * from / h - 1, 2 * to / h - 1], uGone: gone }); sheet(); };
       gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.ONE);
-      if (s.top > 0) edge(h - s.top * s.ratio, h, [h, h - s.top * s.ratio]);
+      if (s.top > 0) edge(h - s.top * s.ratio, h, [h - (s.roof ?? 0) * s.ratio, h - s.top * s.ratio]);
       if (s.foot > 0) edge(0, ((s.floor ?? 0) + s.foot) * s.ratio, [(s.floor ?? 0) * s.ratio, ((s.floor ?? 0) + s.foot) * s.ratio]);
+      for (const [top, bottom, deep] of s.shades ?? []) {
+        const band = [h - bottom * s.ratio, h - top * s.ratio];
+        use('shade', { uFrom: band.map(v => 2 * v / h - 1), uBand: band, uDeep: deep });
+        sheet();
+      }
       gl.bindVertexArray(null);
     },
   };

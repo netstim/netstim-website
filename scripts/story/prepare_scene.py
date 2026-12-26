@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the phone's scene of the brain is made from, before it is lit (blender_light.py) and packed (pack_scene.py).
+"""What the live picture of the brain is made from, before it is lit (blender_light.py) and packed (pack_scene.py).
 
     python3 scripts/story/prepare_scene.py WORK ATLAS MRI.nii.gz          (numpy, scipy, Pillow)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The light on the strands of the phone's picture of the brain, which of them can be seen at all, and when each is traced.
+"""The light on the strands of the live picture of the brain, which of them can be seen at all, and when each is traced.
 
     python3 scripts/story/light_strands.py WORK          (numpy, scipy, torch; a graphics processor helps)
 
@@ -32,18 +32,16 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
-from build_story_data import simplify
-
 device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 RADIUS = {"tracts": .2, "half": .155, "site": .3}  # mm, as in scene.js
 FAR = 2.139  # as in scene.js
-PICTURE = (804, 860)  # px, twice as fine as a phone's
+PICTURE = (804, 860)  # px, about as fine as a phone or a wide window shows it
 # where the camera goes: degrees round and up, mm across the picture and in its middle
 WAYS = {
-    "tracts": [(a, e, 134, (-10, -10, 10)) for a in range(92, 158, 5) for e in (11, 20)] + [(a, 19, 78, (-12, -9, 3)) for a in range(124, 158, 8)],
-    "half": [(a, e, 182, (0, -12, 13)) for a in range(62, 136, 5) for e in (8, 15)],
+    "tracts": [(a, e, 134, (-10, -10, 10)) for a in range(92, 158, 5) for e in (11, 20, 30)] + [(a, 27, 78, (-12, -9, 3)) for a in range(124, 158, 8)],
+    "half": [(a, e, 182, (0, -12, 13)) for a in range(62, 136, 5) for e in (8, 15, *((22, 29) if a > 100 else ()))],
 }
-SHOWN = {"tracts": 12, "half": 36}  # px that a piece must have on all of these together
+SHOWN = {"tracts": 13, "half": 36}  # px that a piece must have on all of these together
 CONTACT = np.array([-12.3, -12.9, -6.6])  # as in scene.js
 # the trace: how near the contact a strand must come to be one of the first (mm); how far another may lie beside it (mm), how many of
 # those are asked, and how much longer the way to it is than along a strand: so many times, and so many mm more
@@ -53,6 +51,29 @@ NEAR, BESIDE, MANY, ACROSS, CHANGE = {"tracts": 3.5, "half": 9, "site": 4}, {"tr
 HIDDEN = ("cd_to_", "put_to_", "cm_to_put", "pf_to_cau", "pf_to_put")
 STUB, FEW = 4.5, 12  # what of a tract only pokes through a nucleus is left out: pieces shorter than that (mm), and tracts with fewer pieces to be seen
 FINE = {"tracts": .07, "half": .1, "site": .1}  # mm: how closely a strand is followed
+
+
+def simplify(points, tolerance):
+    """Douglas-Peucker: the indices of the points to keep."""
+    n = len(points)
+    keep = np.zeros(n, bool)
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        p, d = points[a + 1:b], points[b] - points[a]
+        length = np.linalg.norm(d)
+        if length < 1e-9:
+            dist = np.linalg.norm(p - points[a], axis=1)
+        else:
+            dist = np.linalg.norm(np.cross(p - points[a], d / length), axis=1)
+        i = int(dist.argmax())
+        if dist[i] > tolerance:
+            keep[a + 1 + i] = True
+            stack += [(a, a + 1 + i), (a + 1 + i, b)]
+    return np.flatnonzero(keep)
 
 
 def towards(azimuth, elevation):

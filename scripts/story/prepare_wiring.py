@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The connectome of the phone's pictures of the brain, before it is lit (light_strands.py) and packed (pack_scene.py).
+"""The connectome of the live picture of the brain, before it is lit (light_strands.py) and packed (pack_scene.py).
 
     python3 scripts/story/prepare_wiring.py WORK data.mat TEMPLATE          (numpy, scipy, h5py, nibabel)
 

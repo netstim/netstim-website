@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the files of the phone's picture of the brain (assets/js/story/scene.js) from what blender_light.py and light_strands.py
+"""Make the files of the live picture of the brain (assets/js/story/scene.js) from what blender_light.py and light_strands.py
 worked out.
 
     python3 scripts/story/pack_scene.py WORK          (numpy, scipy, Pillow)
@@ -12,7 +12,7 @@ wiring.bin    the connectome: `half`, `site` (see light_strands.py)
 scan.webp     the MRI's axial plane in the light of the scene
 side.webp     its sagittal one
 surfaces.webp four balls in a row, of the electrode's materials and the stimulated volume; each is asked for the way a surface faces
-circuits.webp the symptom circuits' pictures (draw_circuits.py) for a phone: of each the lines of the left side (one_side.py), and
+circuits.webp the symptom circuits' pictures (draw_circuits.py): of each the lines of the left side (one_side.py), and
               how bright they are against those around them
 arrival.webp  half as fine: when a trace from the nucleus gets there (black: at once), as draw_circuits.py wrote it down, some lines a
               little sooner than those beside them, so that one sees lines being traced and not a picture being uncovered
@@ -98,6 +98,22 @@ def octahedral(N):
     return np.round(np.where(n[:, 2:] < 0, fold, n[:, :2]) * 127).astype("i1")
 
 
+def filled(L, F, rings=5):
+    """the light on a surface without its small dark spots, where something touches it that is not shown: each is as light as what is
+    around it"""
+    a, b = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]], F[:, [1, 0]], F[:, [2, 1]], F[:, [0, 2]]]).T
+    many = np.bincount(a, minlength=len(L))[:, None]
+    out = L.copy()
+    for reach in (np.maximum, np.minimum):
+        for _ in range(rings):
+            next_ = out.copy()
+            reach.at(next_, a, out[b])
+            out = next_
+    for _ in range(3):
+        out = (out + np.stack([np.bincount(a, out[b, i], len(L)) for i in range(3)], 1) / many) / 2
+    return np.maximum(L, out)
+
+
 def surfaces(light, state, names, seen=None):
     vertex = np.dtype([("p", "<i2", 3), ("n", "i1", 2), ("c", "u1", 3), ("rest", "u1")])
     meshes, vertices, indices, first = [], [], b"", 0
@@ -109,7 +125,8 @@ def surfaces(light, state, names, seen=None):
         order, code = in_order(F)
         a = np.zeros(len(order), vertex)
         a["p"], a["n"] = np.round(light[f"{state}|{name}:V"][order] / UNIT), octahedral(light[f"{state}|{name}:N"][order])
-        a["c"] = np.round(np.clip(light[f"{state}|{name}:L"][order], 0, 1) * 255)
+        lit = light[f"{state}|{name}:L"]
+        a["c"] = np.round(np.clip((filled(lit, light[f"{state}|{name}:F"]) if name.startswith("ST_") else lit)[order], 0, 1) * 255)
         meshes.append({"name": name, "vertices": [first, len(a)], "indices": [len(indices), len(code)]})
         vertices.append(a)
         indices += code

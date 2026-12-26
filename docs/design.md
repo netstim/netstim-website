@@ -13,8 +13,10 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 - **Say it once.** A sentence lives on one page. Other pages link to it.
 - **Few words.** Plain sentences, American spelling, no hype. A section on Home is a title, a picture and
   one line.
+- **A warm, very light gray ground.** Every page and its header stand on `--bg` (#f8f8f6), not on white, so that what is
+  white (covers, figures, the book) stands out; bands, plates and fields are one step darker (`--surface`).
 - **Calm type and shape.** Page titles 34–46px with light tracking (no tight, giant headlines); corners 6, 8
-  and 12px (`--r-sm/md/lg`): soft, never fully square, never bubbly. On Home, white and soft-gray sections
+  and 12px (`--r-sm/md/lg`): soft, never fully square, never bubbly. On Home, the page's ground and soft-gray sections
   alternate (Research, the covers, and Community sit on the gray band).
 - **The Home opening** leads with the lab's name. The name (the page's heading) is the large line, 34–44px
   on a phone and up to 62px on a desktop, with the place under it in gray; then one or two sentences in ink (`hero.text`)
@@ -34,56 +36,49 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   and `duet` (the team photos in a 3:2 frame with the silent Lead-DBS loop as a smaller frame over its
   lower right corner).
 - **Home as a story** (`view: story` in `content/_index.md`; the earlier `/story/` address remains available).
-  The owner asked for a page with a wow effect, so this one page leaves the quiet frame of
-  the rest: the opening, Research, the covers, the book, the news, the podcast, the journal club, People
-  and the place become one scroll. On a phone it is told differently: the brain is one picture behind the
-  words, and what follows is a light page in one column. Those rules are in `scripts/story/README.md` ("The
-  phone's story of the brain" and "The phone's light page"); the ones here are for a wide window.
-  - **A step is a few words and one thing to look at.** That thing fills the window under the header and
-    stays there while the words pass over it; then the next one fades in over it. Never two pictures that
-    take turns within a step.
-  - **Everything is tied to the scroll.** Nothing runs on a timer, and scrolling back runs it backwards.
-    The live pictures follow the scroll with a short glide; from a mouse they also turn a few degrees.
-  - **The things**, in order: the electrode film, on whose first frame the story opens, standing still, and
-    which the scroll then moves through, never played; the question, large on black, and
-    after it a second line in another voice, which the scroll writes out by hand, stroke by stroke (a
-    single-line script, the one place on the site that is not set in Inter); three pictures that the browser draws itself
-    (`assets/js/story/gl.js`): the FOCUS nuclei and tracts and a connectome that grows outward from the
-    subthalamic nucleus, as one continuous camera turn, which then comes to rest for the circuits of four
-    symptoms: they grow out of the subthalamic nuclei one after the other, with their names beside them;
-    Lead-DBS in a few figures and quotes; the journal covers, which fly in from the depth of the page and settle into a wall;
-    the book, which comes to the middle of the window and opens to its title page; the three newest news
-    posts as the front page of a newspaper ("The Spark"); the podcast's logo, whose plug draws the cable
-    out of the lamp before the lamp goes on, and its guests, who arrive one by one; the journal club's
-    logo, which is put together (the cup, the coffee poured, the brain in the foam, the electrode, the
-    lettering); the team photo, shown whole; and the campus, which is drawn building by building while
-    the view comes round and closer.
-  - **The scroll never has to be worked through.** The book opens and the scroll goes on: its size leaves
-    the window's edges free, so one sees that the page continues. Who wants to read its Contents leafs
-    with a click on a page, the arrow keys or the buttons under it; the cross there goes on to the next
-    step.
+  The owner asked for a page with a wow effect, so this one page leaves the quiet frame of the rest. It has two
+  halves: the brain, told in the dark in one live picture, and a light page that comes up over it with what the
+  lab makes and who it is. It is one page for a phone and a desktop; `scripts/story/README.md` gives the rules in
+  full ("The brain", "The light page", "In a wide window"). In short:
+  - **The page flows.** All words move with the finger or the wheel, one to one. Nothing is pinned, snaps, or has to
+    be worked through. On a phone what is drawn goes along with the scroll, and back with it. In a wide window only the
+    brain does, softly; what is on the light page is set off by the scroll and plays by itself.
+  - **One picture of the brain**, on a phone as large as the window and behind the words, in a wide window beside them and whole.
+    It never cuts: the electrode goes in, the question lights what is stimulated, the FOCUS atlas grows out of that
+    place, then the connectome, then what of it the electrode reaches, then the circuits of four symptoms. The
+    question's second line is written by hand once the first has been read, and both go together (a single-line script, with the masthead of "The Spark"
+    the only type on the site besides Inter and the serif of the news). A mouse turns the brain a few
+    degrees. On a phone the picture keeps its place over the words and does not go up and down with the chapters. Every picture is traced while its words come in, and the light page follows the last words at once.
+  - **On the light page every chapter is told in one way:** its name, a sentence, one thing to look at, a link. In a
+    wide window the words stand at the left and the thing beside them, from the same upper edge on. A hairline with a short dark
+    beginning stands between two chapters, on a phone too; only the journal covers and the news are as wide as the page. No tiles, no grounds of
+    their own; only the news has an outline, because it is a front page.
+  - **Few sizes.** In the dark a chapter's name and its sentence have the same size (`--say`), in ink and in gray. On the
+    light page the name is a heading (`--head`) over the small gray sentence, as no picture of the brain leads the eye there.
+    Large are only the institute's name, the question, the two numbers of Lead-DBS and the invitation at the end.
+  - **It ends with the invitation.** The funders stand before the people, and the last chapter is the lab's photo with
+    "Get in touch".
+  - **Links have an arrow and no line**; the line comes under the pointer. Links within a text keep theirs.
+  - **One button**, "Join the lab". And no header on the first screen, whose large line says what its logo
+    says: it comes with the scroll, the mouse or the keyboard.
+  - **The book can be read.** In a wide window it opens to its Contents, and who wants to read on leafs with a click
+    on a page, the buttons under it or the arrow keys. On a phone it opens to its first spread and links to its page.
   - **A guest can be heard.** A guest's portrait offers "Play episode" under the pointer. The episode
     then plays in a small player that stays at the foot of the window while the reader goes on, with
     the transcript, in which the sentence being said is marked and a click on a sentence plays from
     there. The sound is Spotify's player, loaded only after that click.
   - **The symptom circuits are pictures, not data.** Their atlas must not be published, so the page gets
-    one picture of each tract from a single point of view and lays it over the connectome; the camera
-    stands still while they are on show, because a picture fits one point of view only. Never serve
+    one picture of each tract from a single point of view and shows it in front of an MRI; the camera
+    comes to rest there first, because a picture fits one point of view only. Never serve
     those tracts as streamlines, and never from more than that one view (`scripts/story/README.md`).
-  - **The news is not written twice.** The front page is made from the three newest posts when the site
+  - **The news is not written twice.** The front page is made from the newest posts when the site
     is built: headline, date, first picture and first lines. A new post becomes its lead.
-  - **Everything is fetched when the page opens**, in the order of the story (the film, the data of the
-    live pictures, every picture), so nothing has to load as the reader arrives. With the browser's data
-    saver on, each thing waits until it is near.
-  - **Black scenes.** The opening, the film, the question and the three live pictures are black; the header turns
-    black with them and back. Their words are light, and the picture is dimmed where the words stand.
-  - **Say what a picture is.** Each live picture has a caption that names its source, and for the
-    connectome that it is a sample. Colors are the atlases' own; the connectome is colored by direction.
-    `scripts/story/README.md` lists what is done to the data.
-  - **Without scripts, under reduced motion, and in a window too low** (under 560px high on a desktop, a
-    phone on its side) the story is a plain page: each text beside its picture, the live pictures as
-    stills, the handwritten line whole, the book as a row of pages that scrolls sideways, the logos whole, the campus as a drawing from its final view. The same stills stand where a browser has no WebGL 2 (`assets/css/story.css`,
-    `assets/js/home-story.js`).
+  - **The first screen does not wait.** It opens on a still, from which the live picture takes over where it lies; the
+    rest of the brain (1.2 MB) is fetched while one reads, everything on the light page as it comes near.
+  - **Say what a picture is.** Each has its source behind an "i". Colors are the atlases' own; the connectome is
+    colored by direction. `scripts/story/README.md` lists what is done to the data.
+  - **Without scripts, with less motion and without WebGL 2** every chapter has its still, the handwritten line is
+    there whole, the book is its cover, and the campus a drawing from its final view.
 - **Home on a phone** keeps each section short: Research is three compact rows (the words at the left, the
   figure as a small square at the right) and not three full-width pictures; the news rows have their
   pictures at the left.
@@ -107,7 +102,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 - **Research pages** lead with figures (`assets/css/research.css`).
   - **The overview** is the title, two sentences in ink and four areas in two groups, all on one grid of
     twelve columns (24px between them). Every figure is the same plate: 4:3, 12px corners, soft gray on
-    the page's white and white on the gray band, its caption (13px, gray) 12px under it. A picture fills
+    the page's ground and the page's ground on the gray band, its caption (13px, gray) 12px under it. A picture fills
     the plate; a figure drawn on white or an upright one is shown whole inside it (`drawing: true`, see
     `docs/editing.md`). The research areas are
     rows: the text in columns 1–5, on the line of the page title, and the plate in columns 7–12; the text
@@ -153,7 +148,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   - **One data colour.** Charts and network use `--data` (#00789a: the Netstim teal moved to where it passes the palette checks) and gray; numbers and labels stay in ink. Bars are at most 24px wide with a 4px round top, on hairlines with few labels: the highest and the newest bar carry their number, the running year is lighter and the note under the charts says so. A bar gives its number under the pointer and by the arrow keys. The charts are drawn from a real table on the page, which a text button unfolds and which is what shows without scripts.
   - **The network** is one canvas on the gray plate: a dot per paper, placed by its year (left to right; newest at the top on a phone) and sized by its citations; small gray dots are the most-cited papers of others that cite the lab's. Lines are faint; a dot under the pointer or a tap brings its lines and its neighbours forward and shows the paper in a card, a click holds the card with one link (to the paper's row in the list, or to the citing paper). The topic select tints the papers of one topic. The dots settle once and then stand still (at once under reduced motion); nothing moves by itself afterwards. No second colour, no legend box beyond the two keys, no zoom, no physics toy.
 - **A person's own page** (Andreas Horn) is not a CV dump: the name and one role line; the portrait at the left with the email address and the profile links under it as two icon rows, the biography beside it at reading size. Then sections with the heading in the portrait's column under a hairline that crosses the page: the awards first, as large ruled rows; positions and education along a rail (a filled dot for a position still held); publications and press as plain ruled rows. Every list keeps its years in one narrow column; a row that links ends in an arrow (↗ to another site), nothing in the lists is underlined. No cards, no icons for profile sites.
-- **Logos** (funders) sit centered without boxes: a small line and the current funders, then a second small line and the past funders smaller and lighter. They are gray at rest and take their color on hover and focus; each links to the funder.
+- **Funders** are their own logos in one full tone (ink, the past ones too), as outlines and at sizes that look alike, so that ten marks of ten houses are one quiet row; `scripts/funder_logos.py` makes them from the funders' files. "Funded by" and "Previously" are small gray lines, each over one row. From 1100px a row goes from edge to edge of the page. Under that it goes over the window's edges and passes by at 26px a second; the finger or the pointer on it holds it, it can be pulled along, and the keyboard brings each logo to the margin. With less motion or without scripts it scrolls sideways. No faded logos, no grid, no boxes. Each links to the funder.
 
 ## Mechanics
 

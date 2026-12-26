@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where Lead-DBS has been downloaded: the picture of the phone's open-science step.
+"""Where Lead-DBS has been downloaded: the picture of the open-science step.
 
     python3 scripts/story/draw_world.py downloads.json world-110m.json          (numpy)
 

@@ -1,4 +1,4 @@
-"""The light on what is solid in the phone's pictures of the brain, worked out once in Blender (4.5, Cycles).
+"""The light on what is solid in the live picture of the brain, worked out once in Blender (4.5, Cycles).
 
     python3 scripts/story/prepare_scene.py WORK ATLAS MRI.nii.gz
     python3 scripts/story/prepare_wiring.py WORK data.mat
@@ -6,7 +6,7 @@
     python3 scripts/story/light_strands.py WORK
     python3 scripts/story/pack_scene.py WORK
 
-The page draws the pictures itself, from wherever its camera stands (assets/js/story/scene.js); it only does not work out how light
+The page draws the picture itself, from wherever its camera stands (assets/js/story/scene.js); it only does not work out how light
 falls on a nucleus, goes a little way into it, and is held back by its neighbours. That is done here, for the points of the
 nuclei and for the plane of the MRI: the lamps stand still in the room while the camera goes round. NEURODEVICES is a checkout
 of github.com/netstim/neurodevices, whose blender_scene.py has the electrode's materials and the studio it is lit in.

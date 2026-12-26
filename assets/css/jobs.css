@@ -1,7 +1,7 @@
 /* Jobs (layouts/_partials/jobs-page.html): two-column hero (5fr / 6fr), the open positions as ruled rows to
    the page's right edge, then "How to apply" on a soft-gray band across the window (like Home's and
    Research's gray bands): three clean columns from 900px, and stacked ruled rows on a phone. The contact
-   form follows on white, with labels above the fields and a single column on a phone. */
+   form follows on the page's ground, with labels above the fields and a single column on a phone. */
 .jobs-page { padding-block: clamp(32px, 5vw, 64px) var(--section); }
 .jobs-page:has(+ .jobs-tracks) { padding-bottom: 0; }
 .jobs-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }

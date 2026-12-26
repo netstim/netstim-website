@@ -1,0 +1,19 @@
+{{- /* The funders (the front matter of content/_index.md, `funding`): a small line, the logos of today's in one row, a second line and
+       those of before in another. The logos are the funders' own as outlines in one tone (scripts/funder_logos.py; never draw a logo). `width`
+       is a logo's width on the page in px, set for each so that heavy and light marks weigh the same; `name` is set beside a logo that does
+       not say it. */ -}}
+<section class="home-section home-funding" aria-labelledby="funding-h">
+  <div class="wrap">
+    <h2 class="funders__label" id="funding-h">{{ .title }}</h2>
+    <div class="funders" data-funders><ul aria-labelledby="funding-h">{{ range .current }}{{ template "funder" . }}{{ end }}</ul></div>
+    {{ with .past }}
+    <h3 class="funders__label" id="funding-past-h">{{ $.past_title }}</h3>
+    <div class="funders" data-funders><ul aria-labelledby="funding-past-h">{{ range . }}{{ template "funder" . }}{{ end }}</ul></div>
+    {{ end }}
+  </div>
+</section>
+{{- define "funder" }}
+{{- $logo := resources.Get .src }}{{ $box := findRESubmatch `viewBox="0 0 ([\d.]+) ([\d.]+)"` $logo.Content 1 }}{{ $box = index $box 0 }}
+{{- $height := math.Round (div (mul (float .width) (float (index $box 2))) (float (index $box 1))) | int }}
+<li><a href="{{ .url }}" rel="noopener"><img src="{{ $logo.RelPermalink }}" alt="{{ .alt }}" width="{{ .width }}" height="{{ $height }}" loading="lazy" decoding="async">{{ with .name }}<span>{{ . }}</span>{{ end }}</a></li>
+{{- end }}

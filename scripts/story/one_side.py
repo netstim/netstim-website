@@ -1,6 +1,6 @@
 """One side of a symptom circuit's picture (draw_circuits.py), for pack_scene.py.
 
-The phone's picture stays with one side of the brain: the electrode is in the left subthalamic nucleus, and so is what passes it.
+The page's picture stays with one side of the brain: the electrode is in the left subthalamic nucleus, and so is what passes it.
 The circuits' pictures show both sides at once, in one layer. Whoever has the atlas could draw the left side alone (`side` in
 draw_circuits.py); from the pictures it is found again as follows, without a line being drawn that is not in them.
 

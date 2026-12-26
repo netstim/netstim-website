@@ -1,33 +1,40 @@
-// The campus of the Home story's last step, drawn from a moving view (assets/js/home-story.js calls it;
-// the buildings come from assets/media/story-campus.json, which scripts/story/draw_campus.py writes from
-// OpenStreetMap's outlines and heights). The page's own drawing of the campus (an SVG, from the same script)
-// has one fixed view. Here the view begins higher, farther away and turned aside, and comes round to that
-// view while the campus is drawn: first the streets and the grounds, then each building's outline on the
-// ground, from which its walls rise, the far buildings first. At the end it is the SVG's picture.
+// The campus of the Home story's last chapter, drawn from a moving view (the buildings come from
+// assets/media/story-campus.json, which scripts/story/draw_campus.py writes from OpenStreetMap's outlines and heights).
+// The page's own drawing of the campus (an SVG, from the same script) has one fixed view, and stays if the data do not
+// come. Here the view begins higher, farther away and turned aside, and comes round to that view with the scroll while
+// the campus is drawn: first the streets and the grounds, then each building's outline on the ground, from which its
+// walls rise, the far buildings first. In the middle of the window it is the SVG's picture; from there the view goes on
+// turning.
 //
 // The projection is the SVG's: a plan turned by `turn`, in which depth is shortened to `depth` and heights
 // stand upright. From higher up, depth is shortened less and heights more. A building is a box on its
 // outline; what stands in front covers what stands behind, so the buildings are drawn from the far ones to
 // the near ones in every frame (walls first, then the roof).
+import { byWidth, follow, play, watched } from './follow.js';
+
 const SWING = -0.72; // radians: how far aside the view begins
 const HIGH = 0.86; // the depth's share at the beginning (1 would be straight from above)
 const FAR = 0.62; // the size at the beginning
 const ARRIVE = 0.86; // the share of the step at which the view has arrived
-const LABELS = 0.78; // the share from which the labels are drawn
+const WRITES = 0.12; // the share that a label takes, once its building stands
+const NORTH = 0.78; // the share from which the arrow to the north is drawn
 const HEAD = 46; // px above the drawing for the labels
 const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
 const ease = x => x * x * (3 - 2 * x);
 
-// `canvas` covers the layer; `box` is the element whose place the drawing takes; `look()` gives the colours
-// and the type (they are the SVG's own, read from it, so both follow the theme)
-export function createCampus(canvas, box, data, look) {
+// `canvas` covers the figure; `box` is the element whose place the drawing takes; `look()` gives the colours and the type
+function createCampus(canvas, box, data, look) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const end = { turn: data.turn * Math.PI / 180, depth: data.depth };
   const count = data.boxes.length;
   const boxes = data.boxes.map((item, k) => ({ ...item, from: 0.16 + 0.62 * k / Math.max(1, count - 1) }));
   const ground = [...data.streets.map(line => ({ line, closed: false })), { line: data.edge, closed: true }];
-  const marks = [...new Set(boxes.map(item => item.mark).filter(Boolean))];
+  // the buildings that have a name: when they have risen, and the corner of theirs that is lowest in the picture in the end
+  const marks = [...new Set(boxes.map(item => item.mark).filter(Boolean))].map(label => {
+    const parts = boxes.filter(item => item.mark === label), near = p => p[0] * Math.sin(end.turn) + p[1] * Math.cos(end.turn);
+    return { label, parts, stands: Math.max(...parts.map(item => item.from)) + 1 / 6, low: parts.flatMap(item => item.ring).reduce((a, b) => (near(b) < near(a) ? b : a)) };
+  });
   let fit = null; // the drawing's scale and middle in the canvas, in px
   let ratio = 1;
   let labelFont = '';
@@ -51,9 +58,8 @@ export function createCampus(canvas, box, data, look) {
     if (!outer.width || !inner.width) { fit = null; return; }
     const wide = outer.width >= 900;
     ratio = Math.min(devicePixelRatio || 1, wide ? 2 : 2.5);
-    // on a phone the drawing occupies the band above the words; sizing the canvas to that band avoids
-    // clearing and compositing an empty lower half on every scroll frame
-    const cssH = wide ? outer.height : Math.min(outer.height, Math.ceil(inner.bottom - outer.top + 28));
+    // (as high as the drawing and not as the figure with its caption)
+    const cssH = Math.min(outer.height, Math.ceil(inner.bottom - outer.top + 28));
     canvas.style.height = cssH < outer.height - 2 ? `${cssH}px` : '';
     canvas.width = Math.round(outer.width * ratio);
     canvas.height = Math.round(cssH * ratio);
@@ -79,6 +85,9 @@ export function createCampus(canvas, box, data, look) {
       w: outer.width,
       h: cssH,
     };
+    // In a wide window the drawing is almost as high as the window: a name in the row above it would be gone as soon as it is written, if it is that of a
+    // building in the drawing's lower half. It stands under that.
+    for (const one of marks) one.under = wide && fit.y - scale * flat(view, one.low)[1] > fit.middle[1];
   };
   // a line of projected points, drawn as far as `share` of its length (no per-call array spread)
   const trace = (xs, ys, count, share, closed) => {
@@ -159,7 +168,6 @@ export function createCampus(canvas, box, data, look) {
       seen.push({ item, grown, depth: dMin });
     }
     seen.sort((a, b) => b.depth - a.depth);
-    const tops = new Map(); // a label's building: the highest point of its roofs in the picture
     for (let i = 0; i < seen.length; i++) {
       const { item, grown } = seen[i];
       ctx.strokeStyle = item.mark ? style.namedLine : style.ink;
@@ -189,70 +197,109 @@ export function createCampus(canvas, box, data, look) {
         shapeQuad(ax, projY(a, 0), bx, projY(b, 0), bx, projY(b, tall), ax, projY(a, tall), fill);
       }
       ctx.beginPath();
-      let topX = 0, topY = Infinity;
-      for (let n = 0; n < len; n++) {
-        const rx = projX(ring[n]), ry = projY(ring[n], tall);
-        if (n) ctx.lineTo(rx, ry); else ctx.moveTo(rx, ry);
-        if (ry < topY) { topX = rx; topY = ry; }
-      }
+      for (let n = 0; n < len; n++) ctx[n ? 'lineTo' : 'moveTo'](projX(ring[n]), projY(ring[n], tall));
       ctx.closePath();
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.stroke();
-      if (item.mark && (!tops.has(item.mark) || topY < tops.get(item.mark)[1])) tops.set(item.mark, [topX, topY]);
     }
-    // the labels: in a row above the drawing, in the order of their buildings. Each is drawn as the rest is: a line
-    // grows up from its roof, and where it ends the name is written.
-    const shown = clamp((far - LABELS) / (1 - LABELS));
-    if (shown > 0 && tops.size === marks.length) {
-      ctx.font = style.font;
-      if (labelFont !== style.font) { labelFont = style.font; labelWidths.clear(); }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      const row = [...tops].sort((a, b) => a[1][0] - b[1][0]).map(([label, top]) => {
-        let wide = labelWidths.get(label);
-        if (wide === undefined) { wide = ctx.measureText(label).width; labelWidths.set(label, wide); }
-        return { label, top, wide, x: 0 };
-      });
-      const keep = one => clamp(one.x, fit.left + one.wide / 2 + 4, fit.right - one.wide / 2 - 4);
-      for (const one of row) { one.x = one.top[0]; one.x = keep(one); }
-      for (let pass = 0; pass < 30; pass++) {
-        for (let n = 0; n < row.length - 1; n++) {
-          const over = (row[n].wide + row[n + 1].wide) / 2 + 20 - (row[n + 1].x - row[n].x);
-          if (over > 0) { row[n].x -= over / 2; row[n + 1].x += over / 2; }
-        }
-        for (const one of row) one.x = keep(one);
+    // The names. Each is drawn as the rest is, when its building stands: a line goes from it, and where it ends the name is written.
+    const line = (x0, y0, x1, y1, share) => {
+      if (share <= 0) return;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0 + (x1 - x0) * share, y0 + (y1 - y0) * share);
+      ctx.stroke();
+    };
+    const written = (text, x, y, wide, share) => {
+      if (share <= 0) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - wide / 2 - 4, y - 1.5 * style.em, (wide + 8) * share, 2.1 * style.em);
+      ctx.clip();
+      // (on ground of its own, between the streets)
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = style.face;
+      ctx.strokeText(text, x, y);
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    };
+    const { em } = style, font = `500 ${em}px ${style.family}`;
+    ctx.font = font;
+    if (labelFont !== font) { labelFont = font; labelWidths.clear(); }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.strokeStyle = ctx.fillStyle = style.ink;
+    const names = marks.map(({ label, parts, stands, low, under }) => {
+      let wide = labelWidths.get(label);
+      if (wide === undefined) { wide = ctx.measureText(label).width; labelWidths.set(label, wide); }
+      const from = under ? [projX(low), projY(low, 0)] : parts.flatMap(({ ring, tall }) => ring.map(p => [projX(p), projY(p, tall)])).reduce((a, b) => (b[1] < a[1] ? b : a));
+      return { label, wide, under, from, x: from[0], share: clamp((far - stands) / WRITES) };
+    });
+    // (those above it in a row, in the order of their buildings, none on another)
+    const row = names.filter(one => !one.under).sort((a, b) => a.x - b.x);
+    const keep = one => clamp(one.x, fit.left + one.wide / 2 + 4, fit.right - one.wide / 2 - 4);
+    for (const one of names) one.x = keep(one);
+    for (let pass = 0; pass < 30; pass++) {
+      for (let n = 0; n < row.length - 1; n++) {
+        const over = (row[n].wide + row[n + 1].wide) / 2 + 20 - (row[n + 1].x - row[n].x);
+        if (over > 0) { row[n].x -= over / 2; row[n + 1].x += over / 2; }
       }
-      ctx.strokeStyle = ctx.fillStyle = style.ink;
-      const y = fit.top + 16;
-      const line = (x0, y0, x1, y1, share) => {
-        if (share <= 0) return;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x0 + (x1 - x0) * share, y0 + (y1 - y0) * share);
-        ctx.stroke();
-      };
-      const written = (text, x, y, wide, share) => {
-        if (share <= 0) return;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x - wide / 2 - 2, y - 24, (wide + 4) * share, 34);
-        ctx.clip();
-        ctx.fillText(text, x, y);
-        ctx.restore();
-      };
-      row.forEach((one, n) => {
-        const own = clamp(shown * 1.3 - 0.3 * n / Math.max(1, row.length - 1)); // one after the other
-        line(one.top[0] + 2, one.top[1] + 2, one.x, y + 6, ease(clamp(own / 0.55)));
-        written(one.label, one.x, y, one.wide, ease(clamp((own - 0.5) / 0.5)));
-      });
-      // north, which turns with the view
-      const nx = fit.right - (fit.w < 640 ? 52 : 34), ny = fit.bottom - 14;
-      const tipX = nx - sin * 20, tipY = ny - cos * 20 * vDepth;
-      line(nx, ny, tipX, tipY, ease(clamp(shown / 0.6)));
-      written('N', tipX - sin * 12, tipY - cos * 12 * vDepth + 5, 10, ease(clamp((shown - 0.5) / 0.5)));
+      for (const one of row) one.x = keep(one);
     }
+    for (const { label, wide, under, from: [x, y], x: at, share } of names) {
+      const to = under ? y + 0.08 * (fit.bottom - fit.top) : fit.top + em + 7;
+      line(under ? x : x + 2, under ? y + 5 : y + 2, at, to, ease(clamp(share / 0.55)));
+      written(label, at, under ? to + em + 6 : to - 7, wide, ease(clamp((share - 0.5) / 0.5)));
+    }
+    // north, which turns with the view
+    const shown = clamp((far - NORTH) / (1 - NORTH)), nx = fit.right - (fit.w < 640 ? 52 : Math.max(24, (fit.w - 1280) / 2) + 34), ny = fit.bottom - 14, tipX = nx - sin * 20, tipY = ny - cos * 20 * vDepth;
+    line(nx, ny, tipX, tipY, ease(clamp(shown / 0.6)));
+    written('N', tipX - sin * (em - 2), tipY - cos * (em - 2) * vDepth + em / 3, em, ease(clamp((shown - 0.5) / 0.5)));
     return true;
   };
   return { draw, resize };
+}
+
+export function startCampus(drawing) {
+  if (!drawing.dataset.storyCampus) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'story-campus';
+  canvas.setAttribute('aria-hidden', 'true');
+  // (they are the SVG's own)
+  const of = (selector, property) => getComputedStyle(drawing.querySelector(selector))[property];
+  const read = () => ({ ink: of('.is-face', 'stroke'), face: of('.is-face', 'fill'), named: of('.is-named', 'fill'), namedLine: of('.is-named', 'stroke'), ground: of('.is-ground', 'stroke'), em: innerWidth >= 900 ? Math.round(Math.min(44, Math.max(21, innerWidth * 0.0158))) : 14, family: getComputedStyle(drawing).fontFamily });
+  let campus, look, stop, stopped = false, pose = [0.12, 0];
+  const size = new ResizeObserver(() => {
+    look = read();
+    campus.resize();
+    campus.draw(...pose);
+  });
+  const near = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    const data = await fetch(drawing.dataset.storyCampus).then(answer => answer.json()).catch(() => null);
+    if (stopped || !data) return;
+    look = read();
+    drawing.before(canvas);
+    campus = createCampus(canvas, drawing, data, () => look);
+    if (!campus) return canvas.remove();
+    campus.resize();
+    const show = (...now) => { pose = now; if (campus.draw(...pose)) drawing.classList.add('is-building'); };
+    stop = byWidth(() => play(drawing, t => show(0.12 + 0.88 * t, 0), 3.6), () => follow(drawing, t => {
+      // (a little sooner than others: its names, which come last, are there to be read)
+      const [start, end] = watched(drawing.getBoundingClientRect()).map(at => at - 0.03);
+      show(0.12 + 0.88 * clamp((t - start) / (end - start)), 0.37 * Math.max(0, t - end + 0.05));
+    }, 0, 1));
+    size.observe(drawing);
+  }, { rootMargin: '320px 0px' });
+  near.observe(drawing);
+  return () => {
+    stopped = true;
+    near.disconnect();
+    size.disconnect();
+    stop?.();
+    canvas.remove();
+    drawing.classList.remove('is-building');
+  };
 }

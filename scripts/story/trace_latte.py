@@ -10,6 +10,7 @@ redesigned: every shape is followed along its edge (see `outline` in tracing.py)
 The cup's drawing, from the back to the front, each a group with a class that the stylesheet and the script
 use (assets/css/story.css, assets/js/home-story.js):
   is-cup     the cup: its shadow, its body, its rim
+  is-inside  the dark inside of the cup, as wide as the coffee, which hides it when it is all there
   is-coffee  the coffee: the darker edge, the surface
   is-art     the brain in the milk foam
   is-lead    the electrode that stirs it: drawn, not traced (lead_svg), in is-dip, which shows it only above
@@ -217,6 +218,7 @@ def main(source):
     (MEDIA / "story-latte-cup.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{CUP_FROM} 0 {width - CUP_FROM} {height}" fill-rule="evenodd">'
         f'<g class="is-cup">{fill("shadow", "shadow")}{fill("body", "body")}{fill("rim", "rim")}</g>'
+        f'<path class="is-inside" fill="#0a1a24" d="{parts["edge"]}"/>'
         f'<g class="is-coffee">{fill("edge", "edge")}{fill("coffee", "coffee")}</g>'
         f'<g class="is-art">{fill("brain", "brain")}</g>'
         f'{lead_svg()}</svg>\n')

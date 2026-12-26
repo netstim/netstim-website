@@ -32,7 +32,7 @@ modified: '2025-10-14T21:15:43+00:00'
 # Use real, sharp photos and the lab's own renders (2000px wide or more; no slides, posters or logos; nobody
 # who is a patient); every one needs an `alt`. The frame shows the middle of a photo; `focus: right` keeps
 # the part right of the middle in view instead (another position needs its `.home-frame__slide--…` rule in
-# assets/css/home.css, and for the story `.story-frame--…` in assets/css/story.css).
+# assets/css/home.css).
 hero:
   # TEMPORARY, until one is chosen. statement: the words first, then every photo in turn in a 3:2 frame.
   # picture: the picture first, in a tall frame (about square); a photo marked `tall: false` is left out of
@@ -43,8 +43,8 @@ hero:
   place: University Hospital Cologne
   text: We map the circuits that deep brain stimulation acts on to relieve neurological and psychiatric symptoms, and build the open-source Lead-DBS toolbox so other labs can do the same.
   links:
+  - {label: Join the lab, url: '@root@jobs/', primary: true}
   - {label: Meet the team, url: '@root@people/'}
-  - {label: Join the lab, url: '@root@jobs/'}
   photos:
   # TODO(netstim): which study these two Lead-DBS scenes come from (LEAD_Scene3 and LEAD_Scene6c in the
   # lab's render folder), so the alt texts can name the structures and a credit can be given.
@@ -67,62 +67,30 @@ hero:
 # Home uses the scrollable story (layouts/_partials/home-story.html), selected by `view: story` above.
 # The earlier /story/ address stays available for existing links. To preview the previous sections view
 # without changing the home page, build with HUGO_PARAMS_HOMEVIEW=sections.
-# On a phone the brain is one picture, as large as the window, which goes on behind the words while they move over it
-# (assets/js/story/journey.js); every other illustration moves with its text in the document.
-# On desktop every step is a few words and ONE thing to look at, which fills the window and stays in its
-# place while the step builds with the scroll. The opening, the film, the question and the three live
-# pictures are black and one scene: the story opens on the film's first frame (`first` of the film step),
-# standing still; the scroll moves through the film from there, and in that scene words and pictures change
-# in their place. Every step after it comes up with the page, picture and words together, stays while it
-# builds, and goes on up with the page. (As a plain page the opening shows its photo, as before.) It opens
-# with `hero` above (its title, place, text and links, and one photo); then come
-# the `steps` here; then the journal covers (`covers` below), the book (`book` below, which opens to its
-# Contents: data/book_contents.yaml), the news (`news` below: the three newest posts as one front page
-# of a newspaper, the newest as its lead, taken from the posts at every build), the podcast (`podcast` here), the people (`people` below, with
-# one photo) and the place (`place` here). Of `hero` and `people` the story shows the first photo that is
-# not marked `tall: false`.
-# A step has a `title`, a `text` of one or two sentences (state only what the Research pages say),
-# optionally one or two `links` (label, url), and one of:
-#   image       a picture in assets/media/, with `alt` and optionally `caption` (one line; name the paper a
-#               figure is from) and `focus` (`right`: the part kept in view) or `whole: true`
-#               (a picture that must not be cut, such as a group photo: fitted in, not filling)
-#               In a wide window a picture that fills its frame fades into the page at its left edge;
-#               a `whole` one keeps a hard edge.
-#   film        a silent MP4 in assets/media/ for the live sequence. On desktop it fills the window, on black, with its
-#               words in light type over its lower (in a wide window: left) part, and the
-#               scroll moves through it, back and forth, beginning at the very top of the page. `first` is
-#               its first frame as a picture (ffmpeg -i film.mp4 -frames:v 1 first.jpg). Its `image` is the still that stands for it without scripts. Encode it for that,
-#               with a key frame every few frames and all the frames the source has (24 a second: with
-#               fewer, a slow scroll holds some frames longer than others and the film stutters), for example
-#               ffmpeg -i in.mp4 -an -vf fps=24,scale=1280:-2 -c:v libx264 -crf 27 -g 8 -keyint_min 8 -bf 0 -movflags +faststart out.mp4
-#               `film_wide` is the same film at 1600px (crf 26), loaded instead in windows from 900px.
-#   figures     Lead-DBS in one picture: its logo, numbers and quotes (see the step below)
-#   question    `true`: nothing but the words, large, on black. `tagline` is a second line that comes in a
-#               little later, set differently.
-#   live        focus, connectome or circuits: one of the three pictures the browser draws itself
-#               (assets/js/story/gl.js says what happens in them; scripts/story/README.md where their data
-#               comes from, and that the circuits are pictures, because that atlas must not be published).
-#               Its `image` is the still shown without scripts and where a browser cannot draw.
-# `names`: words of the text that say what the phone's picture shows in amber (what passes the stimulated site);
-# they take that colour as it comes on (assets/js/story/journey.js).
-# Without scripts, under reduced motion and in a window too low for it, the story is a plain page: each
-# text beside its picture.
+# The brain is told in the dark: one picture, drawn live and as large as the window, goes on while the words move over it
+# (on a phone) or beside it (in a wide window): assets/js/story/journey.js. It opens with `hero` above (its title and place, and in a wide
+# window its text and links); then come the first `steps` here. After them a light page comes up with what the lab makes and who it is:
+# Lead-DBS (the step with `figures`), the journal covers (`covers` below), the book (`book` below, which opens to its Contents:
+# data/book_contents.yaml), the news (`news` below: the newest posts as the front page of a newspaper, taken from the posts at every
+# build), the podcast and the journal club (`podcast` and `latte` here), the place (`place` here) and the
+# people (`people` below, with the first of its photos, and in a wide window those of its `wall`).
+# A step has a `title`, a `text` of one or two sentences (state only what the Research pages say), optionally one or two `links` (label,
+# url), and one of:
+#   nothing     its words alone: the picture goes on from the one before (the electrode)
+#   question    `true`: large. `tagline` is a second line that is written by hand as it goes by
+#   live        focus, connectome or circuits: what the live picture shows (assets/js/story/shot.js; scripts/story/README.md says where its
+#               data come from, and that the circuits are pictures, because that atlas must not be published). `image`, its still, is
+#               shown without scripts, with less motion and where a browser cannot draw (scripts/story/render_stills.mjs makes it), `alt`
+#               says what there is to see, and `caption` where it is from (behind an "i").
+#   figures     Lead-DBS in one picture: where it is used, and how often (see the step below)
+# `names`: words of the text that say what the picture shows in amber (what passes the stimulated site); they take that colour as it comes on.
 story:
+  # the opening's picture (media/story/start.webp, and start-wide.webp for a wide window: scripts/story/render_stills.mjs)
   opening:
-    image: media/story-electrode-reader.jpg
-    alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
-    phone: # (a phone opens on a picture of its own, media/story/start.webp: scripts/story/render_stills.mjs --phone)
-      alt: A human brain seen from the front and above, as a slice of a 100 µm MRI, in its middle the subthalamic nuclei, red nuclei, substantia nigra and pallidum in the colors of the FOCUS atlas, and a DBS lead coming down to the left subthalamic nucleus
-    eager: true
+    alt: A human brain seen from the front and above, as a slice of a 100 µm MRI, in its middle the subthalamic nuclei, red nuclei, substantia nigra and pallidum in the colors of the FOCUS atlas, and a DBS lead coming down to the left subthalamic nucleus
   steps:
   - title: An electrode, deep in the brain
     text: Deep brain stimulation delivers continuous electrical stimulation to deep brain nuclei through implanted electrodes, to relieve neurological and psychiatric symptoms.
-    # the Lead-DBS animation of the Research page (research-leaddbs-electrode.mp4), seconds 2 to 25.5
-    film: media/story-electrode-scrub.mp4
-    film_wide: media/story-electrode-scrub-wide.mp4 # the same at 1600px, for windows from 900px
-    image: media/research-leaddbs-electrode-poster.jpg
-    first: media/story-electrode-first.jpg
-    alt: Animation of a DBS lead positioned in the subthalamic nucleus with one active stimulation contact
   - title: Where, precisely, should we stimulate?
     tagline: … to treat which symptom?
     text: That is the central question of our research. We map which brain circuits are activated by brain stimulation and which symptoms they modulate.
@@ -133,49 +101,34 @@ story:
   - title: Precision Anatomy First
     text: FOCUS, our atlas of the human subcortex, delineates 180 gray and white matter structures and 77 fiber tracts, anchored in a 100 µm MRI of a human brain.
     live: focus
-    image: media/story-focus-still.jpg
-    alt: Three-dimensional view of deep brain nuclei around the subthalamic nucleus with the fiber tracts of the FOCUS atlas running between them
-    caption: Nuclei around the subthalamic nucleus and the fiber tracts of the FOCUS atlas (Friedrich et al., 2026).
-    phone:
-      image: media/story/still-focus.jpg
-      alt: The left half of the FOCUS atlas in its own colors, seen from the middle of the brain, with caudate nucleus, fornix and thalamus and bundles fanning out to the cortex, the brainstem and the cerebellum
-      caption: The left half of the FOCUS atlas (Friedrich et al., 2026). The first picture of this page shows some of its nuclei on a 100 µm MRI (Edlow et al., 2019).
+    image: media/story/still-focus.jpg
+    alt: "The left half of the FOCUS atlas in its own colors, seen from the middle of the brain: caudate nucleus, fornix and thalamus, bundles fanning out to the cortex, and others running down to the cerebellum and the brainstem"
+    caption: The left half of the FOCUS atlas (Friedrich et al., 2026). The brain slice shown before it is from a 100 µm MRI (Edlow et al., 2019).
     links:
     - {label: FOCUS atlas, url: 'https://focusatlas.org/'}
   - title: A wiring diagram of the brain
     text: Connectomes chart the brain’s connections from diffusion MRI. Normative ones, averaged over large cohorts, show which networks a stimulation site connects to, even without a patient-specific connectivity scan.
     names: networks a stimulation site connects to
     live: connectome
-    image: media/story-connectome-still.jpg
-    alt: Whole-brain tractography seen from the front right, thousands of streamlines colored by their direction
-    caption: A sample of 5 million streamlines from one brain scanned at 760 µm (data from Wang et al., 2021), colored by direction.
-    phone:
-      image: media/story/still-connectome.jpg
-      alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue; it makes way for the streamlines, in orange, that pass a stimulated site in the left subthalamic nucleus, in front of an MRI
-      caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024). A selection of its streamlines within the white matter, colored by direction. In orange, streamlines that pass within 3 mm of the stimulated contact. MRI from Edlow et al., 2019.
+    image: media/story/still-connectome.jpg
+    alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue; it makes way for the streamlines, in orange, that pass a stimulated site in the left subthalamic nucleus, in front of an MRI
+    caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024). A selection of its streamlines within the white matter, colored by direction. In orange, streamlines that pass within 3 mm of the stimulated contact. MRI from Edlow et al., 2019.
     links:
     - {label: Normative Connectomes, url: '@root@research/normative-connectomes/'}
   - title: Circuits behind individual symptoms
     text: Comparing stimulated networks across patients has linked distinct circuits to individual symptoms of Parkinson’s disease.
     live: circuits
-    image: media/story-circuits-still.jpg
-    alt: Four colored fiber bundles running from the subthalamic nuclei to the cortex, the brainstem and the cerebellum, over a faint whole-brain tractography
-    caption: Tracts linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024).
-    phone:
-      image: media/story/still-circuits.jpg
-      alt: Four colored fiber bundles running from a DBS lead in the left subthalamic nucleus to the cortex, the brainstem and the cerebellum, in front of an MRI of a brain cut near its middle
-      caption: Tracts of the left side linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024). MRI from Edlow et al., 2019.
+    image: media/story/still-circuits.jpg
+    alt: Four colored fiber bundles running from a DBS lead in the left subthalamic nucleus to the cortex, the brainstem and the cerebellum, in front of an MRI of a brain cut near its middle
+    caption: Tracts of the left side linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024). MRI from Edlow et al., 2019.
     links:
     - {label: Research overview, url: '@root@research/'}
   - title: Open science as our contribution to the community
     text: We bring these methods together in Lead-DBS, a free open-source toolbox developed since 2012 with contributors from over 20 institutions.
-    # Figures and quotations from the Lead-DBS website, alongside the original introduction.
-    # Source (github.com/netstim/lead-dbs-website): its logo, the downloads and countries of
+    # Figures from the Lead-DBS website, alongside the original introduction.
+    # Source (github.com/netstim/lead-dbs-website): the downloads and countries of
     # its data/downloads.json, the people named in its data/contributors.json (update the numbers and the
-    # caption when those are updated), quotes of its data/quotes.yaml with the logos of its
-    # assets/images/logos.
-    logo: media/story-leaddbs-logo.png
-    logo_alt: Lead-DBS
+    # caption when those are updated).
     # where it has been downloaded, from the same downloads.json (scripts/story/draw_world.py)
     world:
       data: media/story-world.json
@@ -186,10 +139,6 @@ story:
     - {key: countries, value: '124', label: countries}
     - {key: contributors, value: '56', label: contributors}
     caption: 'Downloads from November 2015 to November 2026. Contributors are those named in the toolbox.'
-    quotes:
-    - {text: 'For me, Lead-DBS is one of the most important developments in the field of DBS research in recent years.', name: Andreas Nowacki, role: 'Associate Professor of Neurosurgery, Inselspital Bern', institution: Inselspital Bern, logo: media/story-logo-inselspital.png}
-    - {text: 'The spatial mapping approaches of Lead DBS have really accelerated the field.', name: Simon Little, role: 'Assistant Professor of Neurology, UCSF', institution: UCSF, logo: media/story-logo-ucsf.svg}
-    - {text: 'I really appreciate this brilliant toolbox and the support from Andreas Horn, Ningfei Li and colleagues that comes with it.', name: Vladimir Litvak, role: 'Professor of Translational Neurophysiology, UCL London', institution: UCL, logo: media/story-logo-ucl.svg}
     links:
     - {label: Lead-DBS, url: '@root@research/lead-dbs/'}
     - {label: Resources, url: '@root@resources/'}
@@ -206,7 +155,7 @@ story:
   # `logo` is the podcast's logo redrawn as a vector (scripts/story/trace_logo.py): the scroll runs the
   # cable from the lamp to the plug, and the lamp goes on. `guests`: some of the people interviewed for the
   # podcast, newest first; `image` is the episode's own picture from stimulatingbrains.org, cut to a square
-  # of 360px around the face (assets/media/podcast/). Sixteen are shown from 900px, four on a phone.
+  # of 360px around the face (assets/media/podcast/). A wide window shows sixteen, a phone the first four.
   podcast:
     title: Stimulating Brains
     link: stimulatingbrains.org
@@ -241,9 +190,9 @@ story:
     - {name: Harith Akram, image: media/podcast/56-harith-akram.jpg, episode: 'https://stimulatingbrains.org/56-harith-akram-connectomic-dbs-sweetspots-and-building-a-supercomputer/'}
     - {name: Phil Starr, image: media/podcast/54-phil-starr.jpg, episode: 'https://stimulatingbrains.org/54-phil-starr-using-cortical-signals-to-guide-dbs-how-lesions-may-produce-brain-signals-and-open-collaborations-in-the-field/'}
   # The journal club's step. Its words are the Community page's card of the same title (said once, there).
-  # Its picture is the club's logo, redrawn as vectors in parts (scripts/story/trace_latte.py): live, the
-  # cup comes up, the coffee is poured, the brain appears in the foam, the electrode comes in and the
-  # lettering arrives. `alt` describes the logo; `link` is the label of the link to the club's page.
+  # Its picture is the club's logo, redrawn as vectors in parts (scripts/story/trace_latte.py): with the
+  # scroll the electrode comes into the cup, and the brain appears in the foam. `alt` describes the logo;
+  # `link` is the label of the link to the club's page.
   latte:
     title: Stimu-Latte
     link: The journal club
@@ -258,7 +207,7 @@ story:
   # script).
   place:
     title: Where we are
-    text: On the campus of the University Hospital Cologne, in the Lindenthal district. You find us in the LFI building (building 13) and in the Forum (building 42).
+    text: On the campus of the University Hospital Cologne, in the Lindenthal district. You find us in the LFI building (building 13) and in the Forum (building 42).
     drawing: media/story-campus.svg
     alt: Line drawing of the buildings of the University Hospital Cologne campus seen from above at an angle, with the LFI building (13) and the Forum (42) marked
     caption: The campus, drawn from mapped building outlines and heights.
@@ -284,15 +233,27 @@ people:
   subtitle: Get in touch
   text: Whether you’re interested in joining the lab, starting a collaboration, or talking brain stimulation and open tools, we’re always glad to hear from you.
   links:
+  - {label: Join the lab, url: '@root@jobs/', primary: true}
   - {label: Meet the team, url: '@root@people/'}
-  - {label: Join the lab, url: '@root@jobs/'}
   photos:
   # two or more, so the frame on Home has pictures to change between; the story shows the first only
   - image: media/team-2026-arch.jpg
     alt: The Netstim team outdoors under a mirrored arch sculpture on the hospital campus
-    whole: true # in the story: fitted into its frame, so nobody is cut off
   - image: media/lab-life-dbs-summit.jpg
     alt: Lab members sitting together with coffee between sessions at the 3rd DBS Expert Summit
+  # five photos of the lab's life, beside and under the first one of `photos` in a wide window (4:3; no children)
+  wall:
+  - image: media/lab-life-dbs-summit.jpg
+    alt: Lab members sitting together with coffee between sessions at the 3rd DBS Expert Summit
+  - image: media/portrait-pepsi-1.jpg
+    alt: Pepsi, the lab's dog, on a meadow with a crown of daisies
+    focus: top
+  - image: media/lab-life-office-party.jpg
+    alt: Lab members gathered around the office Christmas tree with cake
+  - image: media/lab-life-weihnachtsmarkt.jpg
+    alt: Lab members with Pepsi the dog under ornaments and lights at a Cologne Christmas market
+  - image: media/lab-life-karneval.jpg
+    alt: Netstim lab members in Karneval costumes in the Neurology corridor at University Hospital Cologne
 # the journal covers themselves are the rows of data/covers.yaml
 covers:
   title: Publications
@@ -315,77 +276,25 @@ community:
   lede: Where we talk brain stimulation out loud.
   link: {label: Community overview, url: '@root@community/'}
   # the cards themselves are in content/community.md
-# Funders. `src` is the funder's own logo file in assets/media/ (never a drawn one). `width` is the logo's
-# width on the page in px: raise it for a thin logo, lower it for a heavy one, until the row looks even.
-# `name` is set beside a current funder's logo; leave it out where the logo spells the name out. `alt` is
-# read aloud where no name is shown. Logos are drawn in one tone, so the file needs a clear background;
-# `shaded: true` is for a filled seal, which keeps its own shades of gray. An entry without `src` shows
-# `name` as text.
+# Funders: their own logos in one tone, as outlines (assets/media/funders/, made from the funders' files by
+# scripts/funder_logos.py). `width` is the logo's width on the page in px: raise it for a thin logo, lower it for
+# a heavy one, until the row looks even. `alt` is read aloud; `name` is set beside a logo that does not say it.
 funding:
   title: Funded by
   past_title: Previously
   current:
-  # The foundation's logo as it stands in its 2026 call for applications (the image in that PDF, which has a
-  # clear background). The same logo as a JPEG on white:
-  # https://www.deutsches-stiftungszentrum.de/sites/dsz/files/2025-09/schilling-stiftung_logo.jpg
-  - src: media/schilling-stiftung-logo.png
-    original: https://www.deutsches-stiftungszentrum.de/sites/dsz/files/2025-11/schilling-stiftung_ausschreibung_2026.pdf
-    name: Hermann and Lilly Schilling Foundation
-    alt: Hermann and Lilly Schilling Foundation for Medical Research
-    url: https://www.deutsches-stiftungszentrum.de/stiftungen/schilling-stiftung
-    width: 56
-    shaded: true
-  - src: media/57c49ab4b6d9-DFG_Logo.png
-    original: https://www.netstim.org/wp-content/uploads/2019/04/DFG_Logo-300x107.png
-    alt: German Research Foundation (DFG)
-    url: https://www.dfg.de/
-    width: 68
-  # The foundation's logo under its new name (until 2026 it was the Helmut Horten Foundation, and the logo file
-  # on its own site still spells that), from a screenshot the owner supplied: cropped, the white made clear.
+  # (from the foundation's 2026 call for applications)
+  - {src: media/funders/schilling.svg, width: 68, name: Hermann and Lilly Schilling Foundation, url: 'https://www.deutsches-stiftungszentrum.de/stiftungen/schilling-stiftung'}
+  - {src: media/funders/dfg.svg, width: 100, alt: German Research Foundation (DFG), url: 'https://www.dfg.de/'}
+  # The foundation's logo under its new name (until 2026 it was the Helmut Horten Foundation), from a screenshot.
   # TODO(netstim): the foundation's own file of this logo, once its new site is up.
-  - src: media/horten-health-foundation-logo.png
-    alt: Horten Health Foundation
-    url: https://www.helmut-horten-stiftung.org/en/
-    width: 218
-    shaded: true
+  - {src: media/funders/horten.svg, width: 280, alt: Horten Health Foundation, url: 'https://www.helmut-horten-stiftung.org/en/'}
   past:
-  # The institute's own logo, the file in the header of nimh.nih.gov, unchanged.
-  - src: media/nimh-logo.svg
-    original: https://www.nimh.nih.gov/themes/nimhtheme/nimh-logo.svg
-    alt: National Institute of Mental Health (NIMH), National Institutes of Health
-    url: https://www.nimh.nih.gov/
-    width: 132
-  - src: media/faa4a95d93b4-Dystonia-Medical-Research-Foundation.png
-    original: https://www.netstim.org/wp-content/uploads/2019/04/Dystonia-Medical-Research-Foundation-300x98.png
-    alt: Dystonia Medical Research Foundation
-    url: https://dystonia-foundation.org/
-    width: 124
-  - src: media/95e381583581-logo_bihealth_en.png
-    original: https://www.netstim.org/wp-content/uploads/2019/04/logo_bihealth_en-300x146.png
-    alt: Berlin Institute of Health
-    url: https://www.bihealth.org/
-    width: 88
-  - src: media/35c4f19ac7b0-stiftungcharite-1500x275.png
-    original: https://www.netstim.org/wp-content/uploads/2019/04/stiftungcharite-1500x275.png
-    alt: Stiftung Charité
-    url: https://www.stiftung-charite.de/
-    width: 148
-  - src: media/c069f491051a-Logo-Thiemann-Stiftung-web.png
-    original: https://www.netstim.org/wp-content/uploads/2019/04/Logo-Thiemann-Stiftung-web-300x161.png
-    alt: Thiemann Foundation for Parkinson’s Disease Research
-    url: https://thiemannstiftung.de/
-    width: 76
-  # The logo file from ffor.org with its white background made clear; nothing else changed.
-  - src: media/ffor-logo.png
-    original: https://images.squarespace-cdn.com/content/v1/5f17cc921d92df1a46dad36c/1600811005112-S3K5WLVVN3D65BR17X95/FFOR_Logo_Website.jpg
-    alt: Foundation for OCD Research (FFOR)
-    url: https://www.ffor.org/
-    width: 122
-  # The logo file from the header of neurodegenerationresearch.eu, cropped to the mark: its empty margin and
-  # the small line of white text under it are cut off.
-  - src: media/jpnd-logo.png
-    original: https://neurodegenerationresearch.eu/wp-content/uploads/2025/11/JPND-Logo-Colour2.png
-    alt: EU Joint Programme – Neurodegenerative Disease Research (JPND)
-    url: https://neurodegenerationresearch.eu/
-    width: 84
+  - {src: media/funders/nimh.svg, width: 152, alt: 'National Institute of Mental Health (NIMH), National Institutes of Health', url: 'https://www.nimh.nih.gov/'}
+  - {src: media/funders/dystonia.svg, width: 152, alt: Dystonia Medical Research Foundation, url: 'https://dystonia-foundation.org/'}
+  - {src: media/funders/bih.svg, width: 106, alt: Berlin Institute of Health, url: 'https://www.bihealth.org/'}
+  - {src: media/funders/stiftung-charite.svg, width: 176, alt: Stiftung Charité, url: 'https://www.stiftung-charite.de/'}
+  - {src: media/funders/thiemann.svg, width: 88, alt: Thiemann Foundation for Parkinson’s Disease Research, url: 'https://thiemannstiftung.de/'}
+  - {src: media/funders/ffor.svg, width: 150, alt: Foundation for OCD Research (FFOR), url: 'https://www.ffor.org/'}
+  - {src: media/funders/jpnd.svg, width: 98, alt: EU Joint Programme – Neurodegenerative Disease Research (JPND), url: 'https://neurodegenerationresearch.eu/'}
 ---

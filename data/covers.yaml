@@ -115,7 +115,8 @@
     year: 2018
     url: https://doi.org/10.1016/j.biopsych.2017.10.028
 - title: "Clinical Neurophysiology, Volume 129, Number 5, May 2018"
-  image: media/48ec5654e20e-A0EB8F00-EE7D-4E84-AF37-EDABCA068828-10244-000007D3ADD69C7A_tmp.png
+  # (the original below with 35 px more of its yellow ground above and under it: it is cut so close that its frame cut into the title)
+  image: media/cover-clinical-neurophysiology-2018.png
   full: wp-content/uploads/2018/03/A0EB8F00-EE7D-4E84-AF37-EDABCA068828-10244-000007D3ADD69C7A_tmp.png
   article:
     title: "Intra-operative characterisation of subthalamic oscillations in Parkinson’s disease"

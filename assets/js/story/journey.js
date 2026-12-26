@@ -1,32 +1,62 @@
-// The phone's story of the brain: one picture, as large as the window, behind the words. The words are a page: they move with the
-// finger, all of the way and nothing else, over the picture, which gets darker behind them. The picture stays and goes on with them,
-// in one take whose camera follows how far down the page one is (shot.js); scene.js draws it live. It comes up with the page at
-// first, from under the name, and leaves with it at the end. The question's second line is written by hand while it goes by.
+// The story of the brain: one picture, larger than the window, behind the words. The words are a page: they move with the finger or the
+// wheel, all of the way and nothing else, over the picture, and take a shadow with them that keeps them legible (story.css). The picture
+// stays and goes on with them, in one take whose camera follows how far down the page one is (shot.js); scene.js draws it live. On a
+// phone it comes up with the page at first, from under the name; in a wide window it stands at the right of the words from the start. At
+// the end it leaves with the page. The question's second line is written by hand while it goes by.
 import { createScene, preload } from './scene.js';
-import { picture, settle } from './shot.js';
+import { pen as hand } from './script.js';
+import { camera, curve, END, pass, picture, reaches, REST, settle } from './shot.js';
+import { createWords } from './words.js';
 
 const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const ramp = (x, from, to) => { const t = clamp((x - from) / (to - from)); return t * t * (3 - 2 * t); };
+// straight from each of the points to the next ([x, ...values], x going up)
+const straight = points => x => {
+  const next = points.findIndex(point => x < point[0]), i = next < 0 ? points.length - 2 : Math.max(0, next - 1), [a, b] = [points[i], points[i + 1]], t = clamp((x - a[0]) / Math.max(1, b[0] - a[0]));
+  return a.slice(1).map((v, k) => mix(v, b[k + 1], t));
+};
 const PARTS = [['lead'], ['near'], ['atlas'], ['wiring'], ['circuits']];
 // The picture follows the finger like a camera on rails: it is so far behind it (s), which makes a page that comes in steps look
 // smooth, sets out and stops softly (s), and is not faster than so much of the story a second, or a quick flick would be a jump.
 // (More than BEHIND of a chapter late it hurries; to who is farther ahead than FARTHEST, as after a jump in the page, it fades.)
-const LAG = 0.2, SOFT = 0.05, FASTEST = 0.9, BEHIND = 0.45, FARTHEST = 2.2;
-// s that a whole set of strands takes at least to be traced, so that one always sees it; and that the light takes to follow the words
-const TRACES = { tracts: 2.8, half: 3, site: 2.2 }, SPLITS = 1.7, DIMS = 0.045;
-// Of the window's height, from its top: where a chapter's words come in when the picture is theirs, and where their end is when it
-// goes on to the next; where the middle of the picture is then (it goes up a little with the page between two chapters)
-const COMES = 0.8, GOES = 0.36, HIGH = [0.39, 0.48];
-// How much of its light the picture loses while words lie on it; and for each chapter where the first of them comes onto it, where it
-// is as dark as it gets, and where the last of them has to be until it gets lighter again and is as light as before
-const MOST = 2.3e6; // device pixels that the picture has at most: more of them are not seen, but cost
-const DARKER = 0.64, DARK = [[0.66, 0.44, 0.4, 0.22], [0.6, 0.45, 0.4, 0.22], [0.72, 0.56, 0.4, 0.22], [0.78, 0.62, 0.48, 0.28], [0.78, 0.62, 0.4, 0.22]];
-// The pen: it sets down when its line has come that far up the window, is done when it is there (of the window's height, from the
-// top), and is never faster than a whole line in so many seconds, so that one sees it write also after a quick flick
-const PEN = { from: 0.9, to: 0.56, least: 1.15 };
-// where the circuits' names point to, in the measure of data/story_circuits.json (from the middle of the view)
-const MARKS = [[-0.27, -0.38], [-0.225, 0.56], [0.235, 0.56], [-0.165, -0.33]];
+const LAG = 0.18, SOFT = 0.05, FASTEST = 1.15, BEHIND = 0.4, FARTHEST = 2.2;
+// s that a whole set of strands takes at least to be traced, so that one always sees it; and that the light takes to be back after a jump
+const TRACES = { tracts: 1.1, half: 1, site: 0.8 }, SPLITS = { phone: 0.6, wide: 0.5 }, BACK = 0.12;
+// The words and what they are about come together: a picture is traced while its words come in (their first line, of the window's height, from its
+// top), so that one reads as it is drawn, and waits neither for the one nor for the other. Those of the picture before go meanwhile.
+const STARTS = { phone: 0.97, wide: 0.96 }, WHOLE = { phone: [0.5, 0.75, 0.56], wide: [0.42, 0.56] }; // (the atlas, the connectome; on a phone the circuits)
+// (the connectome's words end with "which networks a stimulation site connects to": from where to where they go while that is traced)
+const SITE = { phone: [0.7, 0.46], wide: [0.5, 0.12] };
+// On a phone the words and the picture make room for each other. The words come up from below and push the picture up before them (PUSHES: their
+// first line), until it stands over them; at its lower end (EDGE) they go, softly (words.js), and with the last line the picture comes
+// back down (LEAVES to RETURNS). (EDGE in a wide window: just under the header.)
+const EDGE = { phone: 0.5, wide: 0.2 }, PUSHES = 0.86, LEAVES = 0.55, RETURNS = 0.28;
+// where the middle of the picture is and how large it is: with a window of its own, and over the words of each chapter. (After the first screen it keeps
+// its place, over the words, and only settles a little: a picture that went up and down again with every chapter moved against the finger.)
+const FREE = [[0.43, 1], [0.32, 0.97], [0.29, 0.88], [0.32, 0.86], [0.325, 0.86], [0.325, 0.87]], OVER = [[0.335, 1], [0.265, 0.87], [0.3, 0.86], [0.315, 0.84], [0.315, 0.86]];
+// On a phone the picture has a shade under the words: so many px it begins before them and ends after, and so deep it is. It is drawn in the picture
+// itself: as a layer of the page over it an iPhone's screen showed where the layers end, as fine edges across the window.
+const SHADE = 70, DEEP = 0.7;
+const BEGINS = 0.02; // (the first screen has only its own words until one scrolls)
+// In a wide window the four circuits come one after the other: from where to where the last words go meanwhile (their top), and where that
+// ends (from there on all four have their light again, and stay a while before the light page comes)
+const FOUR = [0.96, 0.54, 0.46]; // (all of them before the heading goes: EDGE)
+// The camera goes on evenly all of the way, or the page would feel as if it caught and let go. Only these places hold it: it is closest to
+// the target (2) when so much of the way from the question to the atlas is done; it has the whole atlas in view when that is there; it is
+// where the circuits' pictures were taken from (REST) when those begin, and from there on only comes closer, until the page takes the picture
+// along (END).
+const CLOSEST = { phone: 0.35, wide: 0.2 }, VIEWS = { phone: 2.8, wide: 2.62 }, BACK_AT = 0.64; // (beside the words it is back before all of the atlas is traced: its first line)
+const MOST = [2.3e6, 5e6]; // device pixels that the picture has at most, on a phone and in a wide window: more of them are not seen, but cost
+// How much of its height the picture takes to end at the window's foot. It has to end softly there: Safari's bar floats over the page,
+// which goes on under it, but whatever stays in the window it cuts off above it, and shows the page's black in its place.
+const FOOT = 0.09;
+// The pen: it sets down when the first row of its line is well in the window (its top, of the window's height), so that no stroke of it is
+// missed, is done while the question over it is still whole, and is never faster than a whole line in so many seconds, so that one sees it write also after a quick flick
+const PEN = { phone: [0.71, 0.58], wide: [0.72, 0.5], least: 0.5 };
+// where the circuits' names point to, in the measure of data/story_circuits.json (from the middle of the view); and how near to each
+// the next words may come until it makes room for them (px)
+const MARKS = [[-0.2, -0.355], [-0.17, 0.3], [0.165, 0.3], [-0.155, -0.29]], ROOM = 42;
 const UNIT = 92.35; // mm to 1 of it
 
 // (the stills are not shown, and so not fetched, before it is known that they are needed)
@@ -35,18 +65,19 @@ const keepStills = frames => {
   return () => frames.forEach(frame => frame.classList.remove('is-still'));
 };
 
-// `write`: draws the question's second line, 0 to 1 (assets/js/home-story.js)
-export function startJourney(story, write) {
+export function startJourney(story) {
   const act = story.querySelector('.story-act--first');
   const question = story.querySelector('.story-step--question');
   const legend = story.querySelector('[data-story-legend]');
   const cue = story.querySelector('.story-descend');
   const frames = [...story.querySelectorAll('[data-story-shot]')], first = frames[0];
-  if (!window.WebGL2RenderingContext || navigator.connection?.saveData || !act || !question || !legend || !first) return keepStills(frames);
+  if (!window.WebGL2RenderingContext || !CSS.supports('(height: 1lvh) and selector(&)') || navigator.connection?.saveData || !act || !question || !legend || !first) return keepStills(frames);
 
-  const header = document.querySelector('.site-header'), low = matchMedia('(orientation: landscape) and (max-height: 540px)');
-  const steps = [...act.querySelectorAll('.story-step')].slice(1), last = steps.at(-1);
-  const line = question.querySelector('.story-step__tagline'), rest = [...question.querySelectorAll('.story-step__text, .home-links')];
+  // In a low window and in a wide one the picture stands beside the words, and not under them.
+  const header = document.querySelector('.site-header'), low = matchMedia('(orientation: landscape) and (max-height: 540px)'), wide = matchMedia('(min-width: 900px) and (min-height: 541px)');
+  const beside = () => low.matches || wide.matches, mouse = matchMedia('(hover: hover) and (pointer: fine)');
+  const steps = [...act.querySelectorAll('.story-step')].slice(1), last = steps.at(-1), opening = act.querySelector('.story-step--opening');
+  const line = question.querySelector('.story-step__tagline'), write = hand(line), rest = [...question.querySelectorAll('.story-step__text, .home-links')];
   const buttons = [...legend.querySelectorAll('button')], labels = [...legend.children];
   story.classList.add('has-shot');
 
@@ -59,27 +90,32 @@ export function startJourney(story, write) {
   asks.replaceChildren(asked.slice(0, from), spot);
   const names = story.querySelector('.story-names');
 
+  const words = [opening, ...steps].map(createWords);
+
   // The picture's place; over it, in the last chapter, the names of the circuits. And a picture's source comes after the words.
   const stage = document.createElement('div');
   stage.className = 'story-stage';
   act.prepend(stage);
   const home = legend.parentElement;
-  legend.classList.add('is-on-stage');
   last.prepend(legend);
   const media = steps.map(step => step.querySelector('.story-media--live')).filter(Boolean);
-  for (const one of media) {
-    one.parentElement.append(one);
-    one.setAttribute('aria-label', (one.querySelector('.story-narrow') ?? one.querySelector('img')).alt); // (what the still would say)
-  }
+  for (const one of media) one.setAttribute('aria-label', one.querySelector('img').alt); // (what the still would say)
+  // (in a wide window at the end of the line of links)
+  const ends = media.map(() => document.createElement('li'));
+  const cite = () => media.forEach((one, i) => {
+    const step = one.closest('.story-step'), end = ends[i];
+    if (wide.matches) { end.append(one); step.querySelector('.home-links').append(end); } else { step.append(one); end.remove(); }
+  });
+  cite();
 
-  const urls = JSON.parse(story.dataset.liveScene), circuits = JSON.parse(story.dataset.liveView);
-  let canvas, scene, tries = 0;
-  let stopped = false, running = 0, seen = true, reads = false;
-  let then = 0, clock = 0, moved = 0, at, light = 1, width = 0, height = 0, bar = 0, rise = 0, aside = 0;
-  let now = null, speed = [0, 0, 0]; // how far the story is, how far the camera, and where the middle of the picture is (measure: marks); and how fast each goes on
-  let blocks = [], marks = [], row = 0, pen = 0, drawn = -1;
+  const urls = JSON.parse(story.dataset.storyScene), circuits = JSON.parse(story.dataset.storyView);
+  let canvas, scene, drop, tries = 0;
+  let stopped = false, running = 0, seen = true, writes = false;
+  let then = 0, clock = 0, moved = 0, at, light = 1, width = 0, height = 0, bar = 0, rise = 0, aside = 0, page = 0, foot = 0, start;
+  let now = null, speed = [0, 0, 0, 0]; // how far the story is, how far the camera, where the middle of the picture is and how large it is (measure); and how fast each goes on
+  let blocks = [], place, row = 0, pen = 0, drawn = -1, points = [0, 0], lean = [0, 0]; // (`lean`: the camera's, to where the mouse is)
   let ratio = 3, detail = 1, slow = 0;
-  const traced = {}, grown = labels.map(() => 0), bright = labels.map(() => 1), written = new Map();
+  const traced = {}, grown = labels.map(() => 0), bright = labels.map(() => 1), named = labels.map(() => 0), written = new Map();
   const set = (node, name, value) => {
     const key = written.get(node) ?? written.set(node, {}).get(node);
     if (key[name] !== value) node.style.setProperty(name, key[name] = value);
@@ -90,44 +126,70 @@ export function startJourney(story, write) {
     height = stage.offsetHeight;
     bar = header.offsetHeight;
     rise = act.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(stage).marginTop); // px: how far the picture comes up with the page
+    foot = act.getBoundingClientRect().bottom + scrollY;
     row = line.getBoundingClientRect().top + scrollY;
-    // (in a low window the picture stands beside the words, where the first one's still is)
-    const box = first.getBoundingClientRect();
-    aside = low.matches ? box.left + box.width / 2 - width / 2 : 0;
+    // (beside the words it is where the first one's still is)
+    const box = first.getBoundingClientRect(), side = beside();
+    // (that has the same proportions as render_stills.mjs gives it: 810 of its 1710 px are 120 mm)
+    const still = first.querySelector('img').getBoundingClientRect();
+    start = [still.width * 810 / 1710 / 120, still.left + still.width / 2 - width / 2, still.top + still.height / 2 - box.top - (height + bar) / 2];
+    page = opening.offsetWidth;
+    aside = wide.matches ? 0.225 * width : low.matches ? box.left + box.width / 2 - width / 2 : 0;
     // where each chapter's words are on the page
     blocks = steps.map(step => {
       const parts = [...step.querySelectorAll('h2, .story-step__tagline, .story-step__text, .home-links')].map(el => el.getBoundingClientRect());
       return [Math.min(...parts.map(r => r.top)) + scrollY, Math.max(...parts.map(r => r.bottom)) + scrollY];
     });
-    // where on the page the story is how far: [px, q, p, where the middle of the picture is]
-    const middle = 0.5 + bar / height / 2, [high, down] = low.matches ? [middle, middle] : HIGH;
-    marks = [[0, 0, 0, low.matches ? middle : 0.43]];
-    blocks.forEach(([top, bottom], i) => {
-      const k = i + 1, comes = top - COMES * height, goes = bottom - GOES * height;
-      if (k === 1) marks.push([top - 0.46 * height, 0.86, 0.84, low.matches ? middle : 0.43], [goes, 1.1, 1.14, low.matches ? middle : 0.44]);
-      else if (k === 4) marks.push([comes, 4, 3.92, high], [bottom - 0.58 * height, 4.08, 4.12, down], [bottom - 0.14 * height, 4.52, 4.44, mix(down, high, 0.5)]);
-      else if (k === 5) marks.push([comes, 5, 4.86, high], [Math.max(comes + 1, blocks.at(-1)[1] - 0.5 * height), 5.2, 5.3, high]);
-      else marks.push([comes, k, k - 0.08, high], [goes, k + 0.05, k + 0.16, down]);
+    for (const one of words) one.measure();
+    // where on the page the story is how far: [px, q]
+    const middle = 0.5 + bar / height / 2, marks = [[0, 0]], lays = [[0, ...(side ? [middle, 1] : FREE[0])]];
+    const kind = wide.matches ? 'wide' : 'phone', when = (k, first) => blocks[k - 1][0] - first * height; // (where on the page the k-th words' first line is there)
+    marks.push([when(1, 0.48), 0.86], [when(2, STARTS[kind]), 1.12], [when(2, 0.64), 2]);
+    for (const k of [3, 4]) marks.push([when(k, STARTS[kind]), k - 0.95], [when(k, WHOLE[kind][k - 3]), k]);
+    marks.push([when(4, SITE[kind][0]), 4.08], [when(4, SITE[kind][1]), 4.52]);
+    if (wide.matches) marks.push([when(5, FOUR[0]), 5], [when(5, FOUR[1]), 5.17], [when(5, FOUR[2]), 5.2]);
+    else marks.push([when(5, STARTS.phone), 4.55], [when(5, WHOLE.phone[2]), 5], [blocks[4][1] - LEAVES * height, 5.2]);
+    if (!side) blocks.forEach(([top, bottom], i) => {
+      lays.push([top - PUSHES * height, ...FREE[i]], [top - (EDGE.phone + 0.05) * height, ...OVER[i]], [bottom - LEAVES * height, ...OVER[i]], [bottom - RETURNS * height, ...FREE[i + 1]]);
     });
-    // (the names stand where the circuits end, when the camera has come to rest)
-    const { zoom, across } = picture(5, 5, 0), mm = wide(zoom) / across;
-    labels.forEach((label, k) => {
-      set(label, '--mx', `${(width / 2 + aside + MARKS[k][0] * UNIT * mm).toFixed(1)}px`);
-      set(label, '--my', `${(high * height - MARKS[k][1] * UNIT * mm).toFixed(1)}px`);
-    });
+    if (side) lays.push([1, middle, 1]);
+    for (const list of [marks, lays]) list.forEach((mark, i) => { if (i) mark[0] = Math.max(mark[0], list[i - 1][0] + 1); });
+    // and where the camera is then: at each place it has shown so much of all that passes on its way
+    const shows = pass(broad), upTo = p => shows.find(one => one[1] >= p - 1e-6)[0];
+    const close = mix(when(2, 0.64), when(3, STARTS[kind]), CLOSEST[kind]), whole = when(3, wide.matches ? BACK_AT : WHOLE.phone[0]), rests = when(5, STARTS[kind]);
+    const story = straight(marks), lay = curve(lays), shown = curve([[0, 0], [close, upTo(2)], [whole, upTo(VIEWS[kind])], [rests, upTo(REST)], [act.getBoundingClientRect().bottom + scrollY - height, upTo(END)]]);
+    place = y => {
+      const [q] = story(y), [sum] = shown(y), n = Math.max(1, shows.findIndex(one => one[0] >= sum)), [a, b] = [shows[n - 1], shows[n]];
+      return [q, mix(a[1], b[1], clamp((sum - a[0]) / (b[0] - a[0]))), ...lay(clamp(y, 0, lays.at(-1)[0]))];
+    };
     wake();
   }
-  // how wide the picture is (px): as the window, and larger as through a longer lens, but not too high for it
-  const wide = zoom => (low.matches ? Math.min(1.2 * zoom, 1.4) * height : Math.min(width * zoom, 0.75 * height));
-  const place = y => {
-    const i = marks.findIndex(([mark]) => y < mark), n = i < 0 ? marks.length - 2 : Math.max(0, i - 1);
-    const [a, ...now] = marks[n], [b, ...next] = marks[n + 1], t = clamp((y - a) / Math.max(1, b - a));
-    return now.map((v, k) => mix(v, next[k], t));
+  // how wide the picture is (px): the first one as the window, if that is not too high for it, and from then on so that it fills the
+  // window's height, of whatever shape that is (0.517: a phone's)
+  const broad = (zoom, p) => {
+    if (low.matches) return Math.min(1.2 * zoom, 1.4) * height;
+    if (wide.matches) { const now = camera(p, 0); return frame(p)[0] * now.across * zoom / now.zoom; }
+    return zoom * mix(Math.min(width, 0.75 * height), mix(0.517, 0.455, ramp(p, 2.3, 3.6)) * height, ramp(p, 0, 1));
   };
-  const covered = y => Math.max(...blocks.map(([top, bottom], i) => {
-    const [comes, dark, gets, light] = DARK[i];
-    return (1 - ramp((top - y) / height, dark, comes)) * ramp((bottom - y) / height, light, gets);
-  }));
+  // In a wide window: how large it is (px to the mm), and how far beside the middle of the window and under that of what the header leaves free. The
+  // first one is where its still is. Then the camera goes close to the target, and the picture fills the window. And from the atlas on all that there
+  // is to see has room between the words and the page's margin, and as much at its top as at its foot.
+  const frame = p => {
+    const { across, zoom } = camera(p, 0), high = Math.min(height, 0.82 * width), near = 0.54 * high * zoom * (1 + 0.14 * ramp(p, 1.1, 1.85)) / across;
+    const [left, right, up, down] = reaches(Math.max(2.6, p)), edge = (width - page) / 2, from = edge + 0.375 * page, to = width - 0.6 * edge, free = height - bar;
+    const whole = Math.min((to - from) / (left + right), 0.88 * free / (up + down)) * (1 + 0.04 * ramp(p, REST, END)), first = 1 - ramp(p, 0, 1), then = ramp(p, 1.9, 2.3);
+    const at = [(from + to - width) / 2 + (left - right) / 2 * whole, (up - down) / 2 * whole];
+    return [Math.exp(mix(mix(Math.log(near), Math.log(start[0]), first), Math.log(whole), then)), ...[0, 1].map(k => mix(mix(k ? 0 : aside, start[k + 1], first), at[k], then))];
+  };
+  // the names stand where the circuits end, and go with them
+  const point = (p, high, size) => {
+    const { zoom, across } = picture(5, p, 0), mm = size * broad(zoom, p) / across, [, x, y] = wide.matches ? frame(p) : [0, aside, 0];
+    labels.forEach((label, k) => {
+      set(label, '--mx', `${(width / 2 + x + MARKS[k][0] * UNIT * mm).toFixed(1)}px`);
+      named[k] = high * height + y - MARKS[k][1] * UNIT * mm;
+      set(label, '--my', `${named[k].toFixed(1)}px`);
+    });
+  };
 
   // the question's second line as far as that, and what comes after it
   function draw(far) {
@@ -135,30 +197,59 @@ export function startJourney(story, write) {
     if (Math.abs(pen - drawn) > (pen % 1 ? 1e-4 : 0)) write(drawn = pen);
     for (const node of rest) set(node, '--t2', ramp(pen, 0.45, 0.9).toFixed(2));
   }
+  // the words; and on a phone the shade in the picture under them, which is as high as what is still there of them. `room`: how far
+  // down the picture has the window for itself, of its height
+  let room = 1, shades = [];
+  function read(y) {
+    const side = beside(), kind = side ? 'wide' : 'phone', edge = EDGE[kind];
+    words.forEach((one, i) => one.draw(y, height, i ? edge : (bar - 6) / height, i || side ? kind : 'first'));
+    steps[0].classList.toggle('is-early', y < BEGINS * height);
+    room = 1;
+    shades = [];
+    const roof = Math.min(Math.max(0, rise - y), foot - y - height); // (where the picture begins in the window)
+    blocks.forEach(([top, bottom], i) => {
+      const [from, to] = [(top - y) / height, (bottom - y) / height];
+      steps[i].classList.toggle('is-away', to < edge);
+      steps[i].classList.toggle('is-gone', to < edge - 0.12);
+      // (the last words push the names away before they lie on them, and none comes back after them)
+      room = Math.min(room, from > edge ? from : i < blocks.length - 1 ? Math.max(edge, edge + (edge - to) * 2.2) : edge - 0.06);
+      if (side || from > 1.2 || to <= edge) return;
+      const still = words[i + 1].still(y, height), first = from < edge ? mix(edge, from, still) : from; // (the question's sentence stays longer)
+      shades.push([first * height - SHADE - roof, to * height + SHADE - roof, DEEP * clamp((to - edge) / 0.12)]);
+    });
+  }
   const towards = (from, to, most) => from + clamp(to - from, -most, most);
 
   function paint(time) {
     running = 0;
     if (!seen || stopped || document.hidden) { then = 0; return; }
-    // (at rest every other frame will do: what lives in the picture is slow, and the phone stays cool)
-    if (then && time - moved > 2500 && time - then < 25) { running = requestAnimationFrame(paint); return; }
-    const passed = then ? Math.min(0.1, (time - then) / 1000) : 0, y = Math.max(-60, scrollY);
+    // (at rest every other frame will do, and after a while one in four: what lives in the picture is slow, and the machine stays cool)
+    const rests = time - moved;
+    if (then && rests > 2500 && time - then < (rests > 12000 ? 58 : 25)) { running = requestAnimationFrame(paint); return; }
+    const passed = then ? clamp((time - then) / 1000, 0, 0.1) : 0, y = Math.max(-60, scrollY);
     then = time;
     clock += passed;
     at = at === undefined || Math.abs(y - at) < 0.3 || Math.abs(y - at) > 1.6 * height ? y : at + (y - at) * (1 - Math.exp(-passed / 0.08));
+    read(y);
     set(cue, '--w', (1 - clamp(at / 60)).toFixed(2));
-    // A phone that cannot keep up gets a softer picture, not a slower one. (Low Power Mode draws every other frame whatever the page
-    // does: that is not a reason.)
-    if (passed && scene) slow = passed > 0.045 ? slow + 1 : Math.max(0, slow - 0.25);
-    if (slow > 14 && detail > 0.5) { ratio = Math.max(1.5, ratio - 0.5); detail -= 0.2; slow = 0; }
-    if (reads) draw(towards(pen, clamp((PEN.from - (row - at) / height) / (PEN.from - PEN.to)), passed / PEN.least));
+    // Whoever cannot keep up gets a softer picture, not a slower one. (Low Power Mode draws every other frame whatever the page
+    // does: that is not a reason. Nor is a rest.)
+    if (passed && scene && rests < 2000) slow = passed > (wide.matches ? 0.036 : 0.045) ? slow + 1 : Math.max(0, slow - 0.25);
+    if (slow > 14 && detail > 0.5) { ratio = wide.matches ? Math.max(1, Math.min(2, ratio) - 0.5) : Math.max(1.5, ratio - 0.5); detail -= 0.2; slow = 0; }
+    const [sets, done] = PEN[beside() ? 'wide' : 'phone'];
+    if (writes) draw(towards(pen, clamp((sets - (row - at) / height) / (sets - done)), passed / PEN.least));
     if (scene?.lost) lose();
     if (scene) {
       const want = place(y), late = now ? Math.abs(want[0] - now[0]) : 0, begins = !now || late > FARTHEST, most = FASTEST * (1 + 3 * Math.max(0, late - BEHIND));
       if (now && begins) light = 0;
       speed = want.map((to, k) => (begins ? 0 : mix(clamp((to - now[k]) / LAG, -most, most), speed[k], Math.exp(-passed / SOFT))));
       now = begins ? want : now.map((v, k) => v + speed[k] * passed);
-      const [q, p, high] = now, state = picture(q, p, clock);
+      lean = lean.map((v, k) => v + (points[k] - v) * (1 - Math.exp(-passed / 0.35)));
+      const roof = clamp(bar - Math.max(0, rise - y), 0, bar); // (as much of it as the header covers)
+      const [q, p, high, size] = now;
+      if (q > 4.5) point(p, high, size);
+      const [, beyond, below] = wide.matches ? frame(p) : [0, aside, 0];
+      const state = picture(q, p, clock, { beside: wide.matches, lean });
       // (each is traced when the one before it is there, and the faster the more of those after it are due already)
       let before = 1, due = Object.keys(TRACES).reduce((sum, name) => sum + state[name].trace, state.circuits.reduce((sum, { grown }) => sum + Math.min(1, grown), 0) / 4);
       const trace = (from, to, least) => (begins ? to : towards(from, before > 0.9 ? to : Math.min(from, to), passed * (to < from ? 1.25 : (1 + 2.2 * due) / least)));
@@ -167,19 +258,19 @@ export function startJourney(story, write) {
         state[name].trace = before = traced[name] = trace(traced[name], state[name].trace, least);
       }
       due = 0;
-      const chosen = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+      const under = mouse.matches ? buttons.findIndex(button => button.matches(':hover')) : -1, chosen = under < 0 ? buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true') : under;
       state.circuits.forEach((circuit, k) => {
-        circuit.grown = grown[k] = trace(grown[k], circuit.grown, SPLITS);
+        circuit.grown = grown[k] = trace(grown[k], circuit.grown, SPLITS[wide.matches ? 'wide' : 'phone']);
         bright[k] += ((chosen < 0 || chosen === k ? 1 : 0.16) - bright[k]) * (1 - Math.exp(-passed / 0.12));
         circuit.light *= bright[k];
-        const there = grown[k] > 0.8 && y < blocks.at(-1)[0] - 0.62 * height;
+        // (each name comes with its circuit, as soon as the trace has got to where it points)
+        const there = grown[k] > (wide.matches ? 0.3 : 0.5) && (beside() || named[k] + ROOM / 2 < room * height);
         if (labels[k].hidden === there) labels[k].hidden = !there;
       });
-      if (q > 4.5) set(legend, 'translate', `0 ${low.matches ? 0 : ((high - HIGH[0]) * height).toFixed(1)}px`); // (the names go with the picture)
       settle(state);
-      light += (1 - (low.matches ? 0 : DARKER * covered(y)) - light) * (passed ? 1 - Math.exp(-passed / DIMS) : 1);
+      light += (1 - light) * (passed ? 1 - Math.exp(-passed / BACK) : 1);
       set(canvas, '--lit', light.toFixed(3));
-      scene.draw({ ...state, width, height, detail, ratio: Math.min(ratio, devicePixelRatio || 1, Math.sqrt(MOST / width / height)), wide: wide(state.zoom), shift: [aside, (high - 0.5) * height], top: bar + 40, floor: Math.max(0, rise - y) + height - innerHeight, foot: 0.13 * height });
+      scene.draw({ ...state, shades, width, height, detail, ratio: Math.min(ratio, Math.max(wide.matches ? 2 : 1, devicePixelRatio || 1), Math.sqrt(MOST[+wide.matches] / width / height)), wide: size * broad(state.zoom, p), shift: [beyond, (high - 0.5) * height + below], roof, top: Math.max(bar + 40, roof + 64), floor: Math.max(0, rise - y) + height - innerHeight, foot: wide.matches ? 0 : FOOT * height });
       set(spot, '--on', (q < 3 ? state.on : 0).toFixed(2));
       if (names) set(names, '--on', (q > 3 ? state.on : 0).toFixed(2));
     }
@@ -215,7 +306,9 @@ export function startJourney(story, write) {
         preload(urls);
       }
     } catch (error) {
-      if (!scene) keepStills(frames);
+      if (scene || stopped) return;
+      stop(); // (nothing can be drawn: the page is as it is without the live picture, with the stills)
+      drop = keepStills(frames);
     }
   }
 
@@ -227,8 +320,8 @@ export function startJourney(story, write) {
   }, { rootMargin: '30px 0px' });
   // (once the question has gone by, its line is there, also for who comes back to it)
   const reading = new IntersectionObserver(([entry]) => {
-    if (!reads || !entry.isIntersecting) draw(entry.boundingClientRect.top < 0 ? 1 : 0);
-    reads = entry.isIntersecting;
+    if (!writes || !entry.isIntersecting) draw(entry.boundingClientRect.top < 0 ? 1 : 0);
+    writes = entry.isIntersecting;
     wake();
   });
   here.observe(act);
@@ -238,10 +331,18 @@ export function startJourney(story, write) {
   for (const step of act.querySelectorAll('.story-step')) layout.observe(step);
   const woken = () => { then = 0; wake(); };
   const scrolled = () => { moved = performance.now(); wake(); };
-  const descend = () => scrollTo({ top: blocks[0][0] - 0.66 * height, behavior: 'smooth' });
+  // (a mouse turns the picture a little, as if one leaned to that side to look)
+  const pointed = event => {
+    if (event.pointerType !== 'mouse') return;
+    points = [event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1];
+    scrolled();
+  };
+  const descend = () => scrollTo({ top: blocks[0][0] - (wide.matches ? 0.44 : 0.6) * height, behavior: 'smooth' });
   document.addEventListener('visibilitychange', woken);
   addEventListener('scroll', scrolled, { passive: true });
+  addEventListener('pointermove', pointed, { passive: true });
   addEventListener('resize', measure);
+  wide.addEventListener('change', cite);
   cue.addEventListener('click', descend);
   measure();
   labels.forEach(label => { label.hidden = true; });
@@ -252,24 +353,30 @@ export function startJourney(story, write) {
     cover.addEventListener('error', done, { once: true });
   })).then(make);
 
-  return () => {
+  function stop() {
+    if (stopped) return;
     stopped = true;
     cancelAnimationFrame(running);
     for (const observer of [here, reading, layout]) observer.disconnect();
     document.removeEventListener('visibilitychange', woken);
     removeEventListener('scroll', scrolled);
+    removeEventListener('pointermove', pointed);
     removeEventListener('resize', measure);
+    wide.removeEventListener('change', cite);
     cue.removeEventListener('click', descend);
     asks.textContent = asked;
     write(1);
     scene?.close();
     stage.remove();
-    legend.classList.remove('is-on-stage');
     home.append(legend);
-    for (const one of media) { one.removeAttribute('aria-label'); one.parentElement.prepend(one); }
+    for (const one of media) { one.removeAttribute('aria-label'); one.closest('.story-step').prepend(one); }
+    for (const end of ends) end.remove();
     labels.forEach(label => { label.hidden = false; });
     first.classList.remove('is-drawn');
+    for (const step of steps) step.classList.remove('is-away', 'is-gone', 'is-early');
+    for (const one of words) one.stop();
     for (const [node, props] of written) for (const name of Object.keys(props)) node.style.removeProperty(name);
     story.classList.remove('has-shot');
-  };
+  }
+  return () => { stop(); drop?.(); };
 }

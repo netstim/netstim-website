@@ -6,7 +6,7 @@
                    4 the journal covers as a strip that scrolls sideways, 5 news beside the book,
                    6 community, 7 funders;
          story     the opening, research, the covers, the book, the news, the podcast and the people are one
-                   scrollable story instead (layouts/_partials/home-story.html); community and funders follow.
+                   scrollable story instead (layouts/_partials/home-story.html), with the funders in it; community follows.
        The covers and community sit on the soft gray band, so white and gray alternate down the page. */ -}}
 {{ $p := .page.Params }}
 {{ $story := eq .view "story" }}
@@ -183,37 +183,8 @@
   </section>
   {{ end }}{{ end }}
 
-  {{ with $p.funding }}
-  {{- /* Funders, centered and quiet: a small line, the current funders' logos, a second small line and the
-         past funders' logos smaller and lighter. No boxes. Every logo is drawn in one tone (gray)
-         and takes its own colors under the pointer or keyboard focus. `width` in the front
-         matter is a logo's width on screen in px, set per logo so that heavy and light marks carry the same
-         optical weight; `shaded: true` keeps a filled seal in its own shades of gray; `name` is set beside
-         a logo that does not spell the name out. Use the funder's own file; never draw a logo. */ -}}
-  <section class="home-section home-funding" aria-labelledby="funding-h">
-    <div class="wrap">
-      <h2 class="funders__label" id="funding-h">{{ .title }}</h2>
-      <ul class="funders{{ if eq (len .current) 2 }} funders--pair{{ end }}">
-        {{ range .current }}
-        <li><a class="funder{{ if .shaded }} funder--shaded{{ end }}" href="{{ .url }}" rel="noopener"{{ if and .src (not .name) }} title="{{ .alt }}"{{ end }}>
-          {{- if .src }}<span class="funder__logo">{{ partial "picture.html" (dict "src" .src "alt" (cond (not .name) .alt "") "width" .width "sizes" (printf "%dpx" (int .width)) "original" .original) }}</span>{{ end -}}
-          {{- with .name }}<span class="funder__name">{{ . }}</span>{{ end -}}
-        </a></li>
-        {{ end }}
-      </ul>
-      {{ with .past }}
-      <h3 class="funders__label" id="funding-past-h">{{ $p.funding.past_title }}</h3>
-      <ul class="funders funders--past" aria-labelledby="funding-past-h">
-        {{ range . }}
-        <li><a class="funder{{ if .shaded }} funder--shaded{{ end }}" href="{{ .url }}" rel="noopener"{{ if .src }} title="{{ .alt }}"{{ end }}>
-          {{- if .src }}<span class="funder__logo">{{ partial "picture.html" (dict "src" .src "alt" .alt "width" .width "sizes" (printf "%dpx" (int .width)) "original" .original) }}</span>{{ else }}<span class="funder__name">{{ .name }}</span>{{ end -}}
-        </a></li>
-        {{ end }}
-      </ul>
-      {{ end }}
-    </div>
-  </section>
-  {{ end }}
+  {{- /* (in the story the funders come before the people: home-story.html) */ -}}
+  {{ if not $story }}{{ with $p.funding }}{{ partial "home-funding.html" . }}{{ end }}{{ end }}
 </main>
 {{ if $p.covers }}
   {{ $covers := resources.Get "js/home-covers.js" | js.Build (dict "targetPath" "js/home-covers.js" "minify" true) | fingerprint }}
