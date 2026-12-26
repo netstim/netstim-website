@@ -14,7 +14,6 @@
 #   now_at:       alumni only: where they work now (only confirmed facts)
 #   page:         only for a person with a page of their own
 #
-# TODO(netstim): portraits for Frauke Raaff and Michael Ferres.
 
 - name: Andreas Horn
   role: Director
@@ -61,8 +60,7 @@
 - name: Ilkem Aysu Sahin
   role: Postdoctoral researcher
   status: current
-  photo: 5ef9e316d435-sahin_ilkem_aysu_06039h-1365x2048.jpg
-  photo_credit: Michael Wodak/MedizinFotoKöln
+  photo: portrait-ilkem-aysu-sahin.jpg
   links:
     orcid: https://orcid.org/0009-0005-9951-374X
     researchgate: https://www.researchgate.net/profile/Ilkem-Sahin?ev=hdr_xprf
@@ -115,6 +113,7 @@
 - name: Michael Ferres
   role: PhD student
   status: current
+  photo: portrait-michael-ferres.jpg
   bio: |
     Michael joined Netstim in 2026 as a PhD student parallel to his training as a children’s psychotherapist at the UKK. He completed his master’s degree in psychology at the University of Bonn under Benjamin Selaskowski and joined his project to continue working on connectivity analyses in the context of TMS intervention.
 
@@ -146,6 +145,7 @@
 - name: Frauke Raaff
   role: Administrative executive
   status: current
+  photo: portrait-frauke-raaff.jpg
   links:
     linkedin: https://de.linkedin.com/in/frauke-raaff-8882a6226
   bio: |
