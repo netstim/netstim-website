@@ -1069,7 +1069,15 @@ try {
         await desk.setViewportSize({width: 1280, height: 800});
         await desk.evaluate(() => scrollTo(0, 0));
       }
-      // Research on a desktop
+      // Every inner page's title stands at one place, at the left edge and at one height, whatever comes over or beside it
+      const titles = [];
+      for (const route of ['research/', 'research/deep-brain-stimulation/', 'research/lead-dbs/', 'resources/', 'publications/', 'publications/talks/', 'book/', 'people/', 'people/andreas-horn/', 'news/', 'community/', 'stimu-latte/', 'jobs/', 'imprint/']) {
+        await desk.goto(at(route));
+        titles.push(await desk.locator('main h1').evaluate(h1 => { const box = h1.getBoundingClientRect(); return [Math.round(box.left), Math.round(box.top / 4)].join(); }));
+      }
+      assert.equal(new Set(titles).size, 1, `The titles should stand at one place: ${titles.join(' ')}`);
+      // Research on a desktop: every text starts on the line of the page title and every plate on that of the seventh column, all of one size; they
+      // stay inside the page's column, and no plate lies over its own text
       await desk.goto(at('research/'));
       const areas = await desk.locator('.theme').evaluateAll(list => list.map(theme => Object.fromEntries(['frame', 'title', 'lede'].map(part => {
         const box = theme.querySelector(`.theme__${part}`).getBoundingClientRect();
@@ -1084,7 +1092,7 @@ try {
       assert(parts.every(([left, right]) => left >= pageLeft && right <= pageRight));
       const starts = new Set(parts.map(([left]) => left));
       assert(starts.size === 2 && starts.has(titleLeft));
-      assert(new Set(areas.map(({frame}) => frame[1] - frame[0])).size >= 2);
+      assert.equal(new Set(areas.map(({frame}) => frame[1] - frame[0])).size, 1);
       const apart = (a, b) => a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a[2];
       assert(areas.every(({frame, title, lede}) => apart(frame, title) && apart(frame, lede)));
       assert(areas[0].title[0] === titleLeft && areas[0].lede[0] === titleLeft);

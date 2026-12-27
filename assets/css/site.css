@@ -21,12 +21,13 @@ dialog {
 dialog::backdrop { background: rgb(12 16 19 / .32); }
 .dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .dialog-top h2 { font-size: 22px; }
-/* plain text action (an underlined link with an arrow) */
+/* plain text action: the arrow says that it is a link; the line comes under the pointer (without an arrow the line stays) */
 .text-action {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); font-size: 15px; font-weight: 500;
   text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--brand) 60%, transparent); text-underline-offset: 5px;
 }
 .text-action svg { width: 16px; height: 16px; }
+.text-action:has(svg):not(:hover, :focus-visible) { text-decoration-color: transparent; }
 @media (hover: hover) {
   .text-action:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 }

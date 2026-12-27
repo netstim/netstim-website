@@ -1,20 +1,18 @@
 {{- /* A subject page under Research (content/research--*.md, front matter `topic: true`).
-       1. Under the title and `lead`: one wide picture (`figure`: image, alt, caption; `drawing: true`
-          for a flat drawing on white: shown whole, blended into the gray frame). With `video` (an MP4 in assets/media/) the opening is a silent loop instead, and
-          `image` is its still: research-loop.html.
-       2. The text (the Markdown body). From 1024px each `## heading` stands in the left third under a
-          hairline, its text and pictures in the right two thirds; narrower, one column.
-       3. The same way: the key papers (`papers`: Zotero keys from data/publications.yaml) and the people
-          (`people`: names from data/people.yaml).
+       1. The text (the Markdown body): each `## heading` starts a row, its text at the left and its picture at the right; the first row
+          has the page's own picture (`figure`: image, alt, caption; `drawing: true` for a flat drawing on white: shown whole, blended into the
+          gray frame). With `video` (an MP4 in assets/media/) it is a silent loop instead, and `image` is its still: research-loop.html.
+       2. The key papers (`papers`: Zotero keys from data/publications.yaml) and the people (`people`: names from data/people.yaml).
+       `compact: true`: title, text and links beside the one picture, then the papers.
        Resource pages also show their parent hub in the breadcrumb. */ -}}
 {{ if .Params.compact }}
 {{ $ext := partial "icon.html" "external" }}
-<div class="wrap topic-compact">
+<div class="wrap topic-compact page-top">
   <div class="topic-compact__hero">
     <div class="topic-compact__text">
       {{ partial "breadcrumbs.html" . }}
       <h1>{{ .Title }}</h1>
-      {{ with .Params.lead }}<p class="topic-compact__lead">{{ . }}</p>{{ end }}
+      {{ with .Params.lead }}<p class="page-lead">{{ . }}</p>{{ end }}
       <div class="topic-compact__body">{{ partial "render.html" .Content }}</div>
       {{ with .Params.actions }}
       <div class="topic-compact__actions">
@@ -31,35 +29,37 @@
     {{ end }}
   </div>
   {{ with .Params.papers }}
-  <section class="topic-compact__papers" aria-labelledby="key-papers">
+  <section class="topic-compact__papers page-part" aria-labelledby="key-papers">
     <h2 id="key-papers">Key papers</h2>
     {{ partial "research-papers.html" . }}
   </section>
   {{ end }}
 </div>
 {{ else }}
-<div class="topic-reading">
-  {{ with .Params.figure }}
-  <figure class="topic-hero">
-    {{ if .video }}{{ partial "research-loop.html" . }}
-    {{ else }}<div class="topic-hero__frame{{ if .drawing }} topic-hero__frame--drawing{{ end }}">{{ partial "picture.html" (dict "src" .image "alt" (.alt | default "") "sizes" "(max-width: 720px) calc(100vw - 40px), 672px" "eager" true) }}</div>{{ end }}
-    {{ with .caption }}<figcaption>{{ partial "url.html" (. | markdownify) | safeHTML }}</figcaption>{{ end }}
-  </figure>
+<div class="wrap topic-body">
+  {{ range $i, $part := split (partial "render.html" .Content) "<h2" }}
+  <section class="topic-row{{ if $i }} page-part{{ end }}">
+    {{ if $i }}{{ printf "<h2%s" $part | safeHTML }}{{ else }}{{ $part | safeHTML }}
+    {{ with $.Params.figure }}
+    <figure class="topic-hero">
+      {{ if .video }}{{ partial "research-loop.html" . }}
+      {{ else }}<div class="topic-hero__frame{{ if .drawing }} topic-hero__frame--drawing{{ end }}">{{ partial "picture.html" (dict "src" .image "alt" (.alt | default "") "width" 1200 "sizes" "(max-width: 899px) calc(100vw - 40px), 628px" "eager" true) }}</div>{{ end }}
+      {{ with .caption }}<figcaption>{{ partial "url.html" (. | markdownify) | safeHTML }}</figcaption>{{ end }}
+    </figure>
+    {{ end }}{{ end }}
+  </section>
   {{ end }}
-  <div class="topic-body">
-    {{ partial "render.html" .Content }}
-    {{ with .Params.papers }}
-    <section class="topic-refs" aria-labelledby="key-papers">
-      <h2 id="key-papers">Key papers</h2>
-      {{ partial "research-papers.html" . }}
-    </section>
-    {{ end }}
-    {{ with .Params.people }}
-    <section class="topic-refs" aria-labelledby="people">
-      <h2 id="people">People</h2>
-      {{ partial "research-people.html" . }}
-    </section>
-    {{ end }}
-  </div>
+  {{ with .Params.papers }}
+  <section class="topic-refs page-part" aria-labelledby="key-papers">
+    <h2 id="key-papers">Key papers</h2>
+    {{ partial "research-papers.html" . }}
+  </section>
+  {{ end }}
+  {{ with .Params.people }}
+  <section class="topic-refs page-part" aria-labelledby="people">
+    <h2 id="people">People</h2>
+    {{ partial "research-people.html" . }}
+  </section>
+  {{ end }}
 </div>
 {{ end }}

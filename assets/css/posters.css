@@ -40,8 +40,12 @@
   .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  .poster-card__plinth { padding: 12px; }
+  /* (three across, as the team: who made it stands in the dialog) */
+  .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 10px; }
+  .poster-card { gap: 2px; }
+  .poster-card__plinth img { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
+  .poster-card__who { display: none; }
+  .poster-card__title { font-size: 13px; line-height: 1.3; -webkit-line-clamp: 3; }
   .poster-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
   .poster-dialog[open] { display: block; padding: 68px 20px 40px; }
   .poster-dialog__poster { position: static; }

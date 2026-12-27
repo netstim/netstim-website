@@ -1,20 +1,18 @@
-/* Stimu-Latte (layouts/_partials/stimu-latte-page.html): calm hero above the fold (flyer beside title,
-   practical facts with Add-to-calendar and UKK Navi / Google Maps pills, mailing list CTA), followed by
-   a vertical timeline of Past sessions. */
+/* Stimu-Latte (layouts/_partials/stimu-latte-page.html): title,
+   practical facts with Add-to-calendar and UKK Navi / Google Maps pills, mailing list button at the left, the flyer at the right), followed by
+   a rail of past sessions. */
 .latte {
   --latte: #8a5a2b; --latte-soft: color-mix(in oklab, var(--latte) 9%, var(--surface));
-  width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; padding-block: clamp(32px, 5vw, 64px) var(--section);
+  width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; padding-bottom: var(--section);
 }
 .latte svg { flex: none; }
 
-.latte__hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
+.latte__hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
 .flyer { margin: 0; max-width: 400px; }
-.flyer__plinth { padding: 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--latte-soft); }
 .flyer a { display: block; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 16px 32px -16px rgb(0 0 0 / .35); transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
 .flyer img { display: block; width: 100%; height: auto; }
 
 .latte__intro { max-width: 38rem; }
-.latte__lead { margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.55; text-wrap: pretty; }
 
 .latte__facts { margin: 26px 0 0; border-top: 1px solid var(--line); }
 .latte__facts > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -40,9 +38,8 @@
 .latte__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; }
 .latte__cta .btn svg { width: 16px; height: 16px; }
 
-/* past sessions: understated alternating center-spine timeline (single-sided on narrow screens) */
-.past { margin-top: clamp(56px, 7vw, 88px); padding-top: 44px; border-top: 1px solid var(--line); }
-.past h2 { font-size: 20px; font-weight: 500; letter-spacing: -.015em; margin-bottom: 32px; }
+/* past sessions: a rail of dots, a year over its sessions, and beside them in a wide window */
+.past h2 { margin-bottom: 32px; }
 .timeline {
   position: relative; list-style: none; margin: 0; padding: 0;
 }
@@ -87,19 +84,24 @@
   .timeline__item--flyer:hover .timeline__flyer { text-decoration-color: var(--action); }
 }
 @media (min-width: 860px) {
-  .latte__hero { grid-template-columns: clamp(320px, 34vw, 400px) minmax(0, 1fr); gap: clamp(44px, 6vw, 88px); }
-  .flyer { max-width: none; }
-  .past h2 { text-align: center; margin-bottom: 40px; }
-  .timeline { max-width: 64rem; margin-inline: auto; }
-  .timeline::before { left: 50%; top: 24px; bottom: 24px; transform: translateX(-.5px); }
-  .timeline__year { padding: 32px 0 20px; text-align: center; }
-  .timeline__year:first-child { padding-top: 0; }
-  .timeline__year span { padding: 4px 12px; background: var(--bg); }
-  .timeline__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0 0 22px; }
-  .timeline__item::after { left: 50%; top: 7px; transform: translateX(-50%); }
-  .timeline__item--left .timeline__body { grid-column: 1; padding-right: 36px; text-align: right; }
-  .timeline__item--right .timeline__body { grid-column: 2; padding-left: 36px; text-align: left; }
-  .timeline__item + .timeline__item { margin-top: -8px; }
+  .latte__hero { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; }
+  .latte__intro { grid-column: 1 / span 6; }
+  .flyer { grid-column: 9 / -1; max-width: none; }
+  /* (the years at the left, the sessions in columns 4 to 12: as the news) */
+  .timeline::before { left: calc(25% + 10px); top: 14px; }
+  .timeline__item, .timeline__year { padding-left: calc(25% + 32px); }
+  .timeline__item::after { left: calc(25% + 7px); }
+  .timeline__year { height: 0; padding-block: 0; }
+  .timeline__year span { position: absolute; left: 0; top: -6px; font-size: 28px; font-weight: 450; }
+  .timeline__item + .timeline__year { margin-top: 14px; }
+  .timeline__body { max-width: 44rem; }
+}
+/* (on a phone the flyer comes right after the title and its sentence) */
+@media (max-width: 859px) {
+  .latte__hero { gap: 0; }
+  .latte__intro { display: contents; }
+  .latte__facts, .next, .latte__cta { order: 1; }
+  .flyer { width: min(100%, 340px); margin: 26px 0 6px; }
 }
 @media (max-width: 559px) {
   .latte__facts > div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 4px 12px; }

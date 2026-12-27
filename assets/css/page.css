@@ -1,31 +1,39 @@
-/* An inner page: its head on the page's own ground (breadcrumb, title, lead) and
-   its body on the 1280px canvas. Text-only pages read at a 672px measure; column layouts use the canvas. */
-.page-head { padding: 56px 0 0; }
-.page-head h1 { max-width: 22ch; }
-.page-lead { max-width: 40rem; margin-top: 20px; color: var(--muted); font-size: var(--t-lead); line-height: 1.45; letter-spacing: -.015em; }
-.page-also { max-width: 40rem; margin-top: 16px; color: var(--muted); font-size: var(--t-read); line-height: 1.5; }
+/* An inner page, told as the light half of Home is: its title large at the left edge, always at the same height, and its sentence in gray; then chapters,
+   each with its name in one size (h2), on the page's own ground and not on bands or tiles. Between two chapters stands a hairline with a short dark
+   beginning. In a wide window words stand at the left and what there is to see beside them. */
+.page-head, .page-top { padding: 56px 0 0; }
+.page-head h1 { max-width: 16ch; }
+.page-lead { max-width: 30em; margin-top: 18px; color: var(--muted); font-size: var(--t-lead); line-height: 1.42; letter-spacing: -.015em; text-wrap: pretty; }
+.page-also { max-width: 40rem; margin-top: 18px; color: var(--muted); font-size: var(--t-lead); line-height: 1.45; letter-spacing: -.015em; }
 .page-also a { color: var(--ink); text-decoration-color: var(--line-strong); }
-.breadcrumb ol { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 14px; color: var(--muted); }
+/* (the trail stands over the title and does not push it down) */
+.breadcrumb { margin-top: -46px; }
+.breadcrumb ol { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 14px; color: var(--muted); }
 .breadcrumb li + li::before { content: "/"; margin-right: 8px; opacity: .6; }
-.breadcrumb a { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; min-width: 44px; color: var(--muted); text-decoration: none; }
+.breadcrumb a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 44px; color: var(--muted); text-decoration: none; }
 .breadcrumb li:first-child a { justify-content: flex-start; }
 /* the trail names the parents only: the title right under it is the current page */
 .breadcrumb li:last-child { display: none; }
 .page-body { padding-block: 48px var(--section); }
 .page-body + .page-body { padding-top: 0; }
+/* a chapter after another */
+.page-part { position: relative; margin-top: var(--section); padding-top: calc(.62 * var(--section)); border-top: 1px solid var(--line); }
+.page-part::before { content: ""; position: absolute; top: -1px; left: 0; width: 18px; height: 1px; background: var(--ink); }
+.page-part > h2:first-child { margin-bottom: 24px; }
 @media (hover: hover) {
   .breadcrumb a:hover { color: var(--ink); }
 }
 @media (max-width: 639px) {
-  .page-head { padding-top: 28px; }
-  .breadcrumb ol { margin-bottom: 8px; font-size: 13px; }
+  .page-head, .page-top { padding-top: 34px; }
+  .page-lead, .page-also { margin-top: 14px; }
+  .breadcrumb { margin-top: -30px; }
+  .breadcrumb ol { margin-bottom: 0; font-size: 13px; }
   .breadcrumb a { min-height: 44px; }
   .breadcrumb ol { flex-wrap: nowrap; overflow: hidden; }
   .breadcrumb li { white-space: nowrap; }
   .page-head h1 { hyphens: auto; overflow-wrap: break-word; }
   .page-body { padding-top: 32px; }
 }
-/* a reading page (front matter article: true, and every post): the head over the centred reading column */
-.page-head--reading .wrap { width: min(100% - 2 * var(--gut), var(--measure)); }
-.page-head--reading h1 { max-width: none; font-size: clamp(32px, 2.2vw + 14px, 44px); line-height: 1.1; letter-spacing: -.03em; }
+/* a post: its title may be a whole sentence, and is smaller */
+.page-head--reading h1 { max-width: 20ch; font-size: clamp(32px, 2.6vw + 14px, 52px); line-height: 1.06; letter-spacing: -.036em; }
 .page-head__meta { margin: 0 0 12px; color: var(--muted); font-size: 15px; }

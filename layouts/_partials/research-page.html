@@ -8,12 +8,12 @@
 {{ else }}
 {{ $arrow := partial "icon.html" "arrow" }}
 {{ $external := partial "icon.html" "external" }}
-<div class="wrap resources-page">
+<div class="wrap resources-page page-top">
   <header class="resources-head">
     <div>
       {{ partial "breadcrumbs.html" . }}
       <h1>{{ .Title }}</h1>
-      {{ with .Params.lead }}<p class="resources-head__lead">{{ . }}</p>{{ end }}
+      {{ with .Params.lead }}<p class="page-lead">{{ . }}</p>{{ end }}
     </div>
     {{ with .Params.action }}<a class="btn resources-head__btn" href="{{ partial "url.html" .url }}" rel="noopener">{{ .label }} {{ $external }}</a>{{ end }}
   </header>
@@ -29,7 +29,7 @@
   </ul>
   {{ end }}
   {{ with .Params.links }}
-  <section class="resources-more" aria-labelledby="resources-more-h">
+  <section class="resources-more page-part" aria-labelledby="resources-more-h">
     <h2 id="resources-more-h">Documentation &amp; code</h2>
     <ul class="resources-list">
       {{ range . }}{{ $href := partial "url.html" .url }}{{ $ext := hasPrefix $href "http" }}

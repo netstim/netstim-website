@@ -20,7 +20,19 @@
   .family-videos .page-body > .columns:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 639px) {
-  .family-videos .page-body { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .family-videos .page-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* (after the first one rows: the still small at the left, the words beside it. The one that plays is as wide as the page) */
+  .family-videos .page-body > .columns:first-child { margin-bottom: 28px; }
+  .family-videos .page-body > .columns:not(:first-child) .column { display: grid; grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .family-videos .page-body > .columns:not(:first-child) .video-embed { grid-row: 1 / span 2; align-self: start; margin: 0; }
+  .family-videos .page-body > .columns:not(:first-child) .video-start > span:not(.play-icon) { display: none; } /* (its title stands beside it) */
+  .family-videos .page-body > .columns:not(:first-child) .play-icon { width: 34px; height: 34px; }
+  .family-videos .page-body > .columns:not(:first-child) :is(h2, .column > div:not(.video-embed)) { grid-column: 2; }
+  .family-videos .page-body > .columns:not(:first-child) h2 { font-size: 16px; }
+  .family-videos .page-body > .columns:not(:first-child) .column > div:not(.video-embed) { margin-top: 3px; font-size: 13px; line-height: 1.45; }
+  .family-videos .page-body > .columns:has(iframe):not(:first-child) .column { grid-template-columns: minmax(0, 1fr); }
+  .family-videos .page-body > .columns:has(iframe):not(:first-child) :is(.video-embed, h2, .column > div:not(.video-embed)) { grid-column: 1; grid-row: auto; }
+  .family-videos .page-body > .columns:has(iframe):not(:first-child) .video-embed { margin-bottom: 12px; }
 }
 @media (hover: hover) {
   .family-videos .page-body .column > div:not(.video-embed) a:hover { color: var(--ink); }

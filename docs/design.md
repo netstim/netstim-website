@@ -14,10 +14,14 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 - **Few words.** Plain sentences, American spelling, no hype. A section on Home is a title, a picture and
   one line.
 - **A warm, very light gray ground.** Every page and its header stand on `--bg` (#f8f8f6), not on white, so that what is
-  white (covers, figures, the book) stands out; bands, plates and fields are one step darker (`--surface`).
-- **Calm type and shape.** Page titles 34–46px with light tracking (no tight, giant headlines); corners 6, 8
-  and 12px (`--r-sm/md/lg`): soft, never fully square, never bubbly. On Home, the page's ground and soft-gray sections
-  alternate (Research, the covers, and Community sit on the gray band).
+  white (covers, figures, the book) stands out; plates and fields are one step darker (`--surface`).
+- **Every inner page is told as the light half of Home is** (`page.css`), as the pages of lead-dbs.org are too: a large title at the left edge, always at
+  the same height (36 to 68px, `--t-h1`; a post's is smaller), its sentence in gray, then chapters. A chapter's name has one size (`--t-h2`), and between
+  two chapters stands a hairline with a short dark beginning (`.page-part`). In a wide window the words stand at the left and what there is to see at the right. No
+  gray bands across the window, no tiles, nothing centered.
+- **A phone's page is short.** Long lists are rows or small pictures there: posters and people three across, alumni four, talks with a small still, news as titles.
+- **Calm shape.** Corners 6, 8 and 12px (`--r-sm/md/lg`): soft, never fully square, never bubbly.
+- **Links with an arrow have no line** (`.text-action`); it comes under the pointer. Links within a text keep theirs.
 - **The Home opening** leads with the lab's name. The name (the page's heading) is the large line, 34–44px
   on a phone and up to 62px on a desktop, with the place under it in gray; then one or two sentences in ink (`hero.text`)
   and the two links. No tagline: the owner found a field line between the name and the sentences added nothing. The name is the one
@@ -49,7 +53,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     question's second line is written by hand once the first has been read, and both go together (a single-line script, with the masthead of "The Spark"
     the only type on the site besides Inter and the serif of the news). A mouse turns the brain a few
     degrees. On a phone the picture keeps its place over the words and does not go up and down with the chapters. From the atlas on one sees the whole of it there too, between the header and the words. Its words
-    never lie on it: they go line by line under its lower end. Fibers and the field shine a little into the dark around them; the MRI does not. Every picture is traced while its words come in, and the light page follows the last words at once.
+    never lie on it: each text goes as one, softly, where it gets to the picture, which nearly rests while one reads and goes on between two texts. Fibers are light, with fine round cables in it: they glow, and one still tells one from the next. Every picture grows while its words come in, and the light page follows the last words at once.
   - **On the light page every chapter is told in one way:** its name, a sentence, one thing to look at, a link. In a
     wide window the words stand at the left and the thing beside them, from the same upper edge on. A hairline with a short dark
     beginning stands between two chapters, on a phone too; only the journal covers and the news are as wide as the page. No tiles, no grounds of
@@ -74,13 +78,13 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     the transcript, in which the sentence being said is marked and a click on a sentence plays from
     there. The sound is Spotify's player, loaded only after that click.
   - **The symptom circuits are pictures, not data.** Their atlas must not be published, so the page gets
-    one picture of each tract from a single point of view and shows it in front of an MRI; the camera
+    one picture of each tract from a single point of view and shows it in front of a faint connectome; the camera
     comes to rest there first, because a picture fits one point of view only. Never serve
     those tracts as streamlines, and never from more than that one view (`scripts/story/README.md`).
   - **The news is not written twice.** The front page is made from the newest posts when the site
     is built: headline, date, first picture and first lines. A new post becomes its lead.
   - **The first screen does not wait.** It opens on a still, from which the live picture takes over where it lies; the
-    rest of the brain (1.2 MB) is fetched while one reads, everything on the light page as it comes near.
+    rest of the brain (1.8 MB, in a wide window 3.7 MB) is fetched while one reads, everything on the light page as it comes near.
   - **Say what a picture is.** Each has its source behind an "i". Colors are the atlases' own; the connectome is
     colored by direction. `scripts/story/README.md` lists what is done to the data.
   - **Without scripts, with less motion and without WebGL 2** every chapter has its still, the handwritten line is
@@ -88,49 +92,39 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
 - **Home on a phone** keeps each section short: Research is three compact rows (the words at the left, the
   figure as a small square at the right) and not three full-width pictures; the news rows have their
   pictures at the left.
-- **Reading pages** (`article: true` in front matter, and every news post) are one centered column of 672px.
+- **Reading pages** (`article: true` in front matter, and every news post) are one column of 672px at the left edge.
   Section headings are modest (22–26px).
-  - **Figures stand out of the column.** A picture, slideshow or video is up to 840px wide (84px beyond
-    the text on each side), centered on the text. With less room it takes what the page has; on a phone
+  - **Figures stand out of the column.** A picture, slideshow or video is up to 840px wide (168px beyond
+    the text at its right). With less room it takes what the page has; on a phone
     it is the column, inside the page margin. An audio player stays in the column.
   - **A picture is never scaled up.** It is shown at its `width` and no larger, so a small one stays
-    small and centered. An upright picture gets a smaller `width` so that it is not taller than about
+    small. An upright picture gets a smaller `width` so that it is not taller than about
     680px (Markdown images do this themselves). The size is known before the file loads; the text does
     not jump.
   - **A picture keeps its own ground.** No plate, frame or white backing is added. Corners are rounded
     (12px).
-  - **Captions** are centered under the picture, 14px, muted, no wider than the text. In Markdown the
+  - **Captions** stand under the picture, 14px, muted, no wider than the text. In Markdown the
     caption is the image title: `![What it shows](media/file.jpg "Caption")`.
   - **Small pictures stay small.** A picture the old site set beside the text (portrait, cover, logo) is
     part of the column up to 1199px (at most 300px wide) and stands in the right margin from 1200px.
     Where the right margin is taken by small pictures, the figures beside it keep to the column.
   - A click on a picture opens the image viewer whenever the viewer has more to show than the page.
 - **Research pages** lead with figures (`assets/css/research.css`).
-  - **The overview** is the title, two sentences in ink and four areas in two groups, all on one grid of
-    twelve columns (24px between them). Every figure is the same plate: 4:3, 12px corners, soft gray on
-    the page's ground and the page's ground on the gray band, its caption (13px, gray) 12px under it. A picture fills
-    the plate; a figure drawn on white or an upright one is shown whole inside it (`drawing: true`, see
-    `docs/editing.md`). The research areas are
-    rows: the text in columns 1–5, on the line of the page title, and the plate in columns 7–12; the text
-    is top-aligned, the capitals of the title on the top of the plate. Rows are not mirrored. The methods
-    and software stand on a soft-gray band under a heading: two abreast, six columns each, so the second
-    starts on the line of the plates above; plate, title, question, text and links of the two share
-    their lines, and the text keeps to five columns. An area has the same parts everywhere: the title
-    (32px in a row, 26px in the pair), the open question in medium weight (20px), one short paragraph
-    (17–18px) and one line of links (the subject page, or a topic of the Publications page). Nothing
+  - **The overview** is the title, its sentence and the research areas as rows on twelve columns (24px between them): the text in columns 1–5, and in
+    columns 7–12 a plate, 4:3, 12px corners, soft gray, its caption (13px, gray) 12px under it. A picture fills the plate; a figure drawn on white or an
+    upright one is shown whole inside it (`drawing: true`, see `docs/editing.md`). The text is top-aligned, the capitals of its title on the top of the
+    plate; rows are not mirrored, and no band lies under them. An area has the same parts everywhere: the title, the open question in medium weight
+    (20px), one short paragraph (17–18px) and one line of links (the subject page, or a topic of the Publications page). Nothing
     else: no labels above titles, no paper or people lists (those are on the subject pages and on
-    People), no video stills. From 700px to 1023px a row is six columns of text and six of plate. On a
-    phone everything is one column in the order title, question, plate, caption, text; an upright figure
-    gets a square plate, and the links are ruled rows with the arrow at the right. It does not repeat
-    Home's three card pictures.
-  - **A subject page** opens with the title, one sentence and one wide picture (16:7; a flat drawing on
+    People), no video stills. On a phone everything is one column in the order title, question, plate, caption, text, and the links are ruled rows
+    with the arrow at the right.
+  - **A subject page** is told in the same rows: the title, one sentence, then the first text with the page's picture beside it (4:3; a flat drawing on
     white is shown whole in the same soft-gray frame). The
     picture may be a silent loop instead (Lead-DBS): a self-hosted MP4 with a still, muted, playing only
     while it is on screen, with a round pause button in its corner; a visitor who asks for reduced motion
     gets the still and the button. One loop on a page at most. Below, each
-    section's heading stands in the left third under a hairline that crosses the page, and its text (at
-    the reading measure), pictures, lists and tables in the right two thirds; under 1024px it is one
-    column. The page ends with its key papers, its people and the other subject pages as ruled links.
+    section is a row under a hairline: its text at the left, its picture at the right; under 900px it is one
+    column. The page ends with its key papers (three abreast) and its people.
   - Short sections, lists and a table instead of long paragraphs. Every picture is the lab's own figure
     with a caption; nothing is drawn to stand in for one. Prefer the lab's large Lead-DBS renders (sharp,
     1600px or wider, a calm background) to screenshots and slides; a caption says what the picture shows

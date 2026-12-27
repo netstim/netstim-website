@@ -6,8 +6,8 @@
           dialog (assets/js/main/people.js): the photo on the left, the name, role, biography and profile
           links beside it; on a phone they stack. Each dialog has its own address (#andreas-horn): Back
           closes it, a shared link opens it.
-       3. "Interested in joining?": a soft-gray panel with the group photo (front matter `group_photo`), one
-          line and the link to Jobs.
+       3. "Interested in joining?": one line and the link to Jobs beside the group photo (front matter
+          `group_photo`).
        4. The alumni: the same portraits, smaller, each name with "now at" and its profile links.
        On a phone the page is short: it opens with a photo of all of them (`opening`) and the first sentence of Lab life, the head of
        the lab has the first sentence of the biography, the team stands three across, Lab life is a row to swipe, and the alumni are
@@ -85,7 +85,7 @@
 </div>
 {{ with hugo.Data.lab_life }}
 <section id="lab-life" class="lab-life" aria-labelledby="lab-life-h">
-  <div class="wrap gallery">
+  <div class="wrap"><div class="gallery page-part">
     <div class="lab-life__head">
       <h2 id="lab-life-h">{{ .title | default "Lab life" }}</h2>
       {{ with .text }}<p class="people-wide">{{ . }}</p><p class="people-phone">{{ strings.TrimPrefix $first . | strings.TrimSpace }}</p>{{ end }}
@@ -99,11 +99,11 @@
       </li>
       {{ end }}
     </ul>
-  </div>
+  </div></div>
 </section>
 {{ end }}
 <div class="wrap page-body people-after">
-  <section class="people-join" aria-labelledby="join-h">
+  <section class="people-join page-part" aria-labelledby="join-h">
     {{ with $.Params.group_photo }}<div class="people-join__photo">{{ partial "picture.html" (dict "src" .src "alt" .alt "width" 1536 "sizes" "(max-width: 767px) 100vw, 760px") }}</div>{{ end }}
     <div class="people-join__text">
       <h2 id="join-h">Interested in joining?</h2>
@@ -122,7 +122,7 @@
   {{ $fill := cond (eq $rem 0) 1.0 (div (float $rem) (float .)) }}
   {{ if gt $fill $bestFill }}{{ $bestFill = $fill }}{{ $alumniCols = . }}{{ end }}
 {{ end }}
-<section class="wrap page-body people-alumni" aria-labelledby="alumni-h">
+<section class="wrap page-body people-alumni" aria-labelledby="alumni-h"><div class="page-part">
   <h2 id="alumni-h">Alumni</h2>
   <ul class="alumni-grid" data-cols="{{ $alumniCols }}">
     {{ range . }}
@@ -136,5 +136,5 @@
     </li>
     {{ end }}
   </ul>
-</section>
+</div></section>
 {{ end }}
