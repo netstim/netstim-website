@@ -8,7 +8,8 @@ const TEXT = 'h1, h2, .home-intro__place, .story-step__text', WHOLE = '.story-sc
 // The question and what is written under it are one sentence: on a phone they go together, at their middle (SENTENCE: of the window's height), so
 // that its beginning is there until its end has been read.
 const SENTENCE = 0.46;
-const SOFT = { phone: 0.17, wide: 0.085 }, SLANT = { phone: 0, wide: 0.045 }, AS_ONE = { phone: 0.65, wide: 0 };
+// (Where the picture has an end over them, `under` it, they go line by line at that end, softly: so they are whole as far as there, and never on the picture.)
+const SOFT = { phone: 0.17, under: 0.06, wide: 0.085 }, SLANT = { phone: 0, under: 0, wide: 0.045 }, AS_ONE = { phone: 0.65, under: 0, wide: 0 };
 // On a phone the first screen's words, the institute's name and the two links, go as one and as soon as one scrolls (from where to where the page
 // is then, of the window's height): the next words are coming up already.
 const FIRST = [0.015, 0.145];

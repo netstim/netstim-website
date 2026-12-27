@@ -43,7 +43,8 @@ const MADE = {
 // a streamline's colour by the way it runs, as tractography has it: left to right red, front to back green, up and down blue
 const DIRECTIONS = [1, 0.17, 0.13, 0.2, 0.76, 0.24, 0.3, 0.3, 1];
 const SITE = [0.98, 0.5, 0.17];
-const RAGGED = 46; // mm: how far one strand's trace may be behind another's
+// mm: how far one strand's trace may be behind another's. (Those of the atlas grow nearly together, so that one can follow them outward from the target.)
+const RAGGED = { tracts: 16, half: 46, site: 46 };
 
 const TOP = `#version 300 es
 precision highp float;
@@ -287,6 +288,27 @@ void main() {
   vec3 c = sum / all * most;
   colour = vec4(min(c * 1.15 + 0.3 * max(most - 0.8, 0.0), 1.0), there);
 }`],
+  // What shines gives some of its light to the dark around it (uGlow), near it and farther off (uNear, the picture's smaller and smaller copies): only
+  // what has a colour, the fibers and the field. The scan is gray and stays as clear as it is.
+  glow: [`#version 300 es
+void main() { gl_Position = vec4(float(gl_VertexID & 1) * 2.0 - 1.0, float(gl_VertexID >> 1) * 2.0 - 1.0, 0.0, 1.0); }`, `#version 300 es
+precision highp float;
+uniform sampler2D uPicture;
+uniform vec2 uSize;
+uniform vec3 uNear;
+uniform float uGlow;
+out vec4 colour;
+${GRAIN}
+vec3 around(vec2 at, float level) {
+  vec2 step = exp2(level) / uSize;
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 9; i++) sum += textureLod(uPicture, at + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * step * 0.75, level).rgb * (i == 4 ? 0.2 : 0.1);
+  return max(sum - 0.8 * min(sum.r, min(sum.g, sum.b)), 0.0);
+}
+void main() {
+  vec2 at = gl_FragCoord.xy / uSize;
+  colour = vec4(uGlow * (0.16 * around(at, uNear.x) + 0.34 * around(at, uNear.y) + 0.5 * around(at, uNear.z)) + grain(), 0.0);
+}`],
   // the picture's edges, into the dark
   edge: [`#version 300 es
 uniform vec2 uFrom;
@@ -295,17 +317,18 @@ precision highp float;
 uniform vec2 uGone;
 out vec4 colour;
 void main() { colour = vec4(0.0, 0.0, 0.0, smoothstep(uGone.x, uGone.y, gl_FragCoord.y)); }`],
-  // the shade under words that stand on the picture: soft at its top and foot (uBand), and so deep
+  // the shade under words that stand on the picture (uBand: their foot and their head, with some room): soft where it begins, so deep, and from their
+  // last line down it goes on into the black. What came out lighter again under them was a gray strip that belonged to nothing.
   shade: [`#version 300 es
 uniform vec2 uFrom;
 void main() { gl_Position = vec4(float(gl_VertexID & 1) * 2.0 - 1.0, mix(uFrom.x, uFrom.y, float(gl_VertexID >> 1)), 0.0, 1.0); }`, `#version 300 es
 precision highp float;
 uniform vec2 uBand;
-uniform float uDeep;
+uniform float uDeep, uUnder;
 out vec4 colour;
 void main() {
   float at = (gl_FragCoord.y - uBand.x) / (uBand.y - uBand.x);
-  colour = vec4(0.0, 0.0, 0.0, 1.0 - uDeep * smoothstep(0.0, 0.28, at) * smoothstep(0.0, 0.28, 1.0 - at));
+  colour = vec4(0.0, 0.0, 0.0, 1.0 - uDeep * smoothstep(0.0, 0.28, 1.0 - at) * (1.0 + uUnder * smoothstep(0.42, 0.0, at)));
 }`],
 };
 
@@ -440,6 +463,21 @@ export function createScene(canvas, { circuits }) {
     bitmap.close();
     return texture;
   };
+  // (a copy of what is drawn so far, for what shines)
+  const copy = { size: '' };
+  const again = (w, h) => {
+    if (copy.size !== `${w} ${h}`) {
+      gl.deleteTexture(copy.texture ?? null);
+      Object.assign(copy, { texture: gl.createTexture(), size: `${w} ${h}` });
+      gl.bindTexture(gl.TEXTURE_2D, copy.texture);
+      gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), gl.RGB8, w, h);
+      for (const [key, value] of [['MIN_FILTER', 'LINEAR_MIPMAP_LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${key}`], gl[value]);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, copy.texture);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return copy.texture;
+  };
   const surfaces = ({ head, block }) => {
     const code = block('indices', Uint8Array), index = [], meshes = [];
     for (const { name, vertices: [first], indices: [start, length] } of head.meshes) {
@@ -494,7 +532,7 @@ export function createScene(canvas, { circuits }) {
       if (!lost) have.near = { ...surfaces(file), scan: plane, plane: file.head.scan };
     },
     async atlas({ atlas }) {
-      ['nuclei', 'strands', 'edge', 'shade'].forEach(compile);
+      ['nuclei', 'strands', 'glow', 'edge', 'shade'].forEach(compile);
       const file = await parts(atlas), tracts = await strands(file, 'tract');
       await ready();
       if (!lost) Object.assign(have, { atlas: surfaces(file), tracts });
@@ -524,7 +562,7 @@ export function createScene(canvas, { circuits }) {
 
     // width, height: the picture in CSS px, `ratio` device px to one; where `centre` is, which `shift` (CSS px) puts beside the middle,
     // `across` mm are `wide` CSS px; it ends softly, at its top from `roof` to `top` px, at its foot in `foot`, `floor` px above it. The rest:
-    // see shot.js. `shades`: [top, bottom (px from the picture's top), how deep] of each shade under words
+    // see shot.js. `shades`: [top, bottom (px from the picture's top), how deep, and so much more of that under them] of each shade under words
     draw(s) {
       const w = Math.round(s.width * s.ratio), h = Math.round(s.height * s.ratio);
       if (lost || !w || !h) return;
@@ -587,9 +625,9 @@ export function createScene(canvas, { circuits }) {
       const threads = (name, { light = 1, gray = 0, trace = 1, head = 0, gone = 0, lowest = -999, front = -999, wave = 0 } = {}) => {
         const set = have[name], there = came(name);
         if (!set || !(light * there > 0.004) || trace <= 0 || gone >= 1) return;
-        const all = set.reach + RAGGED + 8;
+        const ragged = RAGGED[name], all = set.reach + ragged + 8;
         use('strands', {
-          ...MADE[name], ...lamps, uUnit: set.unit, uPixel: sx * w / 2, uReach: set.reach, uTrace: trace * all, uRagged: RAGGED, uHead: head, uGone: gone ? gone * (all + 8) - RAGGED : -999, uSoft: 14, uLowest: lowest, uFront: front, uWave: wave,
+          ...MADE[name], ...lamps, uUnit: set.unit, uPixel: sx * w / 2, uReach: set.reach, uTrace: trace * all, uRagged: ragged, uHead: head, uGone: gone ? gone * (all + 8) - ragged : -999, uSoft: 14, uLowest: lowest, uFront: front, uWave: wave,
           uWays: set.palette ? 2 : name === 'half' ? 1 : 0, uDirections: DIRECTIONS, uColour: SITE, uAcross: across, uGray: gray, uLight: light * there,
         });
         if (set.palette) gl.uniform3fv(program.at.uPalette, set.palette);
@@ -662,13 +700,20 @@ export function createScene(canvas, { circuits }) {
         use('body', { uAt: CONTACT.map((v, i) => v + AXIS[i] * at + (across[i] * y - up[i] * x) * aside), uAcross: across, uUp: up, uShape: [Math.sqrt((along * long) ** 2 + wide ** 2 * (1 - long * long)), wide, x, y], uSurfaces: have.lead, uThere: s.body.there });
         sheet();
       }
+      if (s.glow > 0.004 && programs.glow?.at) {
+        gl.activeTexture(gl.TEXTURE0);
+        const picture = again(w, h);
+        gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+        use('glow', { uPicture: picture, uSize: [w, h], uNear: [2.5, 7, 19].map(px => Math.log2(px * s.ratio)), uGlow: s.glow });
+        sheet();
+      }
       const edge = (from, to, gone) => { use('edge', { uFrom: [2 * from / h - 1, 2 * to / h - 1], uGone: gone }); sheet(); };
       gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.ONE);
       if (s.top > 0) edge(h - s.top * s.ratio, h, [h - (s.roof ?? 0) * s.ratio, h - s.top * s.ratio]);
       if (s.foot > 0) edge(0, ((s.floor ?? 0) + s.foot) * s.ratio, [(s.floor ?? 0) * s.ratio, ((s.floor ?? 0) + s.foot) * s.ratio]);
-      for (const [top, bottom, deep] of s.shades ?? []) {
+      for (const [top, bottom, deep, under] of s.shades ?? []) {
         const band = [h - bottom * s.ratio, h - top * s.ratio];
-        use('shade', { uFrom: band.map(v => 2 * v / h - 1), uBand: band, uDeep: deep });
+        use('shade', { uFrom: [-1, 2 * band[1] / h - 1], uBand: band, uDeep: deep, uUnder: under });
         sheet();
       }
       gl.bindVertexArray(null);

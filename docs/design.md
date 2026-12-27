@@ -48,21 +48,27 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
     place, then the connectome, then what of it the electrode reaches, then the circuits of four symptoms. The
     question's second line is written by hand once the first has been read, and both go together (a single-line script, with the masthead of "The Spark"
     the only type on the site besides Inter and the serif of the news). A mouse turns the brain a few
-    degrees. On a phone the picture keeps its place over the words and does not go up and down with the chapters. Every picture is traced while its words come in, and the light page follows the last words at once.
+    degrees. On a phone the picture keeps its place over the words and does not go up and down with the chapters. From the atlas on one sees the whole of it there too, between the header and the words. Its words
+    never lie on it: they go line by line under its lower end. Fibers and the field shine a little into the dark around them; the MRI does not. Every picture is traced while its words come in, and the light page follows the last words at once.
   - **On the light page every chapter is told in one way:** its name, a sentence, one thing to look at, a link. In a
     wide window the words stand at the left and the thing beside them, from the same upper edge on. A hairline with a short dark
     beginning stands between two chapters, on a phone too; only the journal covers and the news are as wide as the page. No tiles, no grounds of
-    their own; only the news has an outline, because it is a front page.
-  - **Few sizes.** In the dark a chapter's name and its sentence have the same size (`--say`), in ink and in gray. On the
-    light page the name is a heading (`--head`) over the small gray sentence, as no picture of the brain leads the eye there.
+    their own; only the news has an outline, because it is a front page. The two smaller things, the podcast and the journal club, share one row:
+    the picture first (their own logos, as they are), and under it
+    name and words as one text. Play is in the logos themselves: the podcast's cable is plugged into one of its guests, who take turns, and lights its lamp
+    (sixteen portraits at once, as a grid or a ring, were clutter); the club's cup can be stirred.
+  - **Few sizes.** A chapter's name is a heading (`--head`), the same in the dark and on the light page, over its small gray
+    sentence (`--say`). (In the dark they once had one size: beside so large a picture the names looked like captions.)
     Large are only the institute's name, the question, the two numbers of Lead-DBS and the invitation at the end.
-  - **It ends with the invitation.** The funders stand before the people, and the last chapter is the lab's photo with
-    "Get in touch".
+  - **The chapters come in the order of the menu**, which is also what other labs' sites do: research (the dark half and
+    Lead-DBS), publications and book, people, news, community. The page ends with the invitation, "Get in touch",
+    beside the campus, whose two names say where the lab is, and small over the footer with the funders.
   - **Links have an arrow and no line**; the line comes under the pointer. Links within a text keep theirs.
   - **One button**, "Join the lab". And no header on the first screen, whose large line says what its logo
     says: it comes with the scroll, the mouse or the keyboard.
   - **The book can be read.** In a wide window it opens to its Contents, and who wants to read on leafs with a click
-    on a page, the buttons under it or the arrow keys. On a phone it opens to its first spread and links to its page.
+    on a page, the buttons under it or the arrow keys. On a phone it is one page at
+    a time, as wide as the column, its lines set again in a type that can be read there; a swipe turns it too.
   - **A guest can be heard.** A guest's portrait offers "Play episode" under the pointer. The episode
     then plays in a small player that stays at the foot of the window while the reader goes on, with
     the transcript, in which the sentence being said is marked and a click on a sentence plays from
@@ -138,8 +144,9 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   underlined in the Netstim teal; on a phone the items are groups that unfold. No tab bars, no floating menu cards.
   The header has no line under it, also when the page scrolls. A section page links its own pages in
   the page (the Research themes; one quiet line under the Publications title, front matter `also:`).
-  Deeper pages show a small breadcrumb. The footer is dark and short: address and email, three social
-  icons, and the lab-members, imprint and privacy links. It does not repeat the header menu.
+  Deeper pages show a small breadcrumb. The footer is one line on the page's own
+  ground: the name, a hairline, the email, the profiles, Imprint and Privacy as words, the year (three short lines on a
+  phone). No dark block, no icons. It does not repeat the header menu.
 - **Links stay in the text.** No stacks of "Learn more about X" under a paragraph that already links X.
 - **Community** is one row per series under a hairline: the picture in the left third (a flyer as the sheet it is, opening in the image viewer; a logo as it is, with no plate), and in the right two thirds a small kicker, the title, one line, the facts as property rows and, for the journal club, its three newest sessions. No cards.
 - **Jobs** is built like a subject page: the title, one sentence (no open positions) and the wide group photo with its credit; then sections with the heading in the left third under a hairline and the content in the right two thirds (one column under 1024px). Like the Hsu lab's page it is practical and short: one paragraph on the lab (linking Research rather than repeating it), then how to apply with a short list of what to send. Open positions are ruled rows that run to the page's right edge (title, a gray line, an arrow). The address to write to is shown as the address itself, underlined. No status chip, no button, no cards.
@@ -148,7 +155,7 @@ its own blue and teal. The tokens live in `assets/css/base.css`; `check-design.p
   - **One data colour.** Charts and network use `--data` (#00789a: the Netstim teal moved to where it passes the palette checks) and gray; numbers and labels stay in ink. Bars are at most 24px wide with a 4px round top, on hairlines with few labels: the highest and the newest bar carry their number, the running year is lighter and the note under the charts says so. A bar gives its number under the pointer and by the arrow keys. The charts are drawn from a real table on the page, which a text button unfolds and which is what shows without scripts.
   - **The network** is one canvas on the gray plate: a dot per paper, placed by its year (left to right; newest at the top on a phone) and sized by its citations; small gray dots are the most-cited papers of others that cite the lab's. Lines are faint; a dot under the pointer or a tap brings its lines and its neighbours forward and shows the paper in a card, a click holds the card with one link (to the paper's row in the list, or to the citing paper). The topic select tints the papers of one topic. The dots settle once and then stand still (at once under reduced motion); nothing moves by itself afterwards. No second colour, no legend box beyond the two keys, no zoom, no physics toy.
 - **A person's own page** (Andreas Horn) is not a CV dump: the name and one role line; the portrait at the left with the email address and the profile links under it as two icon rows, the biography beside it at reading size. Then sections with the heading in the portrait's column under a hairline that crosses the page: the awards first, as large ruled rows; positions and education along a rail (a filled dot for a position still held); publications and press as plain ruled rows. Every list keeps its years in one narrow column; a row that links ends in an arrow (↗ to another site), nothing in the lists is underlined. No cards, no icons for profile sites.
-- **Funders** are their own logos in one full tone (ink, the past ones too), as outlines and at sizes that look alike, so that ten marks of ten houses are one quiet row; `scripts/funder_logos.py` makes them from the funders' files. "Funded by" and "Previously" are small gray lines, each over one row. From 1100px a row goes from edge to edge of the page. Under that it goes over the window's edges and passes by at 26px a second; the finger or the pointer on it holds it, it can be pulled along, and the keyboard brings each logo to the margin. With less motion or without scripts it scrolls sideways. No faded logos, no grid, no boxes. Each links to the funder.
+- **Funders** are their own logos in one full tone (ink, the past ones too), as outlines and at sizes that look alike, so that ten marks of ten houses are one quiet row; `scripts/funder_logos.py` makes them from the funders' files. They stand small over the footer. From 1100px there are two rows, "Funded by" and "Previously", each beside its word. Under that all of them are one line, which goes softly over the window's edges and passes by at 26px a second; the finger or the pointer on it holds it, it can be pulled along, and the keyboard brings each logo to the margin. With less motion or without scripts it scrolls sideways. No faded logos, no grid, no boxes. Each links to the funder.
 
 ## Mechanics
 

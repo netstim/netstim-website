@@ -125,7 +125,7 @@ and from where at any place on the way down, `scene.js` draws it. These rules ho
   `shot.js`). Before, the finished connectome just stood there for most of its chapter.
 - **On a phone the words and the picture make room for each other** (`EDGE`, `OVER` and `FREE` in `journey.js`). There is no place beside
   the picture, and words that pass over it hide it. So they push it up before them as they come, and stand under it in the middle of the
-  window; at its lower end they go line by line (`words.js`), and with the last line the picture comes back down and has the whole window
+  window; at its lower end, and from the atlas on just under it (`edges`), so that they never lie on a brain, they go line by line (`words.js`), and with the last line the picture comes back down and has the whole window
   until the next words push. Before, a text was switched off as a whole: it "just is gone at
   some point". In a wide window, where the words stand beside the picture, they go in the same way just under the header.
 - **The words bring their own shadow** (`::before` in `story.css`), dark enough to read them on every part of the picture, soft at its ends,
@@ -192,7 +192,8 @@ After the brain comes what the lab makes and who it is, on a light page (`assets
 
 - **Its name first.** In the dark the picture leads, as each comes out of the one before, and the heading under it says what one has
   seen. On the light page every chapter stands for itself: its name (a heading, a masthead or a logo), a sentence, what there is to
-  see, the links.
+  see, the links. The two smaller ones, the podcast and the journal club, share a row in a wide window; there the picture comes first (their
+  logos), and the name and the words are one text under it. The podcast's guests take turns at the end of its cable.
 - **No boxes.** Every chapter stands on the page itself, in no tile and on no ground of its own, or the few that have one look like
   something else. Only the news has an outline, because it is a newspaper's front page. The logos stand free: Stimu-Latte's without
   its tan ground and with an electrode that ends (`is-stirrer` in `trace_latte.py`), as nothing cuts it off there.
@@ -227,10 +228,12 @@ It is the same page, from 900px on (and 541px high). What is different:
 - **A mouse turns the brain a few degrees** (`lean`), until the camera rests where the circuits were pictured.
 - **It is drawn at twice the pixels of a plain screen**, or the edges of cables would be steps (`MOST`, `ratio` in `journey.js`). A computer
   that cannot keep up gets fewer.
-- **A chapter's name and its sentence are one thought**: the same size, about 21 to 25 px, the name in ink and the sentence after it in gray
-  (`--say` in `story.css`), as on linear.app and superlogical.com. The labels of the numbers and the years under the map have that size too. When
-  every name was 50 px and every kind of text had a size of its own, none of them stood out. Three lines are large: the institute's name,
-  the question, and the invitation at the end, "Get in touch".
+- **Few sizes**: a chapter's name is a heading (`--head` in `story.css`), the same in the dark and on the light page, its sentence smaller and in gray
+  (`--say`). The labels of the numbers and the years under the map have that size too. When every name was 50 px and every kind of text had a
+  size of its own, none of them stood out; when name and sentence had one size, the names in the dark looked like captions. Three lines are
+  large: the institute's name, the question, and the invitation at the end, "Get in touch".
+- **What has a colour shines** (`glow` in `scene.js` and `shot.js`): the fibers and the stimulated field give some of their light to the dark around
+  them. What is gray, the MRI, does not. It is only light in the picture, no data; a computer that cannot keep up does without it.
 - **The first screen has no header** (`is-story-start` in `story.css` and `home-story.js`), as its logo says the same as the large line. It comes
   when that line has gone up to where it is; and at once to a mouse at the window's upper edge and to the keyboard. As on superlogical.com.
 - **One button**: "Join the lab", on the first screen and at the end (`primary: true` in `content/_index.md`). All else are links.
@@ -252,8 +255,7 @@ It is the same page, from 900px on (and 541px high). What is different:
 - **The covers are a wall,** all of them at once, in two rows, so that the window has room for it. They come out of the depth of the page one
   after the other, a little turned, and settle in their places (`story-fly` in `story.css`). That is Andreas Horn's idea,
   told more quietly: in his version they flew across the whole window, which was held for it.
-- **The journal club's logo is taken apart:** its lettering stands over the words, its cup beside them, as large as both, and it is filled as
-  it comes up: the coffee, the brain in its foam, the electrode that stirs it.
+- **The journal club's cup** is filled as it comes up, and stirred when one points at it (`stir.js`): the coffee, the brain in its foam, the electrode that stirs it.
 - **The people** are a photo of all of them and five of the lab's life (`data/lab_life.yaml`, as on the People page), which come one after the
   other; a click opens them in the image viewer. The one photo alone looked lost in the page. A phone shows only that.
 - **The names on the campus** come when their buildings have risen, in one row above the drawing, and all of it is finished when it stands in

@@ -1,0 +1,10 @@
+/* How to find us (content/contact.md): the campus as on Home (story.css), standing still */
+.prose .campus { margin: 0 0 40px; }
+.campus__drawing svg { display: block; width: 100%; height: auto; overflow: visible; }
+.campus__drawing :is(path, line, polyline) { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.campus__drawing .is-ground { stroke: var(--line-strong); }
+.campus__drawing .is-face { fill: var(--bg); }
+.campus__drawing .is-named { fill: color-mix(in oklab, var(--brand) 22%, var(--bg)); stroke: var(--brand); }
+.campus__drawing text { fill: var(--ink); font: 500 28px/1 var(--font); letter-spacing: -.01em; }
+.campus figcaption { margin-top: 10px; font-size: 14px; text-align: right; }
+@media (max-width: 639px) { .campus__drawing text { font-size: 35px; } }

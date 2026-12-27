@@ -59,12 +59,12 @@ logo: media/0a5bca3040a8-netstim_institute_logo_en-1.png
 logo_light: media/netstim-logo-light.png
 logo_alt: Institute for Network Stimulation
 
-# The footer (layouts/_partials/footer.html): the address comes from data/contact.yaml; here are the
-# three profiles shown as icons (`icon`: bluesky, linkedin or github) and the links of the last line.
+# The footer (layouts/_partials/footer.html): the name and email come from data/contact.yaml; here are
+# the three profiles and the small links that follow them in its line.
 social:
-- {title: Bluesky, icon: bluesky, url: 'https://bsky.app/profile/netstim.org'}
-- {title: LinkedIn, icon: linkedin, url: 'https://www.linkedin.com/company/institute-for-network-stimulation/'}
-- {title: GitHub, icon: github, url: 'https://github.com/netstim'}
+- {title: Bluesky, url: 'https://bsky.app/profile/netstim.org'}
+- {title: LinkedIn, url: 'https://www.linkedin.com/company/institute-for-network-stimulation/'}
+- {title: GitHub, url: 'https://github.com/netstim'}
 
 footer:
 - title: Imprint

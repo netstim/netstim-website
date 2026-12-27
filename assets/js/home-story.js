@@ -4,26 +4,27 @@
 //   the map       where Lead-DBS is used, year by year (story/world.js); in a wide window its two numbers count up with it
 //   the covers    two rows that pass each other; in a wide window a wall that puts itself together
 //   the book      opens (story/book.js)
-//   the podcast   its logo's plug draws the cable out of the lamp, which goes on (story/cable.js). Who chooses a guest hears the episode in
-//                 a player at the bottom of the window (story/player.js)
-//   the club      an electrode comes into the coffee and stirs it; in a wide window the cup is filled first
+//   the podcast   its logo's plug draws the cable out of the lamp and into one of its guests: the lamp goes on (story/cable.js), and the guests take
+//                 turns (story/guests.js). Who chooses one hears the episode in a player at the bottom of the window (story/player.js)
+//   the club      an electrode comes into the coffee, and stirs it when one points at it (story/stir.js); in a wide window the cup is filled first
 //   the campus    is drawn, building by building, while the view comes round (story/campus.js)
 //   the people    a photo of them; in a wide window more of them, which come one after the other
-// Under it the funders' logos pass by, where there is no room for them side by side (story/funders.js).
+// Before the end the funders' logos pass by, where there is no room for them side by side (story/funders.js).
 // Without scripts and with less motion every chapter has its still.
 import { startBook } from './story/book.js';
-import { startCable } from './story/cable.js';
 import { startCampus } from './story/campus.js';
 import { exploreCircuits } from './story/circuits.js';
 import { startFunders } from './story/funders.js';
+import { startGuests } from './story/guests.js';
 import { gather, perform } from './story/illustrate.js';
 import { startJourney } from './story/journey.js';
 import { createPlayer } from './story/player.js';
+import { startStir } from './story/stir.js';
 import { startWorld } from './story/world.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const wide = matchMedia('(min-width: 900px) and (min-height: 541px)');
-const header = document.querySelector('.site-header'), footer = document.querySelector('.site-footer');
+const header = document.querySelector('.site-header');
 const story = document.querySelector('[data-story]');
 
 // In the dark half the picture comes before its words, for the keyboard and screen readers too, and says behind an "i" where it is from
@@ -60,7 +61,7 @@ function explain(note) {
 function order() {
   for (const step of story.querySelectorAll('.story-act--last .story-step')) {
     const links = step.querySelector('.home-links');
-    if (links) (wide.matches && !step.matches('.story-step--news') ? step.querySelector('.story-step__words') : step).append(links);
+    if (links && !step.matches('.story-step--place')) (wide.matches && !step.matches('.story-step--news, .story-pair > *') ? step.querySelector('.story-step__words') : step).append(links);
   }
 }
 
@@ -99,7 +100,7 @@ function arrive() {
       if (waits && target.matches('[data-story-figures]')) rolls?.(true);
     }
   }, { rootMargin: `0px 0px ${wide.matches ? -2 : -13}% 0px`, threshold: [0, 0.2, 0.56] });
-  const all = [...story.querySelectorAll('[data-story-guests], [data-story-sheethead]' + (wide.matches ? '' : ', [data-story-figures]'))].filter(one => one.getBoundingClientRect().top >= innerHeight - 20);
+  const all = [...story.querySelectorAll('[data-story-sheethead]' + (wide.matches ? '' : ', [data-story-figures]'))].filter(one => one.getBoundingClientRect().top >= innerHeight - 20);
   for (const one of all) {
     one.classList.add('is-waiting');
     const number = one.querySelector('[data-story-figure="downloads"]');
@@ -157,15 +158,10 @@ if (story) {
   shade();
   addEventListener('scroll', shade, { passive: true });
   addEventListener('resize', shade);
-  // Below the last line the browser shows the page's own ground (behind its bar, or pulled past the end): there it is the footer's
-  if (footer) new IntersectionObserver(([entry]) => {
-    const ground = entry.isIntersecting ? getComputedStyle(footer).backgroundColor : '';
-    document.documentElement.style.backgroundColor = document.body.style.backgroundColor = ground;
-  }).observe(footer);
 
   const parts = [
-    [startWorld, '[data-story-world]'], [covers => perform(covers, 0.45), '[data-story-covers]'], [fetchCovers, '[data-story-covers]'], [startBook, '.story-media--book'], [startCable, '[data-story-logo]'],
-    [perform, '[data-story-latte]'], [gather, '[data-story-lab]'], [startCampus, '[data-story-drawing]'],
+    [startWorld, '[data-story-world]'], [covers => perform(covers, 0.45), '[data-story-covers]'], [fetchCovers, '[data-story-covers]'], [startBook, '.story-media--book'], [startGuests, '.story-podcast'],
+    [perform, '[data-story-latte]'], [startStir, '[data-story-latte]'], [gather, '[data-story-lab]'], [startCampus, '[data-story-drawing]'],
   ];
   let stops = [];
   const move = () => {

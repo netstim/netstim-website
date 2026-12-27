@@ -131,10 +131,11 @@ export function picture(q, p, time, { beside = false, lean } = {}) {
   const dark = ramp(q, 1.14, 1.62), night = dark * (1 - ramp(q, 2.1, 2.72)), open = ramp(q, 0, 0.7);
   if (q < 4.02) {
     // (the light closes in on the target as the camera does, so that the slice ends in the dark: beside the words and not at the window's edge, and on a
-    // phone before the words, which then stand on black and not on a gray that a shade would have to cover)
+    // phone before the words, which then stand on black and not on a gray that a shade would have to cover: there its middle lies a little over the target, as under it the slice
+    // has a dark cleft that looks like a line across the page)
     const [from, to, x] = beside ? [44, 96, -10] : [64, 130, 2];
-    s.scan = { light: mix(0.98, 0.56, dark), pool: [mix(mix(from, beside ? 14 : 15, open), 5, dark), mix(mix(to, beside ? 56 : 54, open), 44, dark)], middle: [mix(x, -11, open), mix(-13, -14, open)], dim: 0.16 * dark };
-    s.nuclei = { glass: 0.2 * (1 - ramp(q, 2.1, 2.3)), pool: [mix(90, 7.5, night), mix(150, 20, night)], dim: mix(1, 0.24, night), shine: -0.14 * ramp(q, 2.1, 2.6), right: 1 - (beside ? ramp(q, 1.32, 1.62) : ramp(q, 1.62, 1.9)) }; // (beside the words before these come to where they are)
+    s.scan = { light: mix(0.98, 0.56, dark), pool: [mix(mix(from, beside ? 14 : 12, open), 5, dark), mix(mix(to, beside ? 56 : 46, open), beside ? 44 : 40, dark)], middle: [mix(x, -11, open), mix(-13, beside ? -14 : -21, open)], dim: (beside ? 0.16 : 0.04) * dark };
+    s.nuclei = { glass: 0.2 * (1 - ramp(q, 2.1, 2.3)), pool: [mix(90, 7.5, night), mix(150, 20, night)], dim: mix(1, 0.24, night), shine: -0.14 * ramp(q, 2.1, 2.6), right: 1 - (beside ? ramp(q, 0.9, 1.2) : ramp(q, 1.62, 1.9)) }; // (beside the words before these come to where they are)
   }
 
   // the question: what is stimulated tries one place after the other
@@ -148,9 +149,9 @@ export function picture(q, p, time, { beside = false, lean } = {}) {
     s.on = asks;
   }
 
-  // The FOCUS atlas: out of the target its tracts are traced, and behind them the nuclei that they come by are there
+  // The FOCUS atlas: out of the target its tracts are traced, slowly at first, and behind them the nuclei that they come by are there
   if (q >= 2.08 && q < 4.02) s.around = { shine: -0.24 };
-  s.tracts = { trace: share(q, 2.08, 2.96), head: 1, ...spreading(time, ramp(q, 2.8, 2.98)) };
+  s.tracts = { trace: share(q, 2.08, 2.96) ** 1.8, head: 1, ...spreading(time, ramp(q, 2.8, 2.98)) };
 
   // The connectome, traced in the same way around it and over it. Then the contact is on: what does not pass it goes, along the same
   // ways, and what does is traced, in amber, in front of the scan of a brain.
@@ -169,6 +170,7 @@ export function picture(q, p, time, { beside = false, lean } = {}) {
     const from = beside ? k * TURN : first, waits = (1 - all) * share(split, from + TURN, from + TURN + 0.08);
     return { grown: share(split, from, from + (beside ? TURN : TRACED)) * 1.15, light: [1.35, 1, 1, 1.3][k] * mix(1, WAITS, waits), front: passing(time + k * EVERY / 4).front / 130 };
   });
-  Object.assign(s, { pulse: 0.8, head: 1 });
+  // (what has a colour shines into the dark: the field, the atlas's fibers, and less the connectome's, which are bright and lie close)
+  Object.assign(s, { pulse: 0.8, head: 1, glow: 0.5 * asks + mix(0.95, 0.42, ramp(q, 3.1, 3.8)) * ramp(q, 2.08, 2.5) });
   return settle(s);
 }

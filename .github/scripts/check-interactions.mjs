@@ -68,10 +68,12 @@ const bring = (chapter, where, node = 'h2') => chapter.evaluate((step, [where, n
   scrollBy({top: step.querySelector(node).getBoundingClientRect().top - innerHeight * where, behavior: 'instant'});
 }, [where, node]);
 // The words are there while they are read, and then go, from the first to the last and in the order in which one reads: in a wide window line by
-// line at an edge, on a phone the heading and then the paragraph, each softly and nearly as one (`gone`: where all have, of the window's height).
-async function leaves(page, gone) {
+// line at an edge, on a phone the heading and then the paragraph, each softly (`first`, `rest`: where all have, of the window's height; on a phone those from the atlas on go under
+// the picture's lower end, so that none ever lies on a brain).
+async function leaves(page, first, ...rest) {
   const chapters = chaptersOf(page);
   for (const index of [0, 1, 2, 3, 4]) {
+    const gone = index > 1 ? rest[0] ?? first : first;
     const shown = () => chapters.nth(index).evaluate(step => [...step.querySelectorAll('.story-word, .home-links > li:has(> a)')].map(node => Number(getComputedStyle(node).opacity)));
     await bring(chapters.nth(index), .62);
     await page.waitForTimeout(1500);
@@ -246,17 +248,16 @@ try {
         await page.evaluate(() => document.fonts.ready);
         // On the light page every chapter is told in one order, for the keyboard too: its name (a heading, a masthead or a
         // logo), the words, what there is to see, the links. They share one left edge (or go from edge to edge) and stand
-        // on the page itself, in no box of their own (a hairline is between two of them). The way to the people is under their photo.
+        // on the page itself, in no box of their own (a hairline is between two of them). The podcast and the journal club begin with their picture, and their name and words are one text under it.
         const misaligned = await page.evaluate(() => [...document.querySelectorAll('.story-act--last .story-step')].flatMap(chapter => {
-          const parts = chapter.matches('.story-step--people')
-            ? ['.home-people__title', '.story-frame', '.home-links li:not(:has(.btn)) a', '.home-people__subtitle', '.story-step__text', '.home-links .btn']
-            : ['h2', '.story-sheet, .story-podcast__logo, .story-latte', '.story-step__text',
-              '.story-world, .story-covers, .story-book-link, .story-guests, .story-drawing', '.story-figures', '.home-links a'];
+          const place = chapter.matches('.story-step--place'), parts = place ? ['h2', '.story-step__text', '.home-links a', '.story-media--place'] : chapter.matches('.story-pair > *') ? ['.story-podcast, .story-latte', '.story-step__words', '.home-links a']
+            : ['h2', '.story-sheet', '.story-step__text',
+              '.story-world, .story-covers, .story-media--book, .story-frame', '.story-figures', '.home-links a'];
           const row = parts.map(part => chapter.querySelector(part)).filter(el => el?.offsetWidth > 1).map(el => el.getBoundingClientRect());
           const links = chapter.querySelector('.home-links'), {backgroundColor, borderLeftWidth, boxShadow} = getComputedStyle(chapter);
           const fine = row.length > 1 && row.every((r, i) => !i || (r.top >= row[i - 1].bottom - 1 && r.top < row[i - 1].bottom + 60)) &&
             row.every(r => Math.abs(r.left - row[0].left) < 1 || (r.left === 0 && r.right === innerWidth)) &&
-            (!links || links === chapter.lastElementChild) && [backgroundColor, borderLeftWidth, boxShadow].join() === 'rgba(0, 0, 0, 0),0px,none';
+            (!links || place || links === chapter.lastElementChild) && [backgroundColor, borderLeftWidth, boxShadow].join() === 'rgba(0, 0, 0, 0),0px,none';
           return fine ? [] : [[chapter.className, row.map(r => [r.left, r.top, r.right, r.bottom].map(Math.round))]];
         }));
         assert.deepEqual(misaligned, [], 'Name, words, picture, links: one order, one edge, no boxes');
@@ -298,9 +299,10 @@ try {
           }
           return document.querySelectorAll('.story-stage.is-drawn canvas').length === 1;
         }));
-        // Every chapter has its picture in time, and something to see (and its words) in the lower half of the window too.
-        for (const [index, above, below] of [[2, .2, .04], [3, .4, .08], [4, .4, .08]]) {
-          await filled(page, index, [[{top: .1, bottom: .55}, above], [{top: .55, bottom: .95}, below]], index === 3 ? .72 : .58);
+        // Every chapter has its picture in time, over the words, and all of it is there to see: it ends within the window's edges.
+        for (const [index, above] of [[2, .12], [3, .25], [4, .25]]) {
+          await filled(page, index, [[{top: .1, bottom: .55}, above]], index === 3 ? .72 : .58);
+          for (const edge of [{left: 0, right: .008}, {left: .992, right: 1}]) assert((await look(page, {...edge, top: .1, bottom: .55})).share < .03, `Chapter ${index}: all of the picture should be in the window`);
           await go(index, .8);
           assert(await chapters.nth(index).evaluate(step => {
             const row = ['h2', '.story-step__text', '.home-links a'].map(node => step.querySelector(node).getBoundingClientRect());
@@ -322,14 +324,14 @@ try {
         assert(Math.max(...await firsts(.09)) > .05 && await heads() === 0, 'The header should wait until the name has gone');
         await alone(page, {bottom: .55}, .7); // (the words are under it)
         await legible(page);
-        await leaves(page, .34);
+        await leaves(page, .34, .43);
         // The fibers are traced before one's eyes, also after a quick flick: the picture grows for a while, and is complete then.
         await go(1, .6);
         await page.waitForTimeout(1500);
         await go(2, .6);
         const grows = [];
         for (const wait of [250, 250, 3800]) { await page.waitForTimeout(wait); grows.push((await look(page, {top: .1, bottom: .42})).share); }
-        assert(grows[0] < .9 * grows[2] && grows[0] < grows[1], `The atlas should be traced and not just be there: ${grows}`);
+        assert(grows[0] < .95 * grows[2] && grows[0] < grows[1], `The atlas should be traced and not just be there: ${grows}`);
         // The question's second line is written while it goes up the window, there and back, and waits for the reader.
         const written = () => script.evaluate(el => {
           const lines = [...el.querySelectorAll('path')], drawn = lines.filter(line => getComputedStyle(line).visibility !== 'hidden').length;
@@ -382,15 +384,32 @@ try {
         await page.evaluate(() => scrollTo(0, 0));
         assert.equal(await page.locator('.story-media--live .story-frame > img:visible').count(), 0);
         assert(!await page.evaluate(() => performance.getEntriesByType('resource').some(({name}) => /still-|start-wide/.test(name))), 'A phone loads no stills of what it draws, and not the wide window\'s');
-        const bookLink = page.locator('.story-book-link');
-        const coverFace = bookLink.locator('.story-spread__cover img');
-        const positions = [];
-        for (const fraction of [1.1, .2, 1.1]) {
-          await bookLink.evaluate((el, f) => scrollBy(0, el.getBoundingClientRect().top - innerHeight * f), fraction);
+        // The book opens to its Contents as it comes by, one page at a time, which can be read and turned: with the buttons, a tap or a swipe.
+        const single = page.locator('.story-media--book'), pile = page.locator('.story-pile'), leaf = page.locator('[data-story-count]');
+        const opened = async f => {
+          await single.evaluate((el, f) => scrollBy(0, el.getBoundingClientRect().top - innerHeight * f), f);
           await page.waitForTimeout(1040);
-          positions.push(await coverFace.evaluate(el => el.getBoundingClientRect().width));
-        }
-        assert(positions[0] > 110 && positions[1] < 2 && positions[2] > 110, 'Open and close the inline book');
+          return pile.locator('.story-pile__sheet').first().evaluate(el => Number(el.style.getPropertyValue('--turn')));
+        };
+        await pile.locator('.story-page').first().waitFor({state:'attached'});
+        assert.deepEqual([await opened(1.1), await opened(.1), await opened(1.1)], [0, 1, 0], 'Open and close the book');
+        await opened(.1);
+        const pages = await pile.locator('.story-page').evaluateAll(all => all.map(sheet => {
+          const last = sheet.lastElementChild;
+          return {fits: last.offsetTop + last.offsetHeight <= sheet.clientHeight - 8, ends: last.matches('.story-toc--part, .story-toc--chapter, .story-toc--authors'), type: parseFloat(getComputedStyle(sheet).fontSize)};
+        }));
+        assert(pages.length > 8 && pages.every(({fits, ends, type}) => fits && !ends && type > 9), `The pages on a phone: ${JSON.stringify(pages)}`);
+        assert.equal(await pile.locator('.story-toc').count(), await page.locator('.story-leaf .story-toc').count(), 'All lines of the Contents');
+        assert.equal(await leaf.textContent(), `1 / ${pages.length}`);
+        await page.getByRole('button', {name:'Next page'}).click();
+        assert.equal(await leaf.textContent(), `2 / ${pages.length}`);
+        await page.waitForTimeout(600);
+        const paper = await pile.boundingBox();
+        await page.touchscreen.tap(paper.x + paper.width * .8, paper.y + 200);
+        assert.equal(await leaf.textContent(), `3 / ${pages.length}`);
+        await page.waitForTimeout(600);
+        await page.touchscreen.tap(paper.x + paper.width * .1, paper.y + 200);
+        assert.equal(await leaf.textContent(), `2 / ${pages.length}`);
         assert(await page.locator('.story-latte__name').isVisible());
         await page.evaluate(() => scrollTo(0, 0));
         // Check the actual artwork and text in every chapter, including the mobile figures.
@@ -421,7 +440,7 @@ try {
         await page.locator('.story-campus').waitFor({state:'visible'});
         assert.equal(await page.locator('.story-covers li:visible').count(), 12);
         assert.equal(await coverList.evaluate(list => list.offsetHeight), coverHeight);
-        assert.equal(await page.locator('.story-guest:visible').count(), 4);
+        await page.waitForFunction(() => [...document.querySelectorAll('.story-guest')].filter(one => getComputedStyle(one).visibility === 'visible').length === 1, null, {timeout: 3000}); // one guest at a time (they fade into each other)
         const info = page.locator('.story-figures-info');
         const note = page.locator('[data-story-reachnote]');
         assert(!await note.isVisible());
@@ -434,7 +453,7 @@ try {
         for (const [figure, detail, property, stops] of [
           ['.story-world', '.story-world__canvas', 'pixels', [.2, .35, .55]],
           ['.story-covers', 'li', 'transform', [.13, .45, .8]],
-          ['.story-book-link', '.story-spread__cover img', 'transform', [.25, .4, .56]],
+          ['.story-media--book', '.story-pile__sheet', 'transform', [.3, .44, .6]],
           ['.story-podcast__logo', '.is-plug', 'transform', [.16, .36, .56]],
           ['.story-latte', '.is-lead', 'transform', [.16, .32, .56]],
           ['.story-media--place', '.story-campus', 'pixels', [.2, .42, .56]],
@@ -509,12 +528,13 @@ try {
           await page.locator(selector).evaluate(node => node.scrollIntoView({block: 'start', behavior: 'instant'}));
           await page.waitForFunction(dark => document.documentElement.classList.contains('is-story-night') === dark, night, {timeout: 3000});
         }
-        // The page ends with the invitation: who pays for the lab stands before its people, and nothing after them.
+        // The chapters come in the order of the menu: what the lab does, its publications, its people, its news, its community. The page ends with the
+        // invitation, with the campus, and small over the footer with who pays for it.
         assert(await page.evaluate(() => {
-          const [funding, people] = ['.home-funding', '.story-step--people'].map(node => document.querySelector(node));
-          return funding.nextElementSibling === people && !people.nextElementSibling && people.closest('.home').lastElementChild.contains(people);
-        }), 'Funders, then the people, then the footer');
-        // The funders' logos pass by, each group in one row over the window's edges; a pointer on a row holds it, and pulling it opens no link.
+          const act = document.querySelector('.story-act--last'), order = ['.story-step--reach', '.story-step--covers', '.story-step--book', '.story-step--people', '.story-step--news', '.story-pair', '.story-step--place', '.home-funding'];
+          return act.children.length === order.length && order.every((node, i) => act.children[i].matches(node)) && act.closest('.home').lastElementChild.contains(act);
+        }), 'The order of the chapters');
+        // The funders' logos pass by, all of them in one line over the window's edges; a pointer on a row holds it, and pulling it opens no link.
         const rows = page.locator('.funders'), at = () => page.locator('.funders__track').evaluateAll(all => all.map(one => one.getBoundingClientRect().left));
         await rows.last().evaluate(node => node.scrollIntoView({block: 'center', behavior: 'instant'}));
         await page.waitForFunction(() => [...document.querySelectorAll('.funders__track')].every(one => one.getBoundingClientRect().left < 12), null, {timeout: 6000});
@@ -522,12 +542,12 @@ try {
         const box = await rows.last().boundingBox(), address = page.url();
         await page.mouse.move(300, box.y + box.height / 2);
         await page.waitForTimeout(150);
-        const held = (await at())[1];
+        const held = (await at())[0];
         await page.waitForTimeout(500);
-        assert(Math.abs((await at())[1] - held) < .5, 'A pointer holds the logos');
+        assert(Math.abs((await at())[0] - held) < .5, 'A pointer holds the logos');
         await page.mouse.down();
         await page.mouse.move(220, box.y + box.height / 2, {steps: 4});
-        assert(Math.abs((await at())[1] - held + 80) < 2, 'The logos can be pulled along');
+        assert(Math.abs((await at())[0] - held + 80) < 2, 'The logos can be pulled along');
         await page.mouse.up();
         assert.equal(page.url(), address);
         await page.mouse.move(200, 5);
@@ -588,11 +608,11 @@ try {
         await page.keyboard.press('Enter');
         assert.equal(await symptoms.first().getAttribute('aria-pressed'), 'false');
         assert.equal(await page.locator('.story-pathway').count(), 0, 'The live picture lights the pathway itself');
-        assert(await page.locator('.story-book-link').isVisible());
+        assert(await page.locator('.story-pile').isVisible());
         await page.locator('.story-step--news .home-links a').click({trial:true});
-        await page.locator('.story-guest a').first().click({trial:true});
+        await page.locator('.story-guest.is-now a').click({trial:true});
         await page.emulateMedia({reducedMotion:'reduce'});
-        await page.locator('.story-stage, .story-spread, .story .is-waiting').first().waitFor({state:'detached'});
+        await page.locator('.story-stage, .story-pile, .story .is-waiting').first().waitFor({state:'detached'});
         assert.equal(await page.locator('[data-story].has-shot, .story-stage, .story-campus').count(), 0);
         assert.equal(await page.locator('.story-media--live .story-frame > img:visible').count(), 3);
         assert.equal(await page.locator('.story .is-animated, .story-descend:visible').count(), 0);
@@ -765,7 +785,7 @@ try {
         // the circuits come one after the other while one reads about them, each with its name; in the end all four are there, and no name lies on the
         // words; the mouse lights one of them
         const circuits = desk.locator('[data-story-legend] button');
-        for (const [far, count] of [[.85, 1], [.72, 2], [.36, 4]]) {
+        for (const [far, count] of [[.9, 1], [.81, 2], [.4, 4]]) {
           await bring(scenes.nth(4), far);
           await circuits.nth(count - 1).waitFor({state:'visible'});
           await desk.waitForTimeout(1500);
@@ -813,10 +833,51 @@ try {
         // itself: it gets to its end without another scroll.
         const {width: before, height: high} = desk.viewportSize();
         await desk.setViewportSize({width: 1280, height: 665});
+        // The podcast and the journal club stand beside each other, all of both in a laptop's window: their logos on one middle line, the words of both
+        // beginning on one line. The podcast's plug is in one of its guests. They take turns; the mouse holds the one that is there, the lamp is a
+        // button for the next, and the arrow keys go through them.
+        const pair = desk.locator('.story-pair'), guest = desk.locator('.is-lit .story-guest.is-now a');
+        await desk.mouse.move(0, 0);
+        await pair.evaluate(node => scrollBy({top: node.getBoundingClientRect().top - document.querySelector('.site-header').offsetHeight - 6, behavior: 'instant'}));
+        await guest.waitFor({timeout: 9000});
+        await desk.waitForTimeout(700);
+        const series = await pair.evaluate(node => {
+          const box = one => one.getBoundingClientRect(), all = name => [...node.querySelectorAll(name)].map(box), page = box(document.querySelector('.site-header .wrap')), middle = r => r.top + r.height / 2;
+          const [words, club] = all('.story-step__words'), [logo] = all('.story-podcast__logo'), [podcast] = all('.story-podcast'), [cup] = all('.story-latte'), [face] = all('.is-now .story-guest__face'), [plug] = all('.is-plug'), [more, other] = all('.home-links');
+          return {
+            fits: Math.max(more.bottom, other.bottom) <= innerHeight, edge: Math.abs(words.left - page.left) < 1 && Math.abs(logo.left - page.left) < 1, line: Math.abs(words.top - club.top) < 1,
+            logos: Math.abs(middle(podcast) - middle(cup)) < 12, under: words.top > podcast.bottom && club.top > cup.bottom, beside: cup.left > words.right && cup.left > podcast.right,
+            plugged: Math.abs(middle(face) - middle(plug)) < 3 && Math.abs(face.left - plug.right) < 4,
+          };
+        });
+        assert.deepEqual(series, {fits: true, edge: true, line: true, logos: true, under: true, beside: true, plugged: true}, 'The podcast and the journal club beside each other');
+        const says = async () => { await guest.waitFor({timeout: 5000}); return guest.getAttribute('data-story-guest'); }, another = said => desk.waitForFunction(said => document.querySelector('.story-guest.is-now a').dataset.storyGuest !== said, said, {timeout: 9000});
+        await another(await says());
+        await guest.hover();
+        const held = await says();
+        await desk.waitForTimeout(6000);
+        assert.equal(await says(), held, 'The mouse holds the guest');
+        await desk.getByRole('button', {name: 'Next guest'}).click();
+        await another(held);
+        const next = await says();
+        await guest.focus();
+        await desk.waitForTimeout(500);
+        await desk.keyboard.press('ArrowLeft');
+        await another(next);
+        assert.equal(await says(), held, 'The arrow keys go through the guests');
+        assert(await guest.evaluate(link => link === document.activeElement));
+        await desk.evaluate(() => document.activeElement.blur());
+        // the cup is stirred when one points at it, and is as it was after that
+        const lead = desk.locator('.story-latte .is-dip'), stands = () => lead.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).e);
+        await desk.locator('.story-latte').hover();
+        await desk.waitForFunction(() => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.story-latte .is-dip')).transform).e) > 10, null, {timeout: 3000});
+        await desk.waitForTimeout(2200);
+        assert.equal(await stands(), 0);
+        await desk.mouse.move(0, 0);
         for (const [chapter, thing, words] of [
           ['reach', '.story-world', 'h2, .story-step__text, .story-figures, .home-links'], ['book', '.story-media--book', 'h2, .story-step__text, .home-links'],
-          ['podcast', '.story-guests', '.story-podcast__logo, .story-step__text, .home-links'], ['people', '.story-lab', '.home-people__title, .home-people__subtitle, .story-step__text, .home-links'],
-          ['place', '.story-media--place', 'h2, .story-step__text'], ['covers', '.story-covers', 'h2, .story-step__text, .home-links'],
+          ['people', '.story-lab', 'h2, .story-step__text, .home-links'],
+          ['place', '.story-media--place', 'h2, .story-step__text, .home-links'], ['covers', '.story-covers', 'h2, .story-step__text, .home-links'],
         ]) {
           const step = desk.locator(`.story-step--${chapter}`);
           await step.evaluate((node, [thing, words]) => {
@@ -864,19 +925,18 @@ try {
         const covered = await desk.locator('.story-covers li').count();
         assert(wall[0][0] === 0 && wall[1][0] > 0 && wall[1][1] < covered && wall[3][0] === 0, `The covers should come one after the other: ${JSON.stringify(wall)}`);
         assert.deepEqual(wall[2], [covered, covered, Math.ceil(covered / 9)], 'The covers should stand in line');
-        // The journal club: its lettering over the words, its cup beside them, which is filled as soon as it is seen
+        // The journal club's cup is filled as soon as it is seen
         const poured = await desk.locator('.story-step--latte').evaluate(async step => {
           const box = node => step.querySelector(node).getBoundingClientRect(), wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-          const [name, words, link, cup] = ['.story-latte__name', '.story-step__text', '.home-links', '.is-cup'].map(box);
-          const beside = words.top > name.bottom && link.top >= words.bottom - 1 && cup.left > Math.max(name.right, words.right) && cup.width > 300, coffee = [];
+          const cup = box('.is-cup'), coffee = [];
           for (const [part, ms] of [[1.1, 500], [.25, 2600]]) {
             scrollBy({top: box('.story-latte').top - innerHeight * part, behavior: 'instant'});
             await wait(ms);
             coffee.push(box('.is-coffee').width / cup.width);
           }
-          return {beside, coffee};
+          return coffee;
         });
-        assert(poured.beside && poured.coffee[0] < .1 && poured.coffee[1] > .5, `The cup beside the words, and its coffee: ${JSON.stringify(poured)}`);
+        assert(poured[0] < .1 && poured[1] > .5, `The coffee: ${poured}`);
         // The campus: its names are written when their buildings stand, and both are there to be read in the end.
         const named = await desk.locator('.story-drawing').evaluate(async drawing => {
           const pen = CanvasRenderingContext2D.prototype, plain = pen.fillText, views = [], wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -906,11 +966,15 @@ try {
           await desk.keyboard.press('Escape');
           await desk.locator('#image-viewer[open]').waitFor({state: 'detached'});
         }
-        // The funders' logos stand still, each group in one row from one edge of the page to the other.
-        assert.deepEqual(await desk.locator('.funders').evaluateAll(all => all.map(row => {
-          const page = row.closest('.wrap').querySelector('h2').getBoundingClientRect(), logos = [...row.querySelectorAll('li')].map(one => one.getBoundingClientRect());
+        // The funders' logos stand still, today's and those of before in a row each, beside their words, within the page.
+        assert.deepEqual(await desk.locator('.funders ul').evaluateAll(all => all.map((row, k) => {
+          const {left, right} = document.querySelector('.site-header .wrap').getBoundingClientRect(), word = document.querySelectorAll('.funders__label')[k].getBoundingClientRect(), logos = [...row.querySelectorAll('li')].map(one => {
+            // (Safari measures what is scaled by `zoom` in its own, unscaled pixels)
+            const box = one.getBoundingClientRect(), by = 'currentCSSZoom' in one ? 1 : Number(getComputedStyle(one).zoom);
+            return new DOMRect(box.x * by, (box.y + scrollY) * by - scrollY, box.width * by, box.height * by);
+          });
           const middle = one => one.top + one.height / 2;
-          return Math.abs(logos[0].left - page.left) < 1 && Math.abs(logos.at(-1).right - page.right) < 1 && logos.every((one, i) => Math.abs(middle(one) - middle(logos[0])) < 1 && (!i || one.left - logos[i - 1].right > 20));
+          return Math.abs(word.left - left) < 1 && logos[0].left > word.left + 100 && logos.at(-1).right < right + 1 && logos.every((one, i) => Math.abs(middle(one) - middle(word)) < 2 && (!i || one.left - logos[i - 1].right > 12));
         })), [true, true]);
         // The map's numbers count up while it fills, by themselves.
         const downloads = desk.locator('[data-story-figure="downloads"]'), counted = async () => Number((await downloads.textContent()).replace(',', ''));
@@ -924,22 +988,17 @@ try {
         const halfway = await counted();
         assert(halfway > 100 && halfway < 39403, `The downloads should count up: ${halfway}`);
         await desk.waitForFunction(() => document.querySelector('[data-story-figure="downloads"]').textContent === '39,403' && document.querySelector('[data-story-year]').textContent === '2026', null, {timeout: 6000});
-        assert.equal(await desk.locator('.story-guest:visible').count(), await desk.locator('.story-guest').count());
         // the front page: the lead, two stories at its right, three headlines in a row under them
         assert(await desk.locator('.story-sheet').evaluate(sheet => {
           const [lead, one, two, ...briefs] = [...sheet.querySelectorAll('.story-item')].map(item => item.getBoundingClientRect());
           return one.left >= lead.right - 1 && two.top >= one.bottom - 1 && briefs.length === 3 && briefs.every((r, i) => r.top >= Math.max(lead.bottom, two.bottom) - 1 && Math.abs(r.top - briefs[0].top) < 1 && (!i || r.left > briefs[i - 1].left));
         }));
-        // a cover under the mouse names its article, and a guest offers the episode
+        // a cover under the mouse names its article
         const covers = desk.locator('.story-covers');
         await covers.evaluate(list => list.scrollIntoView({block: 'center', behavior: 'instant'}));
         await desk.waitForTimeout(900);
         await covers.locator('li:nth-child(5) a[data-article]').hover();
         await desk.locator('.cover-note').waitFor({state:'visible', timeout:5000});
-        const guest = desk.locator('.story-guest a').nth(9);
-        await guest.scrollIntoViewIfNeeded();
-        await guest.hover();
-        await desk.waitForFunction(() => getComputedStyle(document.querySelectorAll('.story-guest__play')[9]).opacity === '1', null, {timeout: 5000});
 
         // The book shows its cover, and opens by itself when it is in the window. Then its leaves are the reader's to turn, and all lines of every page
         // are on it.
@@ -975,6 +1034,8 @@ try {
         // The podcast's cable is drawn as soon as the logo is seen. Its path is minified and may use relative, horizontal, vertical or exponent
         // syntax: what is drawn of it must stay on the artwork.
         const logo = desk.locator('[data-story-logo]');
+        await logo.evaluate(node => node.scrollIntoView({block: 'center', behavior: 'instant'})); // (it is made ready again as it goes out at the window's foot)
+        await desk.waitForTimeout(400);
         await logo.evaluate(node => scrollBy({top: node.getBoundingClientRect().top - innerHeight * 1.1, behavior: 'instant'}));
         await desk.waitForTimeout(500);
         const drawing = [];

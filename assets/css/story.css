@@ -6,15 +6,15 @@
    and with less motion, every chapter has its still.
 
    What the scripts set: --w (how much of the arrow at the first screen's foot is there), --t2 (of what follows the question's handwriting),
-   --on (how much of its colour a word has that says what the picture shows), --lit (the live picture's light; the podcast's lamp), --mx and
+   --on (how much of its colour a word has that says what the picture shows), --lit (the live picture's light), --mx and
    --my (where on the picture a circuit's name points to), --dot (that circuit's colour), --open, --turn and --shade (the book in a wide
    window: how far it is open, a leaf turned, and how dark that is meanwhile). */
 @property --w { syntax: "*"; inherits: false; }
 @property --lit { syntax: "*"; inherits: false; }
 @property --turn { syntax: "*"; inherits: false; }
 
-/* In the dark a chapter's name and its sentence are one thought: the same size, the name in ink and the sentence after it in gray (--say). On the light
-   page the names are headings (--head). Large are only the institute's name, the question and the invitation at the end. */
+/* A chapter's name is a heading (--head), the same in the dark and on the light page, and its sentence after it in gray (--say). Larger are only the
+   institute's name, the question and the invitation at the end. */
 .home--story { --head: clamp(27px, 7.2vw, 32px); --lap: 24px; --rise: 26px; --half: clamp(48px, 7.5svh, 68px); --say: clamp(17.5px, 4.6vw, 21px); background: var(--bg); }
 .story { --shot: clamp(270px, min(103vw, 58svh), 660px); --apart: clamp(40px, 7.5svh, 72px);
   /* (the name's size on a phone; and how high the brain's middle is above the first window's foot: so that all of the brain begins under the links) */
@@ -22,7 +22,7 @@
 .story-step { display: grid; grid-template-columns: minmax(0, 1fr); }
 .story-step > * { min-width: 0; }
 .story-step__words { display: grid; justify-items: start; max-width: 33rem; }
-.story-step h2 { font-size: var(--say); font-weight: 560; line-height: 1.38; letter-spacing: -.014em; }
+.story-step h2 { margin-bottom: 7px; font-size: var(--head); font-weight: 500; line-height: 1.1; letter-spacing: -.036em; text-wrap: balance; }
 .story-step__text { max-width: 31em; color: var(--muted); font-size: var(--say); line-height: 1.38; letter-spacing: -.012em; }
 .story-step .home-links a { min-height: 44px; }
 /* (the page's one button, on the first screen and at its end) */
@@ -92,7 +92,7 @@
 .story-script svg { display: inline-block; max-width: 100%; height: auto; margin-block: -.05em; overflow: visible; vertical-align: top; fill: none; stroke: currentColor; stroke-width: 48; stroke-linecap: round; stroke-linejoin: round; }
 /* (the last two words are a line of their own: browsers balance the two lines each in their way) */
 .story-script__last { display: block; white-space: nowrap; }
-.story-step--question h2 { font-size: clamp(27px, 7.3vw, 40px); font-weight: 540; line-height: 1.1; letter-spacing: -.034em; }
+.story-step--question h2 { margin-bottom: 0; font-size: clamp(27px, 7.3vw, 40px); font-weight: 540; line-height: 1.1; letter-spacing: -.034em; }
 .story-step--question .story-step__text { max-width: 22em; margin-top: 22px; }
 .story-step--question .home-links { justify-content: center; margin-top: 6px; }
 .story.has-shot .story-step--question :is(.story-step__text, .home-links) { translate: 0 calc((1 - var(--t2, 1)) * 14px); }
@@ -116,17 +116,7 @@
   .story-media--live .story-frame:not(.is-still) > img { display: none; }
 }
 @media (max-width: 899px), (max-height: 540px) {
-  .story-step:is(.story-step--live, .story-step--reach, .story-step--covers, .story-step--book, .story-step--place) .story-step__text { margin-top: calc(.15em - 14px); }
-  .story-act--last .story-step--people {
-    grid-template-columns: auto minmax(0, 1fr); align-items: center;
-    & > *, & .home-people__title, & .home-people__subtitle, & .story-step__text, & .home-links li { grid-column: 1 / -1; }
-    & .home-links { display: contents; }
-    & .home-people__title, & .story-media, & .home-links li { order: -1; }
-    & .home-people__title { order: -2; }
-    & .home-people__subtitle { margin: clamp(30px, 5svh, 44px) 0 0 -.02em; font-size: clamp(42px, min(12.4vw, 9svh), 76px); font-weight: 540; line-height: 1; letter-spacing: -.046em; }
-    & .home-links li:has(.btn) { order: 1; grid-column: 1; margin-top: 8px; }
-    & .home-links li:has([href^="mailto:"]) { order: 2; grid-column: 2; margin: 8px 0 0 14px; }
-  }
+  .story-step:is(.story-step--live, .story-step--reach, .story-step--covers, .story-step--book, .story-step--people, .story-step--place) .story-step__text { margin-top: calc(.15em - 14px); }
 }
 /* A picture's source, behind an "i", opens under it. The "i" is in the picture's corner, or at the end of the line of links. */
 .story-media--live details[open] { padding-block: 10px 2px; }
@@ -171,11 +161,11 @@
   & > .story-step { transition: opacity 180ms ease-out; }
   & > .story-step:has(:focus-visible, details[open]) :is(.story-word, svg, li, .story-media--live) { opacity: 1 !important; pointer-events: auto !important; }
   & > .story-step--words { --over: 5svh; padding-top: var(--over); }
-  & > :is(.story-step--question, .story-step--live) { --over: 58lvh; padding-top: var(--over); }
-  & > .story-step--question { --over: 56lvh; }
+  & > :is(.story-step--question, .story-step--live) { --over: 34lvh; padding-top: var(--over); }
+  & > .story-step--question { --over: 36lvh; }
   /* (it begins higher than its words need: the circuits' names, which stand on the picture, are in it, and would come up with the page if it did not fill
      the window when the first of them comes) */
-  & > .story-step:last-child { margin-top: -42lvh; --over: 100lvh; --under: calc(var(--lap) + 8lvh); padding: 0 0 var(--under); & h2 { margin-top: var(--over); } }
+  & > .story-step:last-child { margin-top: -42lvh; --over: 84lvh; --under: calc(var(--lap) + 12lvh); padding: 0 0 var(--under); & h2 { margin-top: var(--over); } }
   /* (the shade under them is in the picture: journey.js. Words that have gone by leave nothing behind, not even their shadow) */
   & > .story-step.is-gone { text-shadow: none; }
   & .story-frame { display: none; }
@@ -206,23 +196,20 @@
 .story-act--last { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--half); margin-top: calc(-1 * var(--lap)); padding-block: 42px var(--half); border-radius: var(--lap) var(--lap) 0 0; background: var(--bg); }
 .story-act--last .story-step { gap: 14px; }
 /* (a hairline between two chapters, with a short dark beginning) */
-.story-act--last > * + .story-step, .story-act--last .home-funding > .wrap {
+.story-act--last > * + :is(.story-step, .story-pair), .story-pair > * + .story-step, .story-act--last .home-funding > .wrap {
   position: relative; padding-top: var(--half); border-top: 1px solid var(--line);
   &::before { content: ""; position: absolute; top: -1px; left: 0; width: 18px; height: 1px; background: var(--ink); }
 }
-/* (its name is a heading here, larger than the sentence after it: no picture of the brain leads the eye from one to the next) */
-.story-act--last .story-step h2 { margin-bottom: 7px; font-size: var(--head); font-weight: 500; line-height: 1.1; letter-spacing: -.036em; text-wrap: balance; }
-.story-act--last .home-people__title { font-size: var(--say); font-weight: 560; line-height: 1.38; letter-spacing: -.014em; }
 /* (the arrow says that it is a link; the line comes under the pointer) */
-.story-act--last .home-links .text-action:not(:hover, :focus-visible) { text-decoration-color: transparent; }
+.story-act--last :is(.home-links, figcaption) .text-action:not(:hover, :focus-visible) { text-decoration-color: transparent; }
 .story-act--last .story-step__words { display: contents; }
 .story-act--last .home-links { order: 1; }
 .story-act--last .story-step__text { text-wrap: balance; }
 .story-act--last .story-step--place .story-step__text { text-wrap: pretty; }
-.story-act--last :where(.story-step--reach, .story-step--covers, .story-step--book, .story-step--podcast) .story-media { display: contents; }
+.story-act--last :where(.story-step--reach, .story-step--covers, .story-step--book) .story-media { display: contents; }
 /* from the words to what there is to see: the same step everywhere (14px of it are the grid's gap) */
-.story-act--last :is(.story-world, .story-covers, .story-guests) { margin-top: calc(var(--rise) - 14px); }
-.story-act--last :is(.story-step--podcast, .story-step--latte) h2, .story-act--last .story-step--news :is(h2, .story-step__text) { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; }
+.story-act--last :is(.story-world, .story-covers) { margin-top: calc(var(--rise) - 14px); }
+.story-act--last .story-step--news :is(h2, .story-step__text) { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; }
 
 /* Lead-DBS: where in the world it is used, year by year as the page goes by, and how often. Its two figures are one line of text, the numbers in
    the weight and size of a figure; the note on them is behind the "i" at the line's end. */
@@ -258,23 +245,37 @@
   & img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 }
 @media (min-width: 700px) { .story-covers li:is(:nth-child(13), :nth-child(14)) { display: list-item; } }
-.story-guest__face, .story-covers a, .story-player .icon-button { transition: transform 120ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; }
+.story-covers a, .story-player .icon-button { transition: transform 120ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; }
 
-/* The book, open as wide as the page's column: its first spread, with the original title and contents. The link around it always takes the same
-   room. A page is paper; its type is set in shares of the leaf's width (--lw), like a printed page. */
+/* The book: its cover, as wide as the page's column, which opens to its Contents, one page at a time (assets/js/story/book.js); without scripts the
+   cover is a link. A page is paper; its type is set in shares of the leaf's width (--lw), like a printed page. */
 .story-book, .story-book__bar { display: none; }
 .story-book-link { display: block; width: min(74%, 300px); margin-top: calc(var(--rise) - 14px); box-shadow: 0 14px 28px -14px rgb(0 0 0 / .38); }
 .story-book-link img { width: 100%; }
-.story-book-link:has(.story-spread) { --lw: min(calc(50vw - var(--gut)), 230px); position: relative; width: calc(2 * var(--lw)); height: calc(var(--lw) * 1.23); perspective: 1000px; box-shadow: none; }
-.story-book-link:has(.story-spread) > img { display: none; }
-.story-spread { position: absolute; inset: 0 0 0 50%; transform: translateX(-50%); }
-.story-spread__cover { position: absolute; inset: 0; perspective: 1000px; perspective-origin: left center; }
-.story-spread .story-page, .story-spread__cover img { position: absolute; inset: 0; border: 1px solid #e6e3da; border-radius: 1px 4px 4px 1px; background: #fdfcf8; box-shadow: 0 10px 24px -11px rgb(30 34 41 / .32); overflow: hidden; }
-.story-spread > .story-page { box-shadow: inset 6px 0 9px -8px #51472d, 0 10px 24px -11px rgb(30 34 41 / .32); }
-/* (a line that only half fits on the small page is left out) */
-.story-spread .story-toc:nth-child(n+24) { visibility: hidden; }
-.story-spread__cover img { height: 100%; border: 0; object-fit: cover; transform-origin: left center; }
-.story-spread__cover .story-page { left: -100%; right: 100%; border-radius: 4px 1px 1px 4px; box-shadow: inset -6px 0 9px -8px #51472d, 0 10px 24px -11px rgb(30 34 41 / .32); transform: rotateY(90deg); transform-origin: right center; }
+.story-media--book.is-leafing {
+  & .story-book-link { display: none; }
+  & .story-book, & .story-book__bar { display: block; }
+  & .story-book__bar { display: flex; align-items: center; gap: 6px; visibility: hidden; opacity: 0; transition: opacity 240ms ease; }
+  &.is-open .story-book__bar { visibility: visible; opacity: 1; }
+}
+.story-book__bar .icon-button { border: 1px solid var(--line-strong); border-radius: 50%; user-select: none; -webkit-user-select: none; &:first-child svg { transform: scaleX(-1); } &[aria-disabled="true"] { opacity: .35; cursor: default; } }
+.story-book__count { min-width: 4.4em; color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; text-align: center; }
+.story-act--last .story-media--book.is-single {
+  --lw: min(100vw - 2 * var(--gut), 400px); --lh: calc(1.23 * var(--lw)); display: block; width: var(--lw); margin-top: calc(var(--rise) - 14px);
+  & .story-leaf { display: none; }
+  & .story-book__bar { justify-content: center; margin-top: 12px; }
+}
+.story-pile { position: relative; height: var(--lh); border-radius: 1px 5px 5px 1px; box-shadow: 0 18px 34px -18px rgb(30 34 41 / .5); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.story-pile__sheet {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 1px 5px 5px 1px; background: #fdfcf8; box-shadow: inset 0 0 0 1px #e9e6dd, inset 14px 0 18px -16px rgb(81 71 45 / .5);
+  transform: perspective(2000px) rotateY(calc(var(--turn, 0) * -92deg)); transform-origin: 0 50%; backface-visibility: hidden;
+  & img { width: 100%; height: 100%; object-fit: cover; }
+  &.is-under { visibility: hidden; }
+}
+.story-pile .story-page { padding: calc(var(--lw) * .075) calc(var(--lw) * .07); font-size: calc(var(--lw) * .0302); line-height: 1.34; }
+.story-pile .story-toc--title { font-size: 1.75em; }
+.story-pile .story-toc--authors { padding-left: 1.75em; }
+.story-pile .story-toc--section { padding-left: 1.75em; }
 .story-page { padding: calc(var(--lw) * .085) calc(var(--lw) * .09) calc(var(--lw) * .1); color: #1f2325; font-size: calc(var(--lw) * .024); line-height: 1.4; letter-spacing: 0; }
 .story-toc { display: flex; align-items: baseline; gap: .7em; }
 .story-toc__text { flex: 1; min-width: 0; text-wrap: pretty; }
@@ -353,53 +354,67 @@
 }
 .story-item--brief { display: none; }
 
-/* The podcast and the journal club: their logos are their headings, on the page itself and as wide as its column */
-.story-podcast__logo, .story-latte { order: -1; width: min(100%, 420px); margin-bottom: 4px; }
+/* The podcast and the journal club, two smaller things: what there is to see comes first (the podcast's logo and its guests; the club's cup), and
+   under it the name and the words run on as one text. */
+.story-pair { display: grid; gap: var(--half); }
+.story-pair .story-media { order: -1; margin-bottom: 8px; }
+.story-act--last .story-pair .story-step__words { display: block; color: var(--muted); font-size: var(--say); line-height: 1.38; letter-spacing: -.013em; text-wrap: balance; }
+.story-act--last .story-pair :is(h2, .story-step__text) { display: inline; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: inherit; }
+.story-act--last .story-pair h2 { font-weight: 540; color: var(--ink); &::after { content: ". "; white-space: pre-wrap; } }
 .story-podcast__logo svg { display: block; width: 100%; height: auto; }
-.story-podcast__logo .is-glow { opacity: var(--lit, 1); }
-/* (the portraits fill their columns: the row begins and ends where the text does; every name takes two lines) */
-.story-guests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; width: 100%; max-width: 420px; margin: 0; padding: 0; list-style: none; }
-.story-guest { color: var(--muted); font-size: clamp(12px, 3.35vw, 14px); line-height: 1.25; text-align: center; text-wrap: balance; &:nth-child(n+5) { display: none; } }
-.story-guest a { display: grid; justify-items: center; gap: 6px; color: inherit; text-decoration: none; & > :last-child { width: min-content; } }
-/* a guest whose episode can be played: a small play mark at the portrait's corner, which grows over the whole portrait, with its words, under the
-   pointer or the keyboard */
-.story-guest__face { position: relative; display: block; width: 100%; & img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; } }
-.story-guest__play { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 50%; background: rgb(12 22 30 / .72); color: #fff; font-size: 10.5px; font-weight: 600; line-height: 1.1; opacity: 0; transition: opacity 160ms ease; & svg { width: 22px; height: 22px; } }
-.story-guest__face::after { content: ""; position: absolute; right: 0; bottom: 0; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
-.story-guest__face::before { content: ""; position: absolute; z-index: 1; right: 6.8%; bottom: 7.5%; width: 11%; aspect-ratio: 1; background: var(--bg); clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
-@media (hover: hover) and (pointer: fine) {
-  .story-guest a:hover .story-guest__play { opacity: 1; }
-  .story-guest a:hover .story-guest__face::before, .story-guest a:hover .story-guest__face::after { opacity: 0; }
+.story-podcast__logo .is-glow { opacity: var(--lamp, 1); }
+/* The podcast's guests, one at a time (guests.js), at the end of the cable of its logo: gray while they are not plugged in, then in colour. (The plug's pins
+   end at the logo's right edge, 60.7% down; the portrait's line is the logo's.) */
+.story-podcast { display: flex; align-items: flex-start; --across: min(100vw - 2 * var(--gut), 480px); width: var(--across); }
+.story-act--last .story-podcast__logo { position: relative; flex: none; width: 77%; margin: 0; }
+.story-podcast__lamp { position: absolute; left: 1%; top: 3%; width: 25%; height: 62%; padding: 0; border: 0; border-radius: 50% 50% 40% 40%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.story-guests { flex: none; display: grid; width: 22.4%; margin: 0 0 0 -.3%; padding: calc(var(--across) * .0937) 0 0; list-style: none; }
+.story-guest {
+  grid-area: 1 / 1; color: var(--ink); font-size: clamp(13px, 3.5vw, 15px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-align: center; text-wrap: balance;
+  & a { display: block; color: inherit; text-decoration: none; }
+  & .sr-only { position: absolute; }
+  .story-guests:not(.is-turning) > &:not(:first-child) { display: none; }
 }
-.story-guest a:active .story-guest__face { transform: scale(.97); opacity: .78; }
-.story-guest a:focus-visible { outline: 0; }
-:root:not(.is-pointed) .story-guest a:focus-visible .story-guest__play { opacity: 1; outline: 2px solid var(--action); outline-offset: 2px; }
+.story-guest__face { position: relative; display: block; margin-bottom: 9px; & img { width: 100%; aspect-ratio: 1; border: max(1.6px, calc(var(--across) * .0043)) solid #384656; border-radius: 50%; object-fit: cover; } }
+.story-guest__play { position: absolute; right: -2%; bottom: -2%; display: grid; place-items: center; width: 33%; aspect-ratio: 1; border-radius: 50%; background: #384656; box-shadow: 0 0 0 2.5px var(--bg); color: #fff; & svg { width: 62%; height: 62%; } }
+.is-turning > .story-guest {
+  visibility: hidden; opacity: 0; transition: opacity 130ms ease, visibility 0s 130ms;
+  & .story-guest__face { transform: scale(.7) rotate(-14deg); transition: transform 200ms ease-in; }
+  & .story-guest__play { transform: scale(0); transition: transform 160ms ease-in; }
+  & img { filter: grayscale(1); transition: filter 200ms ease; }
+  &.is-now { visibility: visible; opacity: 1; transition: opacity 180ms ease 120ms, visibility 0s; & .story-guest__face { transform: scale(.9); transition: transform 300ms cubic-bezier(.3, 1.5, .5, 1); } }
+  .is-lit > &.is-now { & .story-guest__face { transform: none; transition: transform 460ms cubic-bezier(.3, 2.4, .5, 1); } & .story-guest__play { transform: none; transition: transform 380ms cubic-bezier(.3, 2, .5, 1) 140ms; } & img { filter: none; } }
+}
+@media (hover: hover) and (pointer: fine) { .is-lit > .story-guest.is-now a:hover .story-guest__face { transform: rotate(-5deg) scale(1.05); } }
+.story-guest a:active .story-guest__face { opacity: .7; }
 
-/* the journal club's logo in two drawings, the lettering and the cup, which has some room at its right, where the electrode comes in: that lies in the
-   page's margin. The electrode is a stirrer with an end. */
-.story-latte { display: grid; grid-template-columns: minmax(0, 916fr) minmax(0, 415fr); align-items: center; }
-.story-latte svg { display: block; width: 100%; height: auto; overflow: visible; }
-.story-latte__cup { overflow: hidden; overflow: clip visible; margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); & svg { width: calc(100% * 515 / 415); max-width: none; } }
+/* The journal club's logo in two drawings, the lettering and the cup. The electrode is a stirrer with an end (stir.js). */
+.story-latte { display: grid; grid-template-columns: minmax(0, 916fr) minmax(0, 415fr); align-items: center; width: min(100%, 480px); & svg { display: block; width: 100%; height: auto; overflow: visible; } }
+.story-latte__cup svg { width: calc(100% * 515 / 432); }
 .story-latte .is-line { fill: #865829; }
 .story-latte .is-claim { transform-box: fill-box; transform-origin: left center; transform: scale(1.11, 1.16); }
 .story-latte .is-shaft { display: none; }
+.story-latte .is-art { transform-box: fill-box; transform-origin: 50% 50%; }
 
-/* the people: their picture under the name and the way to all of them; then the invitation with which the page ends, in a large line, and its two answers
-   beside each other */
+/* the people: a photo of all of them */
 .story-step--people {
-  & h2 { display: contents; }
-  & .home-people__title { order: -2; }
-  & .home-people__subtitle { color: var(--ink); }
-  & .story-media { order: -1; margin-top: 4px; }
+  & .story-media { margin-top: 10px; }
   & .story-frame { border-radius: var(--r-lg); & img { width: 100%; } }
   & .story-frame::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
   & .story-lab { display: block; }
   & .story-lab a { display: none; }
 }
 
+/* The end of the page is an invitation, and so in a large line; its answers; and where that is, the campus. */
+.story-act--last .story-step--place {
+  & h2 { margin: 0 0 14px -.02em; font-size: clamp(42px, min(12.4vw, 9svh), 76px); font-weight: 540; line-height: 1; letter-spacing: -.046em; }
+  & .home-links { order: 0; margin-top: 8px; }
+  & .story-media { margin-top: 22px; }
+}
+
 /* The campus, as wide as the window: ink lines on the page; the building that a name points to is filled. (Its two names stand above it, close under the
    words. The drawing's own are in its units, so they shrink with it: larger where the drawing is small.) */
-.story-media--place { position: relative; margin: 0 calc(-1 * var(--gut)); & figcaption { margin: 20px var(--gut) 0; } }
+.story-media--place { position: relative; margin: 0 calc(-1 * var(--gut)); & figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; margin: 14px var(--gut) 0; & a { white-space: nowrap; } & .text-action { font-size: 16px; } & a:not(.text-action) { color: var(--muted); font-size: 13px; text-decoration: none; } } }
 .story-drawing svg { display: block; width: 100%; height: auto; overflow: visible; }
 .story-drawing :is(path, line, polyline) { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .story-drawing .is-ground { stroke: var(--line-strong); }
@@ -411,7 +426,7 @@
 .story-drawing.is-building svg { visibility: hidden; }
 
 /* who pays for it (assets/css/home.css) */
-.home--story .home-funding { padding-block: 0; }
+.home--story .home-funding { padding-block: 0; & h2 { grid-area: auto; } }
 
 /* the podcast player: a card that stays at the bottom of the window, over the page (assets/js/story/player.js): who and what, the transcript (it can be
    folded away), Spotify's player, a note */
@@ -441,9 +456,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .story-sheet__head::after { transform-origin: left; transition: transform 540ms cubic-bezier(.22, 1, .36, 1); }
   .story-sheet__head.is-waiting::after { transform: scaleX(0); }
-  .story-guest, .story-figures > div { transition: transform 460ms cubic-bezier(.22, 1, .36, 1); }
+  .story-figures > div { transition: transform 460ms cubic-bezier(.22, 1, .36, 1); }
   .story-figures > :nth-child(2) { transition-delay: 40ms; }
-  .story-guests.is-waiting .story-guest { transform: translateY(8px); }
   .story-figures.is-waiting > div { transform: translateY(6px); }
   /* (nor is there a number that is not the true one, before it rolls to that) */
   .story-reach__facts { transition: opacity 260ms ease-out; }
@@ -453,7 +467,7 @@
   .story-pathway, .story-legend:has(button) li { transition: opacity 240ms ease-out; }
   .is-animated {
     view-timeline-name: --illustration;
-    & :is(li, .story-spread, .story-spread__cover > img, .story-spread__cover > .story-page, .is-lead, .is-art, .is-coffee), &.story-frame > img {
+    & :is(li, .is-lead, .is-art, .is-coffee), &.story-frame > img {
       animation-fill-mode: both;
       animation-duration: auto;
       animation-timeline: --illustration;
@@ -476,9 +490,6 @@
   :root:not(.is-pointed) .story-covers.is-animated:has(:focus-visible) { overflow-x: auto; }
   :root:not(.is-pointed) .story-covers.is-animated:has(:focus-visible) li { order: 0; transform: none !important; }
   .story-frame.is-animated > img { --start: 0; --end: 100; animation-name: story-settle; animation-timing-function: linear; }
-  .story-spread, .story-spread__cover > :where(img, .story-page) { --start: 32; --end: 64; animation-name: story-spine; animation-timing-function: ease-in-out; }
-  .story-spread__cover img { animation-name: story-open; animation-timing-function: ease-in; }
-  .story-spread__cover .story-page { animation-name: story-title; animation-timing-function: ease-out; }
   .story-latte.is-animated .is-lead { --start: 20; --end: 48; animation-name: story-stir; animation-timing-function: ease-out; }
   .story-latte.is-animated .is-art { --start: 32; --end: 52; animation-name: story-foam; animation-timing-function: linear; }
 }
@@ -486,9 +497,6 @@
 @keyframes story-fly { from { opacity: 0; transform: translate3d(var(--dx), var(--dy), var(--dz)) rotateY(var(--ry)) rotateZ(var(--rz)); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes story-come { from { opacity: 0; transform: translateY(30px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes story-settle { from { transform: scale(1.14) translateY(-3%); } to { transform: scale(1.02) translateY(3%); } }
-@keyframes story-spine { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@keyframes story-open { from { transform: rotateY(0); } 50%, to { transform: rotateY(-90deg); } }
-@keyframes story-title { from, 50% { transform: rotateY(90deg); } to { transform: rotateY(0); } }
 /* (along its own direction, from where its tip is just over the coffee) */
 @keyframes story-stir { from { transform: translate(52px, -78px); } to { transform: none; } }
 @keyframes story-foam { from { opacity: .15; } to { opacity: 1; } }
@@ -525,8 +533,8 @@
   :root:has(.home--story) { --container: max(1280px, min(75vw, 130svh)); --px: max(1px, .35px + min(.0406vw, .0685svh)); }
   .story-step .home-links :is(.text-action, .btn) { font-size: calc(16 * var(--px)); }
   .home--story { --head: clamp(32px, 2.65vw, calc(48 * var(--px))); --say: clamp(19px, .72vw + 10.5px, calc(23 * var(--px))); }
-  .story-act--first h2, .story-act .story-step__text { font-size: var(--say); line-height: 1.38; letter-spacing: -.013em; }
-  .story-act--last .story-step h2 { margin-bottom: clamp(9px, .8vw, calc(14 * var(--px))); }
+  .story-act .story-step__text { font-size: var(--say); line-height: 1.38; letter-spacing: -.013em; }
+  .story-act .story-step:not(.story-step--question) h2 { margin-bottom: clamp(9px, .8vw, calc(14 * var(--px))); }
   .story-act .story-step h2 { font-weight: 520; }
   .story-act :is(.story-step--words, .story-step--live, .story-step--reach, .story-step--book, .story-step--place) .story-step__text { margin-top: .3em; }
   .home--story { --lap: 32px; --half: clamp(65px, 11svh, calc(120 * var(--px))); --between: clamp(40px, 5vw, calc(88 * var(--px))); --edge: calc(50vw - min(50vw - var(--gut), var(--container) / 2)); --page: min(100vw - 2 * var(--gut), var(--container)); }
@@ -567,11 +575,11 @@
 
   .story-stage { --down: calc(-1 * var(--nav)); }
   .story.has-shot .story-act--first {
-    & > .story-step--words { --over: 24svh; }
-    & > .story-step--question { --over: 52lvh; }
-    & > .story-step--live { --over: 52lvh; }
-    & > .story-step--live:nth-last-child(2) { --over: 38lvh; }
-    & > .story-step:last-child { margin-top: -52lvh; --over: 96lvh; --under: calc(var(--lap) + 44lvh); }
+    & > .story-step--words { --over: 10svh; }
+    & > .story-step--question { --over: 29lvh; }
+    & > .story-step--live { --over: 26lvh; }
+    & > .story-step--live:nth-last-child(2) { --over: 27lvh; }
+    & > .story-step:last-child { margin-top: -52lvh; --over: 94lvh; --under: calc(var(--lap) + 36lvh); }
     & > .story-step--opening::before {
       content: ""; position: absolute; inset: 0 auto -8svh calc(50% - 50vw); width: 58vw; background: rgb(0 0 0 / .6);
       mask-image: linear-gradient(#000 calc(100% - 260px), rgb(0 0 0 / .75) calc(100% - 170px), rgb(0 0 0 / .25) calc(100% - 70px), transparent), linear-gradient(90deg, #000 40%, rgb(0 0 0 / .85) 54%, rgb(0 0 0 / .42) 74%, rgb(0 0 0 / .1) 91%, transparent);
@@ -608,12 +616,12 @@
   .story-act--last .story-step__text { grid-area: 1 / 2; max-width: 27em; text-wrap: pretty; }
   .story-act--last .home-links { grid-area: 2 / 2; margin-top: 10px; }
 
-  .story-act--last :is(.story-step--reach, .story-step--book, .story-step--podcast, .story-step--people, .story-step--place) {
+  .story-act--last :is(.story-step--reach, .story-step--book, .story-step--people, .story-step--place) {
     grid-template: 0 repeat(4, auto) 1fr / minmax(0, 5fr) minmax(0, 7fr);
     & h2 { grid-area: 2 / 1; text-wrap: balance; }
     & .story-step__text { grid-area: 3 / 1; }
     & .home-links { grid-area: 5 / 1; margin-top: 14px; }
-    & :is(.story-book-link, .story-media--book, .story-guests, .story-media--place) { grid-area: 1 / 2 / -1; align-self: center; width: auto; margin: 0; }
+    & :is(.story-book-link, .story-media--book, .story-media--place) { grid-area: 1 / 2 / -1; align-self: center; width: auto; margin: 0; }
   }
 
   .story-act--last .story-step--people { --between: clamp(32px, 3.2vw, calc(56 * var(--px))); grid-template-columns: minmax(0, 4.1fr) minmax(0, 7fr); }
@@ -677,14 +685,12 @@
      which is its mirror image so that it reads the right way round once turned. No 3D nesting: a leaf is one flat sheet. Closed, the book lies in the
      middle; as it opens, its spine comes there. */
   .story-media--book.is-leafing {
-    --lw: min((var(--page) - var(--between)) / 3 - 4px, 68svh / 1.23, 580 * var(--px)); --lh: calc(var(--lw) * 1.23); position: relative; display: block; height: calc(var(--lh) + 76px);
-    & .story-book-link { display: none; }
+    --lw: min((var(--page) - var(--between)) * .357 - 4px, 70svh / 1.23, 620 * var(--px)); --lh: calc(var(--lw) * 1.23); position: relative; display: block; height: calc(var(--lh) + 76px);
     & .story-book { position: absolute; top: calc(var(--lh) / 2); left: 50%; display: block; width: 0; height: 0; perspective: 3200px; transform: translateX(calc((var(--open, 0) - 1) * var(--lw) / 2)) scale(calc(.94 + .06 * var(--open, 0))); }
-    & .story-book__bar { position: absolute; bottom: 0; left: 50%; display: flex; align-items: center; gap: 6px; visibility: hidden; opacity: 0; transform: translateX(-50%); transition: opacity 240ms ease; }
-    &.is-open .story-book__bar { visibility: visible; opacity: 1; }
+    & .story-book__bar { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
     &.is-open .story-leaf__face { cursor: pointer; }
   }
-  .story-act--last .story-step--book { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .story-act--last .story-step--book { grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); }
   .story-leaf { position: absolute; top: calc(var(--lh) / -2); left: 0; width: var(--lw); height: var(--lh); transform: rotateY(calc(var(--turn, 0) * -180deg)); transform-origin: 0 50%; }
   .story-leaf__face { --spine: inset 14px 0 18px -16px rgb(81 71 45 / .5); position: absolute; inset: 0; overflow: hidden; border-radius: 0 4px 4px 0; background: #fdfcf8; box-shadow: var(--spine); user-select: none; -webkit-user-select: none; & > img { width: 100%; height: 100%; object-fit: cover; } }
   .story-leaf__face::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
@@ -699,8 +705,6 @@
   .story-leaf .story-page--title { font-size: calc(var(--lw) * .034); line-height: 1.4; }
   .story-page .text-action { color: #2b5c8a; }
   .story-book:focus-visible { outline: 0; & .story-leaf__face { outline: 2px solid var(--action); outline-offset: -2px; } }
-  .story-book__bar .icon-button { border: 1px solid var(--line-strong); border-radius: 50%; user-select: none; -webkit-user-select: none; &:first-child svg { transform: scaleX(-1); } &[aria-disabled="true"] { opacity: .35; cursor: default; } }
-  .story-book__count { min-width: 4.4em; color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; text-align: center; }
 
   /* The front page as the Times has it on a desk: the day beside the masthead; the lead's words beside its picture; at the right, behind a hairline, the next
      two; and under a black rule the three before those */
@@ -716,7 +720,6 @@
   .story-sheet__stories { grid-template-columns: repeat(12, minmax(0, 1fr)); padding-top: 24px; }
   .story-item :is(time, .story-item__read) { font-size: clamp(13px, .95vw, calc(15 * var(--px))); }
   .story-media figcaption, .story-note { font-size: calc(15 * var(--px)); }
-  .story-guest__play { font-size: 13px; }
   .story-item--lead {
     grid-area: 1 / 1 / span 2 / span 9; padding: 0 28px 28px 0; border-right: 1px solid var(--rule);
     & a { grid-template-columns: minmax(0, 3.5fr) minmax(0, 5fr); gap: 28px; align-items: start; }
@@ -744,29 +747,21 @@
     .story-legend:has(button:hover) button:not(:hover) { opacity: .5; }
   }
 
-  /* The podcast: its logo stands over the words, and beside them its guests, who come one after the other */
-  .story-podcast__logo { grid-area: 2 / 1; order: 0; width: min(100%, 500 * var(--px)); margin: 0 0 8px; }
-  .story-guests { --face: clamp(64px, min(6.2vw, 11svh), calc(110 * var(--px))); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 3svh, calc(30 * var(--px))) 16px; max-width: none; }
-  .story-guest { font-size: clamp(14px, 1.08vw, calc(18 * var(--px))); &:nth-child(n) { display: list-item; } }
-  .story-guest a { gap: 8px; }
-  .story-guest__face { width: var(--face); }
-  @media (prefers-reduced-motion: no-preference) {
-    .story-guest { transition: transform 620ms cubic-bezier(.22, 1, .36, 1) var(--wait), opacity 420ms ease-out var(--wait); --wait: calc((var(--row) * 4 + var(--nth)) * 55ms); --row: 0; }
-    .story-guest:nth-child(n + 5) { --row: 1; } .story-guest:nth-child(n + 9) { --row: 2; } .story-guest:nth-child(n + 13) { --row: 3; }
-    .story-guest:nth-child(4n + 1) { --nth: 0; } .story-guest:nth-child(4n + 2) { --nth: 1; } .story-guest:nth-child(4n + 3) { --nth: 2; } .story-guest:nth-child(4n) { --nth: 3; }
-    .story-guests.is-waiting .story-guest { opacity: 0; transform: translateY(26px) scale(.9); }
+  /* The two series beside each other, a hairline between them: the two logos on one middle line, the words of both beginning on one line */
+  .story-act--last .story-pair {
+    --room: clamp(32px, 4.2vw, calc(72 * var(--px))); grid-template: auto auto auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0;
+    & > .story-step { grid-row: 1 / span 3; grid-template: subgrid / minmax(0, 1fr); gap: 0; }
+    & > .story-step--podcast { padding-right: var(--room); }
+    & > .story-step--latte { padding: 0 0 0 var(--room); border-top: 0; border-left: 1px solid var(--line); &::before { content: none; } }
+    & .story-media { grid-row: 1; order: 0; margin: 0 0 clamp(20px, 3.6svh, calc(40 * var(--px))); }
+    & .story-step__words { grid-row: 2; max-width: 31em; font-size: clamp(17px, 2.6svh, var(--say)); }
+    & .home-links { grid-area: 3 / 1; align-self: center; margin-top: clamp(14px, 2.6svh, calc(26 * var(--px))); }
   }
+  .story-podcast { --across: min((var(--page) / 2 - var(--room)) * .94, 78svh, calc(560 * var(--px))); align-self: center; }
+  .story-guest { font-size: clamp(13px, 1.04vw, calc(16 * var(--px))); }
 
-  /* The journal club's logo taken apart: its lettering over the words, and beside them its cup, as large as that. It is filled as it comes up: the coffee, the
-     brain in its foam, the electrode that stirs it. */
-  .story-act--last .story-step--latte {
-    grid-template-rows: 1fr repeat(3, auto) 1fr;
-    & .story-step__text { grid-area: 3 / 1; margin-top: 26px; }
-    & .home-links { grid-area: 4 / 1; }
-    & .story-latte { grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; align-items: stretch; width: auto; margin: 0; pointer-events: none; }
-    & .story-latte__name { grid-area: 2 / 1; width: min(100%, 640 * var(--px)); }
-    & .story-latte__cup { grid-area: 1 / 2 / -1; overflow: visible; margin: 0; padding: 0; & svg { width: calc(100% * 515 / 432); } }
-  }
+  /* The cup is filled as it comes up: the coffee, the brain in its foam, the electrode that stirs it. */
+  .story-act--last .story-latte { align-self: center; width: min(96%, 78svh, calc(560 * var(--px))); }
   @media (prefers-reduced-motion: no-preference) {
     .story-latte.is-animated :is(.is-coffee, .is-art) { transform-box: fill-box; transform-origin: 50% 50%; }
     .story-latte.is-animated .is-coffee { --wait: 200ms; --long: 1000ms; animation-name: story-pour; animation-timing-function: ease-in-out; }
@@ -774,13 +769,8 @@
     .story-latte.is-animated .is-lead { --wait: 1250ms; --long: 900ms; }
   }
 
-  /* the people: their name, how to get in touch, and beside it a photo of them */
+  /* the people: beside their name and a sentence the photos */
   .story-act--last .story-step--people {
-    & .home-people__title { grid-area: 2 / 1; order: 0; }
-    /* (the page ends with an invitation, and so in a large line) */
-    & .home-people__subtitle { grid-area: 3 / 1; margin: .12em 0 .3em -.025em; font-size: clamp(40px, .05 * var(--page), calc(76 * var(--px))); font-weight: 520; line-height: 1.04; letter-spacing: -.04em; }
-    & .story-step__text { grid-area: 4 / 1; }
-    & .home-links { margin-top: clamp(20px, 2.8svh, calc(30 * var(--px))); }
     /* (their photo is as large as four of the others, which stand at its right and under it) */
     & .story-lab { grid-area: 1 / 2 / -1; order: 0; align-self: center; justify-self: end; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, .75vw, calc(14 * var(--px))); width: min(100%, 1.31 * (100svh - var(--nav) - 56px)); margin: 0; perspective: 1400px; }
     & .story-frame { grid-area: 1 / 1 / 3 / 3; border-radius: var(--r-md); & img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 70%; } & a { position: absolute; inset: 0; z-index: 1; } }
@@ -796,6 +786,14 @@
   }
   @media (hover: hover) and (pointer: fine) { .story-lab > a:hover img, .story-lab .story-frame:hover img { transform: scale(1.03); } }
 
-  .story-media--place figcaption { margin: 14px 0 0; text-align: right; text-wrap: balance; }
+  /* the invitation, and beside it the campus */
+  .story-act--last .story-step--place {
+    grid-template: 1fr auto auto auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    & h2 { grid-area: 2 / 1; margin: 0 0 .3em -.025em; font-size: clamp(40px, .05 * var(--page), calc(76 * var(--px))); font-weight: 520; line-height: 1.04; letter-spacing: -.04em; }
+    & .story-step__text { grid-area: 3 / 1; }
+    & .home-links { grid-area: 4 / 1; margin-top: clamp(20px, 2.8svh, calc(30 * var(--px))); }
+    & .story-media--place { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
+  }
+  .story-media--place figcaption { margin: 14px 0 0; }
   .story-drawing { aspect-ratio: 1.42; max-height: calc(100svh - var(--nav) - 90px); }
 }

@@ -10,6 +10,7 @@
 .site-header {
   --scrim: rgb(22 24 25 / .3);
   position: sticky; top: 0; z-index: 20; contain: layout; background: var(--bg);
+  box-shadow: 0 -2px var(--bg); /* (or the page shows through at the window's edge where it is zoomed) */
 }
 .header-inner { display: flex; align-items: center; gap: 12px; height: var(--nav); }
 .site-logo { display: flex; align-items: center; flex: none; min-height: 44px; color: inherit; }
@@ -55,12 +56,13 @@
 
 /* the sheet: closed it is out of sight and out of the Tab order. The list hangs under the menu (its
    words start where "Research" starts); the surface behind it is drawn across the whole window, and
-   its shadow is the dimmed page, cut off at the bar. Open, the surface fades in and the list settles
+   its shadow is the dimmed page, cut off at the bar (a little over the bar's foot, within the surface:
+   cut at its edge, the shadow showed as a line there where the page is zoomed). Open, the surface fades in and the list settles
    8px down; from one sheet to the next only the list fades; closing fades the whole sheet out. */
 .desktop-nav .nav-panel { position: absolute; top: 100%; left: 0; right: 0; z-index: 1; visibility: hidden; }
 .desktop-nav .nav-panel::before {
-  content: ""; position: absolute; inset: 0 -100vw; background: var(--bg); border-bottom: 1px solid var(--line);
-  box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(0 -100vmax -100vmax);
+  content: ""; position: absolute; inset: -4px -100vw 0; background: var(--bg); border-bottom: 1px solid var(--line);
+  box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(2px -100vmax -100vmax);
 }
 /* a browser without layout containment gets a card around the list instead of the full width */
 @supports not (contain: layout) {

@@ -28,7 +28,7 @@ http://localhost:1313 to see a change before you push it. A push to `main` rebui
 | add a Stimu-Latte session | four lines at the top of `sessions` in `data/stimu_latte.yaml` (instructions at the top of the file) |
 | change the journal club's time, room or sign-up link | the top of `data/stimu_latte.yaml` |
 | add or update a person | `data/people.yaml` (see below) |
-| change the address or email in the footer | `data/contact.yaml` |
+| change the name or email in the footer | `data/contact.yaml` |
 | change the menu or its sheets, footer links | `data/nav.yaml` (see “The menu” below) |
 | change the book's facts or chapters | `data/book.yaml` |
 | change Home (opening, research cards, community, funders, past funders) | the front matter of `content/_index.md` |

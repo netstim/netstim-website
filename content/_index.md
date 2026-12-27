@@ -155,7 +155,8 @@ story:
   # `logo` is the podcast's logo redrawn as a vector (scripts/story/trace_logo.py): the scroll runs the
   # cable from the lamp to the plug, and the lamp goes on. `guests`: some of the people interviewed for the
   # podcast, newest first; `image` is the episode's own picture from stimulatingbrains.org, cut to a square
-  # of 360px around the face (assets/media/podcast/). A wide window shows sixteen, a phone the first four.
+  # of 360px around the face (assets/media/podcast/). They take turns at the end of the logo's
+  # cable, one at a time (assets/js/story/guests.js).
   podcast:
     title: Stimulating Brains
     link: stimulatingbrains.org
@@ -200,17 +201,14 @@ story:
     name: media/story-latte-name.svg
     alt: "Logo of Stimu-Latte, the monthly post-doc journal club: a cup of coffee with a brain in the milk foam and a DBS electrode as the stirrer. The latest in brain stimulation, freshly poured."
   # The last step: where the institute is. `drawing` is made by scripts/story/draw_campus.py from
-  # OpenStreetMap's building outlines; the page credits OpenStreetMap after `caption`. The script writes a
+  # OpenStreetMap's building outlines; the page credits OpenStreetMap under it, beside the `link`. The script writes a
   # second file beside it with the same name (.json): the buildings as numbers, from which the live page
   # draws the campus itself while its view comes round and closer.
-  # TODO(netstim): title and text are a draft. The drawing marks the institute's two buildings (MARKS in the
-  # script).
+  # The drawing marks and names the institute's two buildings (MARKS in the script): nothing else has to say it.
   place:
-    title: Where we are
-    text: On the campus of the University Hospital Cologne, in the Lindenthal district. You find us in the LFI building (building 13) and in the Forum (building 42).
     drawing: media/story-campus.svg
     alt: Line drawing of the buildings of the University Hospital Cologne campus seen from above at an angle, with the LFI building (13) and the Forum (42) marked
-    caption: The campus, drawn from mapped building outlines and heights.
+    link: {label: How to find us, url: '@root@how-to-find-us/'}
 research:
   title: Research
   lede: Trying to figure out where in the brain to stimulate.
@@ -231,6 +229,9 @@ research:
 people:
   title: People
   subtitle: Get in touch
+  # (the story has two chapters of this: the people, with `lab` as their sentence, and at its end the invitation, `subtitle` and `text`, with
+  # the campus; `lab` is the first sentence of Lab life on the People page, data/lab_life.yaml)
+  lab: Good science takes serious focus, good coffee, and people you actually enjoy spending the day with.
   text: Whether you’re interested in joining the lab, starting a collaboration, or talking brain stimulation and open tools, we’re always glad to hear from you.
   links:
   - {label: Join the lab, url: '@root@jobs/', primary: true}

@@ -182,6 +182,28 @@
     </div>
     {{ end }}
 
+    {{- /* the people, right after what they have written, as in the menu */ -}}
+    {{ with $p.people }}
+    <div class="story-step wrap story-step--people" data-story-step="people">
+      <div class="story-step__words">
+        <h2>{{ .title }}</h2>
+        {{ with .lab }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        <ul class="home-links btn-row">{{ range where .links "primary" "ne" true }}{{ partial "inline/story-link.html" (dict "link" . "arrow" $arrow) }}{{ end }}</ul>
+      </div>
+      {{- /* a photo of all of them; and in a wide window beside it those of the lab's life (`wall`), which
+             a click opens in the image viewer */ -}}
+      {{ $wall := .wall }}
+      {{ with index .photos 0 }}
+      <div class="story-media story-lab gallery" data-story-lab>
+        <div class="story-frame">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 1600 "sizes" "(max-width: 899px) 90vw, 40vw") }}<a href="{{ ((resources.Get .image).Resize "2000x webp q90").RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}"></a></div>
+        {{ range first 5 $wall }}{{ $full := resources.Get .image }}
+        <a{{ with .focus }} class="is-{{ . }}"{{ end }} href="{{ ($full.Resize (printf "%dx webp q90" (math.Min 2000 $full.Width | int))).RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 600 "sizes" "20vw") }}</a>
+        {{ end }}
+      </div>
+      {{ end }}
+    </div>
+    {{ end }}
+
     {{ with $p.news }}
     {{- /* The news: the six newest posts as the front page of a newspaper: the newest as the lead (its headline large, its first
            sentences and its first picture), the two before it beside or under it, and in a wide window the three before those as a row of
@@ -231,9 +253,12 @@
     </div>
     {{ end }}
 
+    {{- /* The two series stand side by side in a wide window, under one hairline: what there is to see, and under it the name and the words as one
+           text, the name dark and the rest gray. On a phone they are two chapters. */ -}}
+    <div class="story-pair wrap">
     {{ with $s.podcast }}
     {{- /* The podcast and talk series: its words are the Community page's card of the same title (said once, there); here its logo,
-           redrawn as a vector (scripts/story/trace_logo.py), and some of the podcast's guests. A guest with an `episode` is a link to
+           redrawn as a vector (scripts/story/trace_logo.py), and at the end of its cable one of the podcast's guests, who take turns (assets/js/story/guests.js). A guest with an `episode` is a link to
            that episode's page at the podcast's site; with scripts, choosing it plays the episode on this page
            (assets/js/story/player.js: the player's markup is the <template> below, and what it plays is the file beside the guest's
            portrait that scripts/story/podcast_episodes.py writes). */ -}}
@@ -241,9 +266,9 @@
     {{- $say := .player | default dict -}}
     {{- $card := index (where (site.GetPage "/community").Params.cards "title" .title) 0 -}}
     {{- if not $card }}{{ errorf "home story: content/community.md has no card titled %q" .title }}{{ end -}}
-    <div class="story-step wrap story-step--podcast" data-story-step="podcast">
+    <div class="story-step story-step--podcast" data-story-step="podcast">
       <div class="story-step__words">
-        <h2>{{ .title }}</h2>
+        <h2>{{ .title }}</h2>{{- /* (no space here: the two are one text, story.css) */ -}}
         <p class="story-step__text">{{ $card.text }}</p>
         <ul class="home-links btn-row"><li><a class="text-action" href="{{ $card.url }}" rel="noopener">{{ .link | default "Listen" }}<span class="sr-only"> (another site)</span> {{ $external }}</a></li></ul>
       </div>
@@ -251,13 +276,13 @@
         {{ with .logo }}{{ with resources.Get . }}<div class="story-podcast__logo" data-story-logo>{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no logo %q in assets/" . }}{{ end }}{{ end }}
         <ul class="story-guests" aria-label="Some of the podcast’s guests" data-story-guests>
           {{ range .guests }}
-          {{- $face := partial "picture.html" (dict "src" .image "alt" "" "width" 120 "sizes" "(max-width: 899px) 21vw, 104px") -}}
+          {{- $face := partial "picture.html" (dict "src" .image "alt" "" "width" 240 "sizes" "(max-width: 899px) 22vw, 130px") -}}
           {{- $file := printf "%s.json" (strings.TrimSuffix (path.Ext .image) .image) -}}
           <li class="story-guest">
             {{- if .episode -}}
             {{- $data := resources.Get $file -}}
             {{- if not $data }}{{ errorf "home story: %s is missing (scripts/story/podcast_episodes.py writes it)" $file }}{{ end -}}
-            <a href="{{ .episode }}" rel="noopener" data-story-episode="{{ ($data | fingerprint).RelPermalink }}" data-story-guest="{{ .name }}"><span class="story-guest__face">{{ $face }}<span class="story-guest__play">{{ $play }}<span>{{ $say.play | default "Play episode" }}</span></span></span><span>{{ .name }}</span></a>
+            <a href="{{ .episode }}" rel="noopener" data-story-episode="{{ ($data | fingerprint).RelPermalink }}" data-story-guest="{{ .name }}"><span class="story-guest__face">{{ $face }}<span class="story-guest__play">{{ $play }}</span></span><span>{{ .name }}</span><span class="sr-only"> – {{ $say.play | default "Play episode" }}</span></a>
             {{- else -}}
             {{ $face }}<span>{{ .name }}</span>
             {{- end -}}
@@ -282,13 +307,13 @@
     {{ end }}
 
     {{ with $s.latte }}
-    {{- /* The journal club: its words are the Community page's card of the same title; its picture is the club's logo, redrawn as vectors in
-           parts (scripts/story/trace_latte.py): the lettering, and the cup with the electrode that stirs it. */ -}}
+    {{- /* The journal club: its words are the Community page's card of the same title; its picture is the club's logo, redrawn as
+           vectors in parts (scripts/story/trace_latte.py): the lettering, and the cup with the electrode that stirs it. */ -}}
     {{- $card := index (where (site.GetPage "/community").Params.cards "title" .title) 0 -}}
     {{- if not $card }}{{ errorf "home story: content/community.md has no card titled %q" .title }}{{ end -}}
-    <div class="story-step wrap story-step--latte" data-story-step="latte">
+    <div class="story-step story-step--latte" data-story-step="latte">
       <div class="story-step__words">
-        <h2>{{ .title }}</h2>
+        <h2>{{ .title }}</h2>{{- /* (no space here: the two are one text, story.css) */ -}}
         <p class="story-step__text">{{ $card.text }}</p>
         <ul class="home-links btn-row"><li><a class="text-action" href="{{ partial "url.html" $card.url }}">{{ .link | default .title }} {{ $arrow }}</a></li></ul>
       </div>
@@ -298,50 +323,32 @@
       </div>
     </div>
     {{ end }}
+    </div>
 
     {{ with $s.place }}
-    {{- /* The place: a line drawing of the campus, made from OpenStreetMap's building outlines by scripts/story/draw_campus.py. The
+    {{- /* How to get in touch, and where: the invitation (`people` above: `subtitle`, `text`, its filled button), the way to write, and the place
+           beside a line drawing of the campus, made from OpenStreetMap's building outlines by scripts/story/draw_campus.py. The
            script draws it itself, building by building, from the same buildings as numbers (the file beside the drawing, same name,
            .json; assets/js/story/campus.js). */ -}}
     {{- $numbers := resources.Get (printf "%s.json" (strings.TrimSuffix (path.Ext .drawing) .drawing)) -}}
     <div class="story-step wrap story-step--place" data-story-step="place">
       <div class="story-step__words">
-        <h2>{{ .title }}</h2>
-        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
+        <h2>{{ $p.people.subtitle }}</h2>
+        {{ with $p.people.text }}<p class="story-step__text">{{ . }}</p>{{ end }}
       </div>
+      <ul class="home-links btn-row">
+        {{ range where $p.people.links "primary" true }}{{ partial "inline/story-link.html" (dict "link" . "arrow" $arrow) }}{{ end }}
+        {{ with hugo.Data.contact.email }}<li><a class="text-action" href="mailto:{{ . }}">Email us {{ $arrow }}</a></li>{{ end }}
+      </ul>
       <figure class="story-media story-media--place">
         {{ with resources.Get .drawing }}<div class="story-drawing" role="img" aria-label="{{ $s.place.alt }}" data-story-drawing{{ with $numbers }} data-story-campus="{{ (. | fingerprint).RelPermalink }}"{{ end }}>{{ .Content | safeHTML }}</div>{{ else }}{{ errorf "home story: no drawing %q in assets/" .drawing }}{{ end }}
-        <figcaption>{{ .caption }} <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></figcaption>
+        <figcaption>{{ with .link }}<a class="text-action" href="{{ partial "url.html" .url }}">{{ .label }} {{ $arrow }}</a>{{ end }}<a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></figcaption>
       </figure>
     </div>
     {{ end }}
 
-    {{- /* who pays for it, before the people: the page ends with the invitation */ -}}
+    {{- /* who pays for it, small, over the footer */ -}}
     {{ with .funding }}{{ partial "home-funding.html" . }}{{ end }}
-
-    {{ with $p.people }}
-    <div class="story-step wrap story-step--people" data-story-step="people">
-      <div class="story-step__words">
-        <h2><span class="home-people__title">{{ .title }}</span>{{ with .subtitle }}<span class="sr-only"> — </span><span class="home-people__subtitle">{{ . }}</span>{{ end }}</h2>
-        {{ with .text }}<p class="story-step__text">{{ . }}</p>{{ end }}
-        <ul class="home-links btn-row">
-          {{ range .links }}{{ partial "inline/story-link.html" (dict "link" . "arrow" $arrow) }}{{ end }}
-          {{ with hugo.Data.contact.email }}<li><a class="text-action" href="mailto:{{ . }}">Email us {{ $arrow }}</a></li>{{ end }}
-        </ul>
-      </div>
-      {{- /* a photo of all of them; and in a wide window beside it those of the lab's life (`wall`), which
-             a click opens in the image viewer */ -}}
-      {{ $wall := .wall }}
-      {{ with index .photos 0 }}
-      <div class="story-media story-lab gallery" data-story-lab>
-        <div class="story-frame">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 1600 "sizes" "(max-width: 899px) 90vw, 40vw") }}<a href="{{ ((resources.Get .image).Resize "2000x webp q90").RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}"></a></div>
-        {{ range first 5 $wall }}{{ $full := resources.Get .image }}
-        <a{{ with .focus }} class="is-{{ . }}"{{ end }} href="{{ ($full.Resize (printf "%dx webp q90" (math.Min 2000 $full.Width | int))).RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 600 "sizes" "20vw") }}</a>
-        {{ end }}
-      </div>
-      {{ end }}
-    </div>
-    {{ end }}
   </div>
 </section>
 
