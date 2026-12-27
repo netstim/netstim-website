@@ -68,12 +68,12 @@ hero:
 # The earlier /story/ address stays available for existing links. To preview the previous sections view
 # without changing the home page, build with HUGO_PARAMS_HOMEVIEW=sections.
 # The brain is told in the dark: one picture, drawn live and as large as the window, goes on while the words move over it
-# (on a phone) or beside it (in a wide window): assets/js/story/journey.js. It opens with `hero` above (its title and place, and in a wide
-# window its text and links); then come the first `steps` here. After them a light page comes up with what the lab makes and who it is:
+# (on a phone) or beside it (in a wide window): assets/js/story/journey.js. It opens with `hero` above (its title, place, links
+# and text, which on a phone comes after the first screen); then come the first `steps` here. After them a light page comes up with what the lab makes and who it is:
 # Lead-DBS (the step with `figures`), the journal covers (`covers` below), the book (`book` below, which opens to its Contents:
 # data/book_contents.yaml), the news (`news` below: the newest posts as the front page of a newspaper, taken from the posts at every
 # build), the podcast and the journal club (`podcast` and `latte` here), the place (`place` here) and the
-# people (`people` below, with the first of its photos, and in a wide window those of its `wall`).
+# people (`people` below, with the first of its photos).
 # A step has a `title`, a `text` of one or two sentences (state only what the Research pages say), optionally one or two `links` (label,
 # url), and one of:
 #   nothing     its words alone: the picture goes on from the one before (the electrode)
@@ -242,19 +242,6 @@ people:
     alt: The Netstim team outdoors under a mirrored arch sculpture on the hospital campus
   - image: media/lab-life-dbs-summit.jpg
     alt: Lab members sitting together with coffee between sessions at the 3rd DBS Expert Summit
-  # five photos of the lab's life, beside and under the first one of `photos` in a wide window (4:3; no children)
-  wall:
-  - image: media/lab-life-dbs-summit.jpg
-    alt: Lab members sitting together with coffee between sessions at the 3rd DBS Expert Summit
-  - image: media/portrait-pepsi-1.jpg
-    alt: Pepsi, the lab's dog, on a meadow with a crown of daisies
-    focus: top
-  - image: media/lab-life-office-party.jpg
-    alt: Lab members gathered around the office Christmas tree with cake
-  - image: media/lab-life-weihnachtsmarkt.jpg
-    alt: Lab members with Pepsi the dog under ornaments and lights at a Cologne Christmas market
-  - image: media/lab-life-karneval.jpg
-    alt: Netstim lab members in Karneval costumes in the Neurology corridor at University Hospital Cologne
 # the journal covers themselves are the rows of data/covers.yaml
 covers:
   title: Publications

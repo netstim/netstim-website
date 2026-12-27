@@ -8,13 +8,11 @@
 //                 turns (story/guests.js). Who chooses one hears the episode in a player at the bottom of the window (story/player.js)
 //   the club      an electrode comes into the coffee, and stirs it when one points at it (story/stir.js); in a wide window the cup is filled first
 //   the campus    is drawn, building by building, while the view comes round (story/campus.js)
-//   the people    a photo of them; in a wide window more of them, which come one after the other
-// Before the end the funders' logos pass by, where there is no room for them side by side (story/funders.js).
+//   the people    a photo of them
 // Without scripts and with less motion every chapter has its still.
 import { startBook } from './story/book.js';
 import { startCampus } from './story/campus.js';
 import { exploreCircuits } from './story/circuits.js';
-import { startFunders } from './story/funders.js';
 import { startGuests } from './story/guests.js';
 import { gather, perform } from './story/illustrate.js';
 import { startJourney } from './story/journey.js';
@@ -166,7 +164,7 @@ if (story) {
   let stops = [];
   const move = () => {
     for (const stop of stops) stop?.();
-    stops = still.matches ? [] : [startJourney(story), arrive(), ...parts.map(([start, name]) => part(name) && start(part(name))), ...[...document.querySelectorAll('[data-funders]')].map(startFunders)];
+    stops = still.matches ? [] : [startJourney(story), arrive(), ...parts.map(([start, name]) => part(name) && start(part(name)))];
   };
   move();
   still.addEventListener('change', move);

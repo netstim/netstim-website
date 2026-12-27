@@ -83,6 +83,8 @@
 
 .story-step--words { padding-top: 10px; }
 .story-step--words .story-step__text { margin-top: .15em; }
+/* what the lab does: on a phone after the first screen, in a wide window on it */
+.story-step--words .story-step__intro { margin: 0 0 15svh; color: var(--ink); font-weight: 450; }
 
 /* The question: its first line, and the second in handwriting: each word a drawing of single lines (data/story_script.json), a letter's em
    being the font size here. (In italic type where the data lack a letter.) */
@@ -549,6 +551,7 @@
   .story-step--opening .home-intro__name { font-size: .44em; font-weight: 430; line-height: 1.15; letter-spacing: -.04em; }
   .story-step--opening .home-intro__pair { margin: .05em 0 0 -.05em; font-size: 2.2727em; font-weight: 560; line-height: .94; letter-spacing: -.052em; }
   .story-step--opening .home-intro__place { margin-top: 22px; font-size: clamp(18px, 1.55vw, calc(24 * var(--px))); }
+  .story-step--words .story-step__intro { display: none; }
   .story-step--opening .story-step__text { display: block; max-width: 24em; margin-top: clamp(20px, 3.4svh, calc(32 * var(--px))); }
   .story-step--opening .home-links { display: flex; margin-top: clamp(22px, 3.4svh, calc(34 * var(--px))); }
   .story-step--opening .story-shot { position: absolute; top: calc(-1 * var(--nav)); left: calc(50% - 50vw); width: 100vw; height: 100lvh; margin: 0; overflow: visible; }
@@ -769,22 +772,15 @@
     .story-latte.is-animated .is-lead { --wait: 1250ms; --long: 900ms; }
   }
 
-  /* the people: beside their name and a sentence the photos */
+  /* the people: beside their name and a sentence one large photo of them, up to the page's edge */
   .story-act--last .story-step--people {
-    /* (their photo is as large as four of the others, which stand at its right and under it) */
-    & .story-lab { grid-area: 1 / 2 / -1; order: 0; align-self: center; justify-self: end; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, .75vw, calc(14 * var(--px))); width: min(100%, 1.31 * (100svh - var(--nav) - 56px)); margin: 0; perspective: 1400px; }
-    & .story-frame { grid-area: 1 / 1 / 3 / 3; border-radius: var(--r-md); & img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 70%; } & a { position: absolute; inset: 0; z-index: 1; } }
-    & .story-lab a { display: block; min-height: 0; border-radius: var(--r-md); cursor: zoom-in; }
-    & .story-lab > a { aspect-ratio: 4 / 3; & img { width: 100%; height: 100%; border-radius: 0; object-fit: cover; } &.is-top img { object-position: 50% 24%; } }
-    & .story-lab > a:nth-of-type(5) { grid-area: 1 / 3; } & .story-lab > a:nth-of-type(4) { grid-area: 2 / 3; }
+    & .story-lab { grid-area: 1 / 2 / -1; order: 0; align-self: center; justify-self: end; width: min(100%, 1.5 * (100svh - var(--nav) - 72px)); margin: 0; }
+    & .story-frame a { display: block; position: absolute; inset: 0; z-index: 1; border-radius: inherit; cursor: zoom-in; }
   }
-
   @media (prefers-reduced-motion: no-preference) {
-    .story-lab.is-played > * { animation: story-come 760ms cubic-bezier(.2, .7, .25, 1) var(--wait, 0s) both paused; &:nth-of-type(5) { --wait: 120ms; } &:nth-of-type(4) { --wait: 240ms; } &:nth-of-type(1):is(a) { --wait: 560ms; } &:nth-of-type(3) { --wait: 440ms; } &:nth-of-type(2) { --wait: 320ms; } }
+    .story-lab.is-played > * { animation: story-come 760ms cubic-bezier(.2, .7, .25, 1) both paused; }
     .story-lab.is-on > * { animation-play-state: running; }
-    .story-lab img { transition: transform 420ms cubic-bezier(.2, .65, .3, 1); }
   }
-  @media (hover: hover) and (pointer: fine) { .story-lab > a:hover img, .story-lab .story-frame:hover img { transform: scale(1.03); } }
 
   /* the invitation, and beside it the campus */
   .story-act--last .story-step--place {

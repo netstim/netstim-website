@@ -65,7 +65,7 @@ const strayed = page => page.evaluate(async () => {
 const chaptersOf = page => page.locator('.story-act--first .story-step:not(.story-step--opening)');
 // scrolls until a part of a chapter is there in the window (of its height, from the top)
 const bring = (chapter, where, node = 'h2') => chapter.evaluate((step, [where, node]) => {
-  scrollBy({top: step.querySelector(node).getBoundingClientRect().top - innerHeight * where, behavior: 'instant'});
+  scrollBy({top: [...step.querySelectorAll(node)].find(one => one.getClientRects().length).getBoundingClientRect().top - innerHeight * where, behavior: 'instant'});
 }, [where, node]);
 // The words are there while they are read, and then go, from the first to the last and in the order in which one reads: in a wide window line by
 // line at an edge, on a phone the heading and then the paragraph, each softly (`first`, `rest`: where all have, of the window's height; on a phone those from the atlas on go under
@@ -74,8 +74,9 @@ async function leaves(page, first, ...rest) {
   const chapters = chaptersOf(page);
   for (const index of [0, 1, 2, 3, 4]) {
     const gone = index > 1 ? rest[0] ?? first : first;
-    const shown = () => chapters.nth(index).evaluate(step => [...step.querySelectorAll('.story-word, .home-links > li:has(> a)')].map(node => Number(getComputedStyle(node).opacity)));
-    await bring(chapters.nth(index), .62);
+    const shown = () => chapters.nth(index).evaluate(step => [...step.querySelectorAll('.story-word, .home-links > li:has(> a)')].filter(node => node.getClientRects().length).map(node => Number(getComputedStyle(node).opacity)));
+    const intro = !index && await chapters.first().locator('.story-step__intro').isVisible(); // (on a phone the first ones begin with what the lab does)
+    await bring(chapters.nth(index), .62, intro ? '.story-step__intro' : 'h2');
     await page.waitForTimeout(1500);
     assert.equal(Math.min(...await shown()), 1, `Chapter ${index}: the words should be there to read`);
     await bring(chapters.nth(index), gone + .1, '.story-step__text');
@@ -91,21 +92,22 @@ async function leaves(page, first, ...rest) {
 // lies over them.
 async function legible(page) {
   const chapters = chaptersOf(page);
-  for (const index of [0, 1, 2, 3, 4]) {
+  const intro = await chapters.first().locator('.story-step__intro').isVisible(), plain = '.story-step__text:not(.story-step__intro)';
+  for (const [index, text] of [...intro ? [[0, '.story-step__intro']] : [], ...[0, 1, 2, 3, 4].map(index => [index, plain])]) {
     for (const where of index === 1 ? [.88, .78] : [.78, .64]) {
-      await bring(chapters.nth(index), where, '.story-step__text');
+      await bring(chapters.nth(index), where, text);
       await page.waitForTimeout(1300);
-      const words = chapters.nth(index).locator('.story-step__text');
+      const words = chapters.nth(index).locator(text);
       const [r, g, b] = await words.evaluate(el => getComputedStyle(el).color.match(/[\d.]+/g).map(Number));
       const linear = v => (v / 255 <= .04045 ? v / 255 / 12.92 : ((v / 255 + .055) / 1.055) ** 2.4);
       const contrast = (.2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b) + .05) / ((await look(page, {element: words})).light + .05);
       assert(contrast >= 4.5, `Chapter ${index}: the words should be legible on the picture at ${where}: ${contrast.toFixed(1)} to 1`);
     }
     assert.equal(await page.locator('.story-stage__canvas').evaluate(el => getComputedStyle(el).opacity), '1', 'The picture should keep its light');
-    assert(await chapters.nth(index).evaluate(step => {
-      const r = step.querySelector('.story-step__text').getBoundingClientRect();
+    assert(await chapters.nth(index).evaluate((step, text) => {
+      const r = step.querySelector(text).getBoundingClientRect();
       return [.1, .5, .9].every(k => step.contains(document.elementFromPoint(r.left + 30, r.top + k * r.height)));
-    }), 'The words should be free in the middle of the window');
+    }, text), 'The words should be free in the middle of the window');
   }
 }
 // A chapter's picture is traced as its words come in, and complete while one still reads all of them: it fills these parts of the window (their
@@ -270,6 +272,8 @@ try {
         // The first screen has the way to the lab and to the team, side by side, under the name and above its foot.
         const ways = page.locator('.story-step--opening .home-links a');
         assert.deepEqual((await ways.allInnerTexts()).map(text => text.trim()), ['Join the lab', 'Meet the team']);
+        // What the lab does is right after it, before the first heading.
+        assert(await page.locator('.story-step__intro').evaluate(text => text.textContent === document.querySelector('.story-step--opening .story-step__text').textContent && text.getBoundingClientRect().top > innerHeight * .95 && text.getBoundingClientRect().bottom < text.nextElementSibling.getBoundingClientRect().top), 'What the lab does');
         const [lab, team] = [await ways.nth(0).boundingBox(), await ways.nth(1).boundingBox()], name = await page.locator('.home-intro__place').boundingBox();
         assert(lab.y > name.y + name.height && team.x > lab.x + lab.width && Math.abs(lab.y + lab.height / 2 - team.y - team.height / 2) < 2 && lab.y + lab.height < await page.evaluate(() => innerHeight * .75), 'Both links on the first screen');
         // One live picture, as large as the window, behind the words. Its still holds its place under the name until it can be drawn.
@@ -360,8 +364,8 @@ try {
           await page.waitForTimeout(700);
           return chapters.nth(1).evaluate(step => [...step.querySelectorAll('h2 .story-word, .story-script svg')].map(one => Number(getComputedStyle(one).opacity)));
         };
-        assert(Math.min(...await sentence(.43)) > .85, 'The whole sentence should be there to be read');
-        assert(Math.max(...await sentence(.24)) < .1, 'The sentence should be gone before it lies on the brain');
+        assert(Math.min(...await sentence(.45)) > .85, 'The whole sentence should be there to be read');
+        assert(Math.max(...await sentence(.35)) < .1, 'The sentence should be gone before it lies on the brain');
         // After a quick flick one still sees it written; who comes from below finds it there.
         await writing(.9);
         await go(1, .54, '.story-step__tagline');
@@ -534,23 +538,17 @@ try {
           const act = document.querySelector('.story-act--last'), order = ['.story-step--reach', '.story-step--covers', '.story-step--book', '.story-step--people', '.story-step--news', '.story-pair', '.story-step--place', '.home-funding'];
           return act.children.length === order.length && order.every((node, i) => act.children[i].matches(node)) && act.closest('.home').lastElementChild.contains(act);
         }), 'The order of the chapters');
-        // The funders' logos pass by, all of them in one line over the window's edges; a pointer on a row holds it, and pulling it opens no link.
-        const rows = page.locator('.funders'), at = () => page.locator('.funders__track').evaluateAll(all => all.map(one => one.getBoundingClientRect().left));
-        await rows.last().evaluate(node => node.scrollIntoView({block: 'center', behavior: 'instant'}));
-        await page.waitForFunction(() => [...document.querySelectorAll('.funders__track')].every(one => one.getBoundingClientRect().left < 12), null, {timeout: 6000});
-        assert(await rows.evaluateAll(all => all.every(row => row.getBoundingClientRect().left === 0 && row.lastElementChild.getBoundingClientRect().right > innerWidth)), 'Logos up to the window\'s edge');
-        const box = await rows.last().boundingBox(), address = page.url();
-        await page.mouse.move(300, box.y + box.height / 2);
-        await page.waitForTimeout(150);
-        const held = (await at())[0];
-        await page.waitForTimeout(500);
-        assert(Math.abs((await at())[0] - held) < .5, 'A pointer holds the logos');
-        await page.mouse.down();
-        await page.mouse.move(220, box.y + box.height / 2, {steps: 4});
-        assert(Math.abs((await at())[0] - held + 80) < 2, 'The logos can be pulled along');
-        await page.mouse.up();
-        assert.equal(page.url(), address);
-        await page.mouse.move(200, 5);
+        // The funders' logos are all there and whole, within the page's edges and clear of each other, and none is alone in the last line.
+        const logos = await page.locator('.funders').evaluateAll(all => all.map(list => [...list.querySelectorAll('li')].map(one => {
+          // (Safari measures what is scaled by `zoom` in its own, unscaled pixels)
+          const box = one.getBoundingClientRect(), by = 'currentCSSZoom' in one ? 1 : Number(getComputedStyle(one).zoom);
+          return [box.left * by, box.right * by, Math.round((box.top + scrollY) * by + box.height * by / 2)];
+        })));
+        assert.deepEqual(logos.map(list => list.length), [3, 7]);
+        const lines = list => [...new Set(list.map(one => one[2]))].map(y => list.filter(one => one[2] === y));
+        const inside = await page.evaluate(() => { const {left, right} = document.querySelector('.home-funding .funders__label').getBoundingClientRect(); return [left - 1, right + 1]; });
+        assert(logos.every(list => list.every(([left, right]) => left >= inside[0] && right <= inside[1]) && lines(list).every(line => line.every((one, i) => !i || one[0] - line[i - 1][1] > 10))), `Whole logos: ${JSON.stringify(logos)}`);
+        assert(lines(logos[1]).at(-1).length > 1, 'No logo alone in the last line');
         await go(4, 1.02);
         await page.waitForTimeout(1500);
         assert.equal(await page.locator('[data-story-legend] button:visible').count(), 0, 'No labels before their fibers');
@@ -953,21 +951,21 @@ try {
           return views;
         });
         assert.deepEqual(named, ['', 'Forum LFI'], 'The names on the campus');
-        // The lab's photos: all of them come by themselves, and a click opens one in the image viewer, from which one gets to the others.
-        const lab = desk.locator('[data-story-lab]'), photos = lab.locator('a[data-lightbox]');
+        // The photo of the lab: it comes by itself, is whole in the window, and a click opens it in the image viewer. What the lab does is said once.
+        const lab = desk.locator('[data-story-lab]');
         await lab.evaluate(node => node.scrollIntoView({block: 'center', behavior: 'instant'}));
-        await desk.waitForTimeout(1900);
-        assert.deepEqual(await lab.locator('> *').evaluateAll(all => all.map(one => getComputedStyle(one).opacity)), Array(6).fill('1'), 'Every photo should be there');
-        for (const [index, name] of [[0, /1 \/ 6/], [3, /4 \/ 6/]]) {
-          await photos.nth(index).click();
-          await desk.locator('#image-viewer[open]').waitFor();
-          assert.match(await desk.locator('[data-image-index]').textContent(), name);
-          assert((await desk.locator('#image-viewer img').getAttribute('alt')).length > 20);
-          await desk.keyboard.press('Escape');
-          await desk.locator('#image-viewer[open]').waitFor({state: 'detached'});
-        }
+        await desk.waitForTimeout(1300);
+        assert.deepEqual(await lab.locator('> *').evaluateAll(all => all.map(one => getComputedStyle(one).opacity)), ['1'], 'One photo');
+        const photo = await lab.boundingBox();
+        assert(photo.width > 560 && photo.height < await desk.evaluate(() => innerHeight - document.querySelector('.site-header').offsetHeight), `The photo should be large, and whole in the window: ${JSON.stringify(photo)}`);
+        await lab.locator('a[data-lightbox]').click();
+        await desk.locator('#image-viewer[open]').waitFor();
+        assert((await desk.locator('#image-viewer img').getAttribute('alt')).length > 20);
+        await desk.keyboard.press('Escape');
+        await desk.locator('#image-viewer[open]').waitFor({state: 'detached'});
+        assert(await desk.locator('.story-step__intro').isHidden());
         // The funders' logos stand still, today's and those of before in a row each, beside their words, within the page.
-        assert.deepEqual(await desk.locator('.funders ul').evaluateAll(all => all.map((row, k) => {
+        assert.deepEqual(await desk.locator('.funders').evaluateAll(all => all.map((row, k) => {
           const {left, right} = document.querySelector('.site-header .wrap').getBoundingClientRect(), word = document.querySelectorAll('.funders__label')[k].getBoundingClientRect(), logos = [...row.querySelectorAll('li')].map(one => {
             // (Safari measures what is scaled by `zoom` in its own, unscaled pixels)
             const box = one.getBoundingClientRect(), by = 'currentCSSZoom' in one ? 1 : Number(getComputedStyle(one).zoom);

@@ -59,7 +59,7 @@
     {{ end }}
 
     {{ $dark := true }}
-    {{ range $s.steps }}
+    {{ range $i, $step := $s.steps }}
     {{- $kind := cond (isset . "live") "live" (cond (default false .question) "question" (cond (isset . "figures") "reach" "words")) -}}
     {{ if and $dark (eq $kind "reach") }}
       {{ $dark = false }}
@@ -70,6 +70,8 @@
     {{- if and $names (not (in .text $names)) }}{{ errorf "home story: the text of %q does not have the words %q (names)" .title $names }}{{ end -}}
     <div class="story-step wrap story-step--{{ $kind }}" data-story-step="{{ $kind }}">
       <div class="story-step__words">
+        {{- /* (on a phone the first screen has no room for what the lab does: it comes right after it) */ -}}
+        {{ if not $i }}{{ with $p.hero.text }}<p class="story-step__text story-step__intro">{{ . }}</p>{{ end }}{{ end }}
         <h2>{{ .title }}</h2>
         {{ with .tagline }}{{ partial "inline/story-script.html" . }}{{ end }}
         {{ with .text }}<p class="story-step__text">{{ if eq $kind "reach" }}{{ replace (. | htmlEscape) "Lead-DBS" "<strong>Lead-DBS</strong>" | safeHTML }}{{ else if $names }}{{ replace (. | htmlEscape) ($names | htmlEscape) (printf `<span class="story-names">%s</span>` ($names | htmlEscape)) | safeHTML }}{{ else }}{{ . }}{{ end }}</p>{{ end }}
@@ -190,15 +192,10 @@
         {{ with .lab }}<p class="story-step__text">{{ . }}</p>{{ end }}
         <ul class="home-links btn-row">{{ range where .links "primary" "ne" true }}{{ partial "inline/story-link.html" (dict "link" . "arrow" $arrow) }}{{ end }}</ul>
       </div>
-      {{- /* a photo of all of them; and in a wide window beside it those of the lab's life (`wall`), which
-             a click opens in the image viewer */ -}}
-      {{ $wall := .wall }}
+      {{- /* one photo of all of them; in a wide window a click opens it in the image viewer */ -}}
       {{ with index .photos 0 }}
       <div class="story-media story-lab gallery" data-story-lab>
-        <div class="story-frame">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 1600 "sizes" "(max-width: 899px) 90vw, 40vw") }}<a href="{{ ((resources.Get .image).Resize "2000x webp q90").RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}"></a></div>
-        {{ range first 5 $wall }}{{ $full := resources.Get .image }}
-        <a{{ with .focus }} class="is-{{ . }}"{{ end }} href="{{ ($full.Resize (printf "%dx webp q90" (math.Min 2000 $full.Width | int))).RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 600 "sizes" "20vw") }}</a>
-        {{ end }}
+        <div class="story-frame">{{ partial "picture.html" (dict "src" .image "alt" .alt "width" 1920 "sizes" "(max-width: 899px) 90vw, 54vw") }}<a href="{{ ((resources.Get .image).Resize "2000x webp q90").RelPermalink }}" data-lightbox data-caption="" aria-label="{{ .alt }}"></a></div>
       </div>
       {{ end }}
     </div>

@@ -236,6 +236,8 @@ It is the same page, from 900px on (and 541px high). What is different:
   them. What is gray, the MRI, does not. It is only light in the picture, no data; a computer that cannot keep up does without it.
 - **The first screen has no header** (`is-story-start` in `story.css` and `home-story.js`), as its logo says the same as the large line. It comes
   when that line has gone up to where it is; and at once to a mouse at the window's upper edge and to the keyboard. As on superlogical.com.
+- **What the lab does** (`hero.text`) is on the first screen of a wide window. On a phone, whose first screen has no room for it, it comes right after
+  that, before the electrode's heading (`story-step__intro`).
 - **One button**: "Join the lab", on the first screen and at the end (`primary: true` in `content/_index.md`). All else are links.
 - **A hairline between two chapters** of the light page. No boxes.
 - **They share edges.** On the light page the words begin at the upper edge of what stands beside them, and do not hang in its middle.
@@ -256,8 +258,8 @@ It is the same page, from 900px on (and 541px high). What is different:
   after the other, a little turned, and settle in their places (`story-fly` in `story.css`). That is Andreas Horn's idea,
   told more quietly: in his version they flew across the whole window, which was held for it.
 - **The journal club's cup** is filled as it comes up, and stirred when one points at it (`stir.js`): the coffee, the brain in its foam, the electrode that stirs it.
-- **The people** are a photo of all of them and five of the lab's life (`data/lab_life.yaml`, as on the People page), which come one after the
-  other; a click opens them in the image viewer. The one photo alone looked lost in the page. A phone shows only that.
+- **The people** are one large photo of all of them, as wide as the page leaves beside the words; a click opens it in the image viewer. (Six photos, the
+  lab's life beside it, took the eye off the people; a small one alone looked lost. Those of the lab's life are on the People page.)
 - **The names on the campus** come when their buildings have risen, in one row above the drawing, and all of it is finished when it stands in
   the middle of the window. (Should the drawing be wider than 900 px, a name of its lower half stands under its building: campus.js.)
 

@@ -1,19 +1,15 @@
 {{- /* The funders (the front matter of content/_index.md, `funding`), small: a word and the logos of today's, a second word and those of before.
-       Where it is wide enough they are two rows, elsewhere all of it is one line that passes by (assets/js/story/funders.js). The logos are the
+       Where it is wide enough each word stands beside its row, elsewhere over a few lines of logos, all of them whole. The logos are the
        funders' own as outlines in one tone (scripts/funder_logos.py; never draw a logo). `width` is a logo's width in px, set for each so that
        heavy and light marks weigh the same; `name` is set beside a logo that does not say it. */ -}}
 <section class="home-section home-funding" aria-labelledby="funding-h">
   <div class="wrap">
     <h2 class="funders__label" id="funding-h">{{ .title }}</h2>
-    <div class="funders" data-funders>
-      <div class="funders__line">
-        <ul aria-labelledby="funding-h">{{ range .current }}{{ template "funder" . }}{{ end }}</ul>
-        {{ with .past }}
-        <h3 class="funders__label" id="funding-past-h">{{ $.past_title }}</h3>
-        <ul class="funders__past" aria-labelledby="funding-past-h">{{ range . }}{{ template "funder" . }}{{ end }}</ul>
-        {{ end }}
-      </div>
-    </div>
+    <ul class="funders" aria-labelledby="funding-h">{{ range .current }}{{ template "funder" . }}{{ end }}</ul>
+    {{ with .past }}
+    <h3 class="funders__label" id="funding-past-h">{{ $.past_title }}</h3>
+    <ul class="funders funders--past" aria-labelledby="funding-past-h">{{ range . }}{{ template "funder" . }}{{ end }}</ul>
+    {{ end }}
   </div>
 </section>
 {{- define "funder" }}

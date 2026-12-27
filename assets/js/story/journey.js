@@ -35,7 +35,7 @@ const SITE = { phone: [0.66, 0.47], wide: [0.54, 0.3] };
 const EDGE = { phone: 0.5, wide: 0.2 }, FIRST = 0.545, CLEAR = 0.035, PUSHES = 0.86, LEAVES = 0.55, RETURNS = 0.28;
 // where the middle of the picture is and how large it is: with a window of its own, and over the words of each chapter. (After the first screen it keeps
 // its place, over the words, and only settles a little: a picture that went up and down again with every chapter moved against the finger.)
-const FREE = [[0.43, 1], [0.32, 0.97], [0.29, 0.88], [0.327, 1], [0.327, 1], [0.327, 1]], OVER = [[0.335, 1], [0.265, 0.87], [0.327, 1], [0.327, 1], [0.327, 1]];
+const FREE = [[0.43, 1], [0.32, 0.97], [0.29, 0.88], [0.327, 1], [0.327, 1], [0.327, 1]], OVER = [[0.335, 1], [0.245, 0.87], [0.327, 1], [0.327, 1], [0.327, 1]];
 // From the atlas on one sees the whole of it there too: it has the room between the header and the words, but for so much (px)
 // at its sides and over it, and down to there (of the window's height: the words' first lines pass over its foot)
 const MARGIN = { side: 8, top: 12, foot: 0.58 };
@@ -57,7 +57,7 @@ const MOST = [2.3e6, 5e6]; // device pixels that the picture has at most, on a p
 const FOOT = 0.09;
 // The pen: it sets down when the first row of its line is well in the window (its top, of the window's height), so that no stroke of it is
 // missed, is done while the question over it is still whole, and is never faster than a whole line in so many seconds, so that one sees it write also after a quick flick
-const PEN = { phone: [0.71, 0.58], wide: [0.72, 0.5], least: 0.5 };
+const PEN = { phone: [0.71, 0.6], wide: [0.72, 0.5], least: 0.5 };
 // where the circuits' names point to, in the measure of data/story_circuits.json (from the middle of the view); and how near to each
 // the next words may come until it makes room for them (px)
 const MARKS = [[-0.2, -0.355], [-0.17, 0.3], [0.165, 0.3], [-0.155, -0.29]], ROOM = 42;
@@ -141,7 +141,7 @@ export function startJourney(story) {
     aside = wide.matches ? 0.225 * width : low.matches ? box.left + box.width / 2 - width / 2 : 0;
     // where each chapter's words are on the page
     blocks = steps.map(step => {
-      const parts = [...step.querySelectorAll('h2, .story-step__tagline, .story-step__text, .home-links')].map(el => el.getBoundingClientRect());
+      const parts = [...step.querySelectorAll('h2, .story-step__tagline, .story-step__text, .home-links')].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect());
       return [Math.min(...parts.map(r => r.top)) + scrollY, Math.max(...parts.map(r => r.bottom)) + scrollY];
     });
     for (const one of words) one.measure();
@@ -151,7 +151,8 @@ export function startJourney(story) {
     // where on the page the story is how far: [px, q]
     const middle = 0.5 + bar / height / 2, marks = [[0, 0]], lays = [[0, ...(side ? [middle, 1] : FREE[0])]];
     const kind = wide.matches ? 'wide' : 'phone', when = (k, first) => blocks[k - 1][0] - first * height; // (where on the page the k-th words' first line is there)
-    marks.push([when(1, 0.48), 0.86], [when(2, STARTS[kind]), 1.12], [when(2, 0.64), 2]);
+    // (on a phone the first ones begin with what the lab does; the electrode comes with its own heading)
+    marks.push([steps[0].querySelector('h2').getBoundingClientRect().top + scrollY - 0.48 * height, 0.86], [when(2, STARTS[kind]), 1.12], [when(2, 0.64), 2]);
     for (const k of [3, 4]) marks.push([when(k, STARTS[kind]), k - 0.95], [when(k, WHOLE[kind][k - 3]), k]);
     marks.push([when(4, SITE[kind][0]), 4.08], [when(4, SITE[kind][1]), 4.52]);
     if (wide.matches) marks.push([when(5, FOUR[0]), 5], [when(5, FOUR[1]), 5.17], [when(5, FOUR[2]), 5.2]);
@@ -170,7 +171,7 @@ export function startJourney(story) {
     const close = mix(when(2, 0.64), when(3, STARTS[kind]), CLOSEST[kind]), whole = when(3, wide.matches ? BACK_AT : 0.68), rests = when(5, STARTS[kind]);
     const story = straight(marks), lay = curve(lays), shown = curve([[0, 0], [close, upTo(2)], [whole, upTo(VIEWS[kind])], [rests, upTo(REST)], [act.getBoundingClientRect().bottom + scrollY - height, upTo(END)]]);
     place = y => {
-      const [q] = story(y), [sum] = shown(y), n = Math.max(1, shows.findIndex(one => one[0] >= sum)), [a, b] = [shows[n - 1], shows[n]];
+      const [q] = story(y), [sum] = shown(y), next = shows.findIndex(one => one[0] >= sum), n = next < 0 ? shows.length - 1 : Math.max(1, next), [a, b] = [shows[n - 1], shows[n]]; // (at its end the sum may be a hair more than all)
       return [q, mix(a[1], b[1], clamp((sum - a[0]) / (b[0] - a[0]))), ...lay(clamp(y, 0, lays.at(-1)[0]))];
     };
     wake();

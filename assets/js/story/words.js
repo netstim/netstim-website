@@ -6,8 +6,8 @@ const TEXT = 'h1, h2, .home-intro__place, .story-step__text', WHOLE = '.story-sc
 // heading or a paragraph goes as one (0: line by line). On a phone lines are short and large: there they go slowly and nearly together, or it would
 // look as if they were switched off in pieces.
 // The question and what is written under it are one sentence: on a phone they go together, at their middle (SENTENCE: of the window's height), so
-// that its beginning is there until its end has been read.
-const SENTENCE = 0.46;
+// that its beginning is there until its end has been read, and gone (within TOGETHER) before it lies on the nuclei.
+const SENTENCE = 0.52, TOGETHER = 0.11;
 // (Where the picture has an end over them, `under` it, they go line by line at that end, softly: so they are whole as far as there, and never on the picture.)
 const SOFT = { phone: 0.17, under: 0.06, wide: 0.085 }, SLANT = { phone: 0, under: 0, wide: 0.045 }, AS_ONE = { phone: 0.65, under: 0, wide: 0 };
 // On a phone the first screen's words, the institute's name and the two links, go as one and as soon as one scrolls (from where to where the page
@@ -39,13 +39,14 @@ export function createWords(step) {
   let sentence = 0;
   const part = t => { const there = Math.min(1, Math.max(0, t)); return there * there * (3 - 2 * there); };
   // how much of the sentence is still there
-  const still = (y, height) => part(((sentence - y) / height - SENTENCE) / SOFT.phone + 0.5);
+  const still = (y, height) => part(((sentence - y) / height - SENTENCE) / TOGETHER + 0.5);
   return {
     still: (y, height) => ends ? still(y, height) : 0,
     measure() {
       if (ends) sentence = (begins.getBoundingClientRect().top + ends.getBoundingClientRect().bottom) / 2 + scrollY;
       for (const word of words) {
-        const box = word.node.getBoundingClientRect();
+        // (what stands beside a link, the "i", goes with it: where one sees it, not where its box begins)
+        const button = word.node.querySelector('summary'), box = (button?.getClientRects().length ? button : word.node).getBoundingClientRect();
         [word.x, word.y] = [Math.min(1, Math.max(0, box.left / innerWidth)), box.top + box.height / 2 + scrollY];
         const whole = word.node.closest(TEXT)?.getBoundingClientRect();
         word.middle = whole ? whole.top + whole.height / 2 + scrollY : word.y;

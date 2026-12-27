@@ -26,5 +26,5 @@ function byItself(figure, share) {
 }
 // (they do in a wide window)
 export const perform = (figure, share) => byWidth(() => byItself(figure, share), () => illustrate(figure));
-// The photos of the lab: in a wide window they come one after the other; a phone has the first of them
-export const gather = photos => byWidth(() => byItself(photos, 0.4), () => illustrate(photos.querySelector('.story-frame')));
+// The photo of the lab: in a wide window it comes by itself
+export const gather = photo => byWidth(() => byItself(photo, 0.4), () => illustrate(photo.querySelector('.story-frame')));

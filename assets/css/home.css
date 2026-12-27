@@ -260,31 +260,32 @@
 }
 
 /* 6 funders: small, over the footer, their logos in one full tone. Where it is wide enough there are two rows, today's and those of before, each beside
-   its word. Elsewhere all of them are one line that passes by and goes out softly at the window's edges (assets/js/story/funders.js; without it, it
-   scrolls sideways). */
+   its word. Elsewhere the word is over them, and they take as many lines as they need: all of them whole. */
 .home-funding { padding-block: clamp(48px, 6vw, 72px); }
 .home-funding .funders__label { margin: 0; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; }
-.funders { margin: 14px calc(-1 * var(--gut)) 0; padding-inline: var(--gut); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 52px calc(100% - 52px), transparent); }
-.funders__line { display: flex; align-items: center; gap: 38px; width: max-content; padding-right: 38px; }
-.funders ul { list-style: none; display: flex; align-items: center; gap: 38px; margin: 0; padding: 0; }
+.funders { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin: 10px 0 0; padding: 0; }
+.funders + .funders__label { margin-top: 30px; }
 .funders li { flex: none; zoom: .66; }
-.funders a { display: flex; align-items: center; gap: 15px; padding-block: 8px; color: var(--ink); text-decoration: none; transition: opacity 160ms ease; -webkit-touch-callout: none; }
+/* (on a phone they fill the page's width: three, and four) */
+.funders--past { column-gap: clamp(12px, (100vw - 2 * var(--gut) - 280px) / 3, 28px); row-gap: 4px; }
+.funders--past li { zoom: .54; }
+.funders--past a { min-height: 82px; }
+.funders a { display: flex; align-items: center; gap: 15px; min-height: 67px; color: var(--ink); text-decoration: none; transition: opacity 160ms ease; }
 .funders a:focus-visible { outline-offset: 6px; }
 .funders img { display: block; flex: none; max-width: none; height: auto; }
 .funders span { width: 10.6em; text-wrap: balance; font-size: 20px; font-weight: 520; line-height: 1.22; letter-spacing: -.015em; }
-.funders.is-running { overflow: clip; touch-action: pan-y; user-select: none; }
-.funders__track { display: flex; width: max-content; }
-@media (hover: hover) { .funders ul:hover a:not(:hover) { opacity: .45; } }
+@media (hover: hover) { .funders:hover a:not(:hover) { opacity: .45; } }
 @media (min-width: 1100px) {
   .home-funding .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); align-items: center; gap: clamp(22px, 3.6svh, 36px) 0; }
-  .funders, .funders__line { display: contents; }
-  .funders li { zoom: .72; }
-  .funders ul { justify-content: space-between; gap: 24px; }
-  .funders ul:not(.funders__past) { justify-content: start; gap: 72px; }
-  .funders__past :is(li, a, img) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .funders, .funders + .funders__label { margin-top: 0; }
+  .funders { flex-wrap: nowrap; gap: 72px; }
+  .funders.funders li { zoom: .72; }
+  .funders.funders a { min-height: 0; padding-block: 8px; }
+  .funders--past { justify-content: space-between; gap: 24px; }
+  .funders--past :is(li, a, img) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 }
 /* (on a large screen they grow with the page) */
-@media (min-width: 1800px) { .funders li { zoom: .92; } .home-funding .funders__label { font-size: 18px; } }
+@media (min-width: 1800px) { .funders.funders li { zoom: .92; } .home-funding .funders__label { font-size: 18px; } }
 
 @media (max-width: 1023px) {
   .home-split { grid-template-columns: minmax(0, 1fr); }
