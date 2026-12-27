@@ -1,15 +1,15 @@
 // The picture of the brain, drawn live, from wherever the camera stands (shot.js says where, and what is there): the nuclei
-// around the target and the electrode on a plane of the 100 micron MRI; the electrode with what it stimulates; the left half of the
-// FOCUS atlas, its nuclei and its tracts, and of a normative connectome; the streamlines of it that pass the stimulated site, and the
-// circuits behind symptoms, both in front of the same MRI's plane near the middle of the brain. All in MNI152 millimetres (x right, y
-// anterior, z up), and all of it on the left side.
+// around the target and the electrode on a plane of the 100 micron MRI; the electrode with what it stimulates; the FOCUS atlas, its
+// tracts and more of its nuclei; a whole connectome; the streamlines of another that pass the stimulated site; and the circuits
+// behind symptoms, in what is left of the connectome. All in MNI152 millimetres (x right, y anterior, z up).
 //
-// How light falls on what is solid was worked out before: for the nuclei and the MRI in Blender (scripts/story/blender_light.py),
-// for the strands, how much of it comes through all the others (light_strands.py). The lamps stand still while the camera goes
-// round. A strand is a round cable: a ribbon that faces the reader, lit as a cylinder is; and it is traced, from the electrode on.
+// How light falls on the nuclei and the MRI was worked out before, in Blender (scripts/story/blender_light.py). The lamps stand still while the
+// camera goes round. Fibers are light themselves (light.js): as soon as there are any, everything is drawn into a picture that sums it.
 //
 // The symptom circuits are pictures taken from one point of view, and must stay so: see scripts/story/draw_circuits.py. They
 // stand in the scene like a pane of glass, and are shown only when the camera is about there.
+import { array as linesOf, createSum, DEEP, lay, LIGHT } from './light.js';
+
 const RAD = Math.PI / 180;
 const FAR = 2.139; // how far the camera stands from what it looks at, for each mm that fits across the picture
 const CONTACT = [-12.3, -12.9, -6.6]; // the active contact, in the dorsolateral subthalamic nucleus of the left side
@@ -30,32 +30,26 @@ const LAMPS = {
   start: { uKey: towards(95, 50), uRim: towards(260, 16) },
   brain: { uKey: towards(130, 52), uRim: towards(310, 22) },
 };
-// What the strands are made of. uWide: a cable's radius (mm); uLeast: the least there is of it (device px); uTaper: how far from
-// its end it begins to get thinner (mm); the lamps' light, that from everywhere and that from behind; what shines, across a cable
-// (uShine, the higher uGloss the narrower) and along the bend of a bundle (uSilk); how dark its sides are; how clear its colour; uTips: how
-// much darker it is at its end.
-// uVary: how much brighter or darker than the others a cable may be, so that they can be told apart
+// where the fibers grow from: the two subthalamic nuclei (their centres in the FOCUS atlas)
+const ORIGINS = [[11.9, -13.6, -7.4], [-11.9, -13.6, -7.4]];
+const SITE = [1, 0.5, 0.13];
+// How each set is drawn: the width of a line (CSS px), its light, how much later the last sets out than the first, how soft its tip is, how clear its colours;
+// uWays: coloured by the way it runs, as tractography has it: left to right red, front to back green, up and down blue
 const MADE = {
-  tracts: { uWide: 0.18, uLeast: 0.6, uTaper: 24, uKeyLight: [2.15, 2.05, 1.85], uRoomLight: [0.6, 0.65, 0.72], uRimLight: [0.8, 0.95, 1.2], uShine: 0.3, uGloss: 46, uSilk: 0.12, uSides: 0.36, uClear: 1.6, uTips: 0.8, uVary: 0 },
-  half: { uWide: 0.155, uLeast: 0.6, uTaper: 0, uKeyLight: [2.1, 2.04, 1.95], uRoomLight: [1.5, 1.54, 1.6], uRimLight: [0.4, 0.44, 0.5], uShine: 0.14, uGloss: 36, uSilk: 0.08, uSides: 0.42, uClear: 0.95, uTips: 0, uVary: 0.22 },
-  site: { uWide: 0.24, uLeast: 0.7, uTaper: 8, uKeyLight: [2.1, 2, 1.8], uRoomLight: [1.1, 1.05, 1], uRimLight: [0.5, 0.5, 0.5], uShine: 0.25, uGloss: 40, uSilk: 0.2, uSides: 0.5, uClear: 1, uTips: 0.2, uVary: 0.15 },
+  tracts: { uWide: 1.15, uLight: 0.17, uSpread: 0.5, uSoft: 0.08, uClear: 1.45, uWays: 0 },
+  wires: { uWide: 0.8, uLight: 0.12, uSpread: 0.6, uSoft: 0.12, uClear: 1.15, uWays: 1 },
+  site: { uWide: 1.3, uLight: 0.55, uSpread: 0.35, uSoft: 0.1, uClear: 1, uWays: 0 },
 };
-// a streamline's colour by the way it runs, as tractography has it: left to right red, front to back green, up and down blue
-const DIRECTIONS = [1, 0.17, 0.13, 0.2, 0.76, 0.24, 0.3, 0.3, 1];
-const SITE = [0.98, 0.5, 0.17];
-// mm: how far one strand's trace may be behind another's. (Those of the atlas grow nearly together, so that one can follow them outward from the target.)
-const RAGGED = { tracts: 16, half: 46, site: 46 };
 
 const TOP = `#version 300 es
 precision highp float;
 uniform mat4 uView;
 uniform vec3 uEye;
-const float FOLD = 14.0; // mm: longer than the way from any point of a strand to the next
 `;
 // (finer than a step of brightness, so that the dark stays smooth)
 const GRAIN = `
 float grain() { return (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; }
-`;
+${DEEP}`;
 const SOURCES = {
   // The nuclei: the light on them is in their corners' colours; only what shines depends on where one stands. uPool: how far from
   // uSite the light goes (mm), uDim: how much of it there is beyond (0: what is there is not seen at all, nor hides anything); and
@@ -87,7 +81,7 @@ void main() {
   float off = distance(vAt, uSite), there = uThere * mix(1.0, edge, uGlass) * smoothstep(uFrom - 7.0, uFrom, off), dark = smoothstep(uPool.x, uPool.y, off);
   if (uDim > 0.0) c *= mix(1.0, uDim, dark); else there *= 1.0 - dark;
   if (there < uWhole) discard;
-  colour = vec4(max(c * uLight + grain(), 0.0) * there, there);
+  colour = vec4(deep(max(c * uLight + grain(), 0.0)) * there, there);
 }`],
   // a plane of the MRI, lying (at the height uAt) or upright (uAt: how far to the right): darker (uDim) where the light around uMiddle
   // does not reach; gone as far as uFrom from uSite, or there only as far as uTo from it
@@ -111,7 +105,7 @@ void main() {
   float off = length(vAt - uSite), there = smoothstep(uFrom, uFrom + 44.0, off) * (1.0 - smoothstep(uTo - 30.0, uTo, off));
   if (there < 0.004) discard;
   float c = texture(uPicture, vPicture).r * uLight * mix(1.0, uDim, smoothstep(uPool.x, uPool.y, length(vAt - uMiddle)));
-  colour = vec4(max(c * vec3(0.98, 1.0, 1.025) + grain(), 0.0) * there, there);
+  colour = vec4(deep(max(c * vec3(0.98, 1.0, 1.025) + grain(), 0.0)) * there, there);
 }`],
   // The electrode, a Medtronic B33005: a tube with a round end, its parts told by where on it a point is (degrees, mm from its
   // end). A surface looks as the ball of its material does where that faces the same way.
@@ -145,6 +139,7 @@ uniform vec2 uEnds;
 in vec3 vNormal;
 in vec2 vPlace;
 out vec4 colour;
+${DEEP}
 float band(float x, float from, float to, float w) { return smoothstep(from - w, from + w, x) * (1.0 - smoothstep(to - w, to + w, x)); }
 float off(float a, float b) { return abs(mod(a - b + 180.0, 360.0) - 180.0); }
 void main() {
@@ -164,67 +159,9 @@ void main() {
   c = mix(c, vec3(1.0, 0.36, 0.2) * (0.55 + 0.6 * dot(c, vec3(0.333))), hot * 0.85);
   float there = uThere * (1.0 - smoothstep(uEnds.x, uEnds.y, z));
   if (uWhole > 0.5 && there < 0.9) discard;
-  colour = vec4(min(c * uLight, 1.0) * there, there);
+  colour = vec4(deep(min(c * uLight, 1.0)) * there, there);
 }`],
-  // The strands: two corners at each point, one on either side as one looks at it, and half a width more at the ends, so that one
-  // that points at the reader is seen too. They are traced: a trace sets out from the electrode's contact and goes along them
-  // (light_strands.py), and uTrace says how far it has got (mm), some strands behind the others by up to uRagged; what it has just
-  // come to is brighter, by uHead. What it has not reached lies folded up in its tip. uGone: they are gone again as far as that, uSoft:
-  // in how many mm. uLowest: and there is nothing of them below that (mm). uWave: a wave of light in them, which is at uFront
-  strands: [`${TOP}
-layout(location = 0) in vec3 aAt;
-layout(location = 1) in vec2 aLight;
-layout(location = 2) in vec4 aAlong;
-layout(location = 3) in vec4 aMore;
-uniform float uUnit, uWide, uLeast, uPixel, uTaper, uVary, uReach, uTrace, uRagged, uHead, uGone, uSoft, uLowest, uWays, uFront, uWave, uClear, uGray;
-uniform vec3 uAcross, uColour, uPalette[64];
-uniform mat3 uDirections;
-out mediump vec3 vAcross, vTowards, vColour, vEye;
-out mediump vec2 vLight;
-out mediump float vSide, vTip;
-void main() {
-  vec3 at = aAt * uUnit, along = normalize(aAlong.xyz);
-  float when = aLight.y / 255.0 * uReach, own = aMore.z / 255.0 * uRagged, past = uTrace - when - own, ends = mod(aMore.w, 4.0);
-  at += along * (aMore.w > 3.5 ? -1.0 : 1.0) * max(min(past, 0.0), -FOLD);
-  float there = sqrt(clamp(past / 8.0, 0.0, 1.0)) * smoothstep(uGone - uSoft, uGone, when - own) * smoothstep(uLowest, uLowest + 1.5, at.z);
-  float head = uHead * exp(-max(past, 0.0) / 5.0);
-  vEye = normalize(uEye - at);
-  vec3 across = cross(along, vEye);
-  float lies = length(across);
-  vAcross = normalize(across + uAcross * 0.02);
-  vTowards = normalize(cross(vAcross, along) + vEye * (1.0 - lies));
-  vSide = aAlong.w;
-  vLight = vec2(floor(aLight.x / 16.0), mod(aLight.x, 16.0)) / 15.0;
-  vTip = uTaper > 0.0 ? min(aMore.y / 10.2 / uTaper, 1.0) : 1.0;
-  float r = max(uWide * mix(0.12, 1.0, vTip * (2.0 - vTip)), uLeast * (uView * vec4(at, 1.0)).w / uPixel) * there;
-  float after = when - uFront;
-  vColour = pow(uWays > 1.5 ? uPalette[int(aMore.x)] : uWays > 0.5 ? min(uDirections * pow(abs(along), vec3(1.2)), 1.0) : uColour, vec3(2.2));
-  vColour = mix(max(mix(vec3(dot(vColour, vec3(0.333))), vColour, uClear), 0.0), dot(vColour, vec3(0.3, 0.45, 0.25)) * vec3(0.86, 1.0, 1.2), uGray) * (1.0 + uVary * (aMore.z / 127.5 - 1.0)) * (1.0 + uWave * (after > 0.0 ? exp(-after * 0.35) : exp(after * 0.06)));
-  vColour = mix(vColour, vColour * 1.5 + 0.5, head);
-  vLight = mix(vLight, vec2(1.0), head);
-  at += vAcross * vSide * r + cross(vEye, vAcross) * r * (2.0 - lies) * (ends > 1.5 ? 1.0 : ends > 0.5 ? -1.0 : 0.0);
-  gl_Position = uView * vec4(at, 1.0);
-}`, `#version 300 es
-precision mediump float;
-uniform vec3 uKey, uRim, uKeyLight, uRoomLight, uRimLight;
-uniform float uShine, uGloss, uSilk, uSides, uTips, uLight;
-in vec3 vAcross, vTowards, vColour, vEye;
-in vec2 vLight;
-in float vSide, vTip;
-out vec4 colour;
-void main() {
-  float z = sqrt(max(0.0, 1.0 - vSide * vSide)), behind;
-  vec3 n = normalize(vAcross * vSide + vTowards * z), v = normalize(vEye), along = normalize(cross(vAcross, vTowards));
-  behind = max(0.0, dot(n, uRim));
-  vec3 c = vColour * (uKeyLight * max(0.0, dot(n, uKey) * 0.85 + 0.15) * vLight.x + (uRoomLight * (0.65 + 0.35 * n.z) + uRimLight * behind * sqrt(behind)) * vLight.y);
-  c += uShine * pow(max(0.0, dot(n, normalize(uKey + v))), uGloss) * vLight.x * uKeyLight * (0.65 + 0.7 * vColour);
-  float lamp = dot(along, uKey), eye = dot(along, v), silk = max(0.0, sqrt(max(0.0, (1.0 - lamp * lamp) * (1.0 - eye * eye))) - lamp * eye);
-  silk *= silk; silk *= silk; silk *= silk; silk *= silk; silk *= silk;
-  c += uSilk * silk * (0.25 + 0.75 * vLight.x) * (0.45 + 1.65 * vColour);
-  c *= mix(uSides, 1.0, z) * mix(1.0 - uTips, 1.0, vTip) * uLight;
-  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
-  colour = vec4(pow(c, vec3(0.4545)), 1.0);
-}`],
+  ...LIGHT,
   // The stimulated volume, as Lead-DBS draws one: a clear body with a definite edge. uShape: how far it reaches on the screen
   // along the electrode and across (mm), and which way the electrode lies there
   body: [`${TOP}
@@ -241,12 +178,13 @@ uniform sampler2D uSurfaces;
 uniform float uThere;
 in vec2 vAt;
 out vec4 colour;
+${DEEP}
 void main() {
   float d = length(vAt), w = fwidth(d);
   vec2 along = uShape.zw, side = vec2(-along.y, along.x), at = (along * vAt.x + side * vAt.y) / max(d, 1.0); // (its light stays where it is)
   vec3 c = texture(uSurfaces, vec2((at.x * 0.47 + 3.5) / 4.0, -at.y * 0.47 + 0.5)).rgb;
   float there = mix(0.34, 0.95, pow(min(d, 1.0), 3.2)) * (1.0 - smoothstep(1.0 - w, 1.0 + 0.2 * w, d)) * uThere;
-  colour = vec4(c * there, there);
+  colour = vec4(deep(c) * there, there);
 }`],
   // The symptom circuits: four pictures in one sheet, how bright the lines of each are; and in another when a trace from the nucleus
   // gets there. They are traced as far as uGrown (0 to 1), brighter where the trace is by uHead, and a wave of light goes through each
@@ -256,8 +194,7 @@ uniform vec4 uRect;
 uniform vec3 uAt, uAcross, uUp;
 out vec2 vPicture;
 void main() {
-  // (only the part of the pictures where there are lines: one_side.py)
-  vec2 corner = mix(vec2(0.06, 0.04), vec2(0.62, 1.0), vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1))), p = mix(uRect.xy, uRect.zw, corner);
+  vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)), p = mix(uRect.xy, uRect.zw, corner);
   vPicture = vec2(corner.x, 1.0 - corner.y);
   gl_Position = uView * vec4(uAt + uAcross * p.x + uUp * p.y, 1.0);
 }`, `#version 300 es
@@ -268,6 +205,7 @@ uniform vec3 uColours[4];
 uniform float uGrown[4], uLit[4], uFront[4], uWave, uHead, uFine;
 in highp vec2 vPicture;
 out vec4 colour;
+${DEEP}
 void main() {
   vec3 sum = vec3(0.0);
   float all = 1e-6, most = 0.0, there = 0.0;
@@ -286,7 +224,8 @@ void main() {
     most = max(most, light);
   }
   vec3 c = sum / all * most;
-  colour = vec4(min(c * 1.15 + 0.3 * max(most - 0.8, 0.0), 1.0), there);
+  // (light that adds up with the connectome's behind it, of which it hides some)
+  colour = vec4(deep(min(c * 1.15 + 0.3 * max(most - 0.8, 0.0), 1.0)) * 1.25, 0.6 * there);
 }`],
   // What shines gives some of its light to the dark around it (uGlow), near it and farther off (uNear, the picture's smaller and smaller copies): only
   // what has a colour, the fibers and the field. The scan is gray and stays as clear as it is.
@@ -346,54 +285,9 @@ const parts = url => {
   }));
   return files.get(url);
 };
-const laid = new Map(); // (nor are its strands laid out twice)
 // (what is needed next is on its way before it is asked for)
-export const preload = ({ atlas, wiring }) => { for (const url of [atlas, wiring]) parts(url).catch(() => files.delete(url)); };
-// between two pieces of work, whatever else the page has to do comes first
+export const preload = ({ focus, wires }) => { for (const url of [focus, wires]) parts(url).catch(() => files.delete(url)); };
 const breath = () => new Promise(done => setTimeout(done));
-
-// The strands as the shader wants them, as one long strip, 16 bytes a corner: where it is; how much light gets there, of the first
-// lamp and from everywhere (four bits each), and when it is traced; which way the strand runs, and on which side of it the corner lies;
-// the strand's colour; how far it is from the strand's own end (25 mm: 255); a number of its strand; and whether it is at its first
-// point (1) or its last (2), and traced against the way it runs (4). The first and the last corner of each are there twice, so that
-// nothing shows from one strand to the next.
-async function lay({ head, block }, name) {
-  const counts = block(`${name}Counts`, Uint8Array), kinds = block(`${name}Kinds`, Uint8Array), starts = block(`${name}Starts`, Int16Array);
-  const steps = block(`${name}Steps`, Int8Array), light = block(`${name}Light`, Uint8Array), when = block(`${name}When`, Uint8Array);
-  const corners = 2 * light.length + 2 * counts.length;
-  const data = new ArrayBuffer(16 * corners), whole = new Int16Array(data), small = new Int8Array(data), bytes = new Uint8Array(data);
-  const p = new Int32Array(3 * 256), along = new Float32Array(256);
-  let n = 0, point = 0, step = 0, worked = performance.now();
-  for (let s = 0; s < counts.length; s++) {
-    const count = counts[s], kind = kinds[s] >> 2, begins = kinds[s] & 1, ends = kinds[s] & 2;
-    for (let i = 0; i < count; i++) {
-      let far = 0;
-      for (let k = 0; k < 3; k++) {
-        const move = i ? steps[step++] : 0;
-        far += move * move;
-        p[3 * i + k] = i ? p[3 * i + k - 3] + move : starts[3 * s + k];
-      }
-      along[i] = i ? along[i - 1] + Math.sqrt(far) * head.strands : 0;
-    }
-    for (let i = 0; i < count; i++, point++) {
-      const a = 3 * Math.max(0, i - 1), b = 3 * Math.min(count - 1, i + 1), way = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], long = Math.hypot(...way) || 1;
-      const tip = Math.min(255, 10.2 * Math.min(begins ? along[i] : 99, ends ? along[count - 1] - along[i] : 99));
-      for (const side of [...(i ? [] : [-127]), -127, 127, ...(i < count - 1 ? [] : [127])]) {
-        const at = 16 * n++;
-        for (let k = 0; k < 3; k++) { whole[at / 2 + k] = p[3 * i + k]; small[at + 8 + k] = Math.round(127 * way[k] / long); }
-        bytes[at + 6] = light[point];
-        bytes[at + 7] = when[point];
-        small[at + 11] = side;
-        bytes[at + 12] = kind;
-        bytes[at + 13] = tip;
-        bytes[at + 14] = (s * 7919) % 256;
-        bytes[at + 15] = (i ? i < count - 1 ? 0 : 2 : 1) + (when[point - (i > 0)] > when[point + (i < count - 1)] ? 4 : 0);
-      }
-    }
-    if (performance.now() - worked > 5) { await breath(); worked = performance.now(); }
-  }
-  return { data: bytes, corners, unit: head.strands, reach: head[`${name}Reach`], palette: head.palette?.flat() };
-}
 
 // `circuits`: data/story_circuits.json (rect, groups)
 export function createScene(canvas, { circuits }) {
@@ -493,12 +387,8 @@ export function createScene(canvas, { circuits }) {
     const layout = [[0, 3, gl.SHORT, false, 12, 0], [1, 2, gl.BYTE, true, 12, 6], [2, 3, gl.UNSIGNED_BYTE, true, 12, 8]];
     return { array: array(block('vertices', Uint8Array), layout, new Uint16Array(index)), meshes, unit: head.unit };
   };
-  const strands = async (file, name) => {
-    if (!laid.has(name)) laid.set(name, lay(file, name));
-    const { data, ...rest } = await laid.get(name);
-    if (lost) return null;
-    return { array: array(data, [[0, 3, gl.SHORT, false, 16, 0], [1, 2, gl.UNSIGNED_BYTE, false, 16, 6], [2, 4, gl.BYTE, true, 16, 8], [3, 4, gl.UNSIGNED_BYTE, false, 16, 12]]), ...rest };
-  };
+  const fibers = async (file, origins, reach, colour) => { const data = await lay(file, origins, reach, colour); return lost ? null : linesOf(gl, data); };
+  const sum = createSum(gl);
 
   const lead = {};
   const tube = () => {
@@ -531,18 +421,22 @@ export function createScene(canvas, { circuits }) {
       await ready();
       if (!lost) have.near = { ...surfaces(file), scan: plane, plane: file.head.scan };
     },
-    async atlas({ atlas }) {
-      ['nuclei', 'strands', 'glow', 'edge', 'shade'].forEach(compile);
-      const file = await parts(atlas), tracts = await strands(file, 'tract');
+    async focus({ focus }) {
+      ['nuclei', 'lines', 'show', 'glow', 'edge', 'shade'].forEach(compile);
+      const file = await parts(focus), tracts = await fibers(file, ORIGINS, 60);
       await ready();
       if (!lost) Object.assign(have, { atlas: surfaces(file), tracts });
     },
-    // the connectome, or only what passes the site; and the MRI's plane behind it
-    async wiring({ wiring, side }, only) {
-      ['strands', 'scan', 'edge', 'shade'].forEach(compile);
-      const [file, plane] = await Promise.all([parts(wiring), picture(side, 'R8', 'RED')]), site = await strands(file, 'site'), half = only ? null : await strands(file, 'half');
+    // the connectome (in a wide window `more` of it) and what passes the site
+    async wires({ wires, site, half }) {
+      ['lines', 'show'].forEach(compile);
+      const [all, some, inner] = await Promise.all([parts(wires), parts(site), parts(half)]), made = await fibers(all, ORIGINS, 95), passes = await fibers(some, [CONTACT], 20, SITE), left = await fibers(inner, ORIGINS, 95);
       await ready();
-      if (!lost) Object.assign(have, { half, site, side: { picture: plane, ...file.head.side } });
+      if (!lost) Object.assign(have, { wires: made, site: passes, half: left });
+    },
+    async more({ more }) {
+      const made = await fibers(await parts(more), ORIGINS, 95);
+      if (!lost) have.more = made;
     },
     async circuits({ circuits: sheet, arrival }) {
       compile('circuits');
@@ -557,7 +451,7 @@ export function createScene(canvas, { circuits }) {
     has: name => Boolean(have[name]),
     add: (name, urls, ...more) => add[name](urls, ...more),
     // what it takes to be drawn on is given back while nobody looks
-    rest() { if (canvas.width > 1) canvas.width = canvas.height = 1; },
+    rest() { if (canvas.width > 1) { canvas.width = canvas.height = 1; sum?.free(); } },
     close() { lost = true; gl.getExtension('WEBGL_lose_context')?.loseContext(); },
 
     // width, height: the picture in CSS px, `ratio` device px to one; where `centre` is, which `shift` (CSS px) puts beside the middle,
@@ -583,12 +477,10 @@ export function createScene(canvas, { circuits }) {
         program = programs[name];
         gl.useProgram(program.made);
         let unit_ = 0;
-        for (const [key, value] of Object.entries({ uView: view, uEye: eye, ...values })) {
+        for (const [key, value] of Object.entries({ uView: view, uEye: eye, uDeep: +summed, ...values })) {
           const at = program.at[key];
           if (at === undefined) continue;
           if (key === 'uView') gl.uniformMatrix4fv(at, false, value);
-          else if (key === 'uDirections') gl.uniformMatrix3fv(at, false, value);
-          else if (key === 'uPalette') gl.uniform3fv(at, value);
           else if (typeof value === 'number') gl.uniform1f(at, value);
           else if (value instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + unit_); gl.bindTexture(gl.TEXTURE_2D, value); gl.uniform1i(at, unit_++); }
           else gl[`uniform${value.length}f`](at, ...value);
@@ -596,7 +488,10 @@ export function createScene(canvas, { circuits }) {
       };
       const sheet = () => { gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
 
-      gl.viewport(0, 0, w, h);
+      // (the light is summed in a picture that is not finer than LIGHTS device pixels to one: fibers are soft)
+      const shine = s.tracts?.light > 0 || s.wires?.light > 0 || s.site?.light > 0 || s.circuits?.some(k => k.grown > 0);
+      const k = Math.min(1, (s.lights ?? 2) / s.ratio), [lw, lh] = [w, h].map(v => Math.round(v * k)), summed = Boolean(shine && sum && programs.show?.at && sum.begin(lw, lh)), [dw, dh] = summed ? [lw, lh] : [w, h];
+      gl.viewport(0, 0, dw, dh);
       gl.clearColor(0, 0, 0, 1);
       gl.depthMask(true);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -613,45 +508,6 @@ export function createScene(canvas, { circuits }) {
       // (as it opens it comes last, so that what is under it shows through)
       const opens = s.scan?.from > -44, lies = s.scan?.light > 0.004 && have.near;
       if (lies && !opens) ground();
-      // (it lies in the middle of the half, and is seen only where that is gone: so it hides nothing)
-      if (s.side?.light > 0.004 && have.side) {
-        const { x, box, picture: plane } = have.side;
-        gl.depthMask(false);
-        use('scan', { uBox: box, uAt: x, uUpright: 1, uPicture: plane, uLight: s.side.light * came('side'), uDim: s.side.dim, uPool: s.side.pool, uMiddle: s.side.middle, uFrom: -99, uTo: s.side.to, uSite: CONTACT.slice(1) });
-        sheet();
-        gl.depthMask(true);
-      }
-      gl.disable(gl.BLEND);
-      const threads = (name, { light = 1, gray = 0, trace = 1, head = 0, gone = 0, lowest = -999, front = -999, wave = 0 } = {}) => {
-        const set = have[name], there = came(name);
-        if (!set || !(light * there > 0.004) || trace <= 0 || gone >= 1) return;
-        const ragged = RAGGED[name], all = set.reach + ragged + 8;
-        use('strands', {
-          ...MADE[name], ...lamps, uUnit: set.unit, uPixel: sx * w / 2, uReach: set.reach, uTrace: trace * all, uRagged: ragged, uHead: head, uGone: gone ? gone * (all + 8) - ragged : -999, uSoft: 14, uLowest: lowest, uFront: front, uWave: wave,
-          uWays: set.palette ? 2 : name === 'half' ? 1 : 0, uDirections: DIRECTIONS, uColour: SITE, uAcross: across, uGray: gray, uLight: light * there,
-        });
-        if (set.palette) gl.uniform3fv(program.at.uPalette, set.palette);
-        gl.bindVertexArray(set.array);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, Math.round(set.corners * Math.min(1, s.detail + 0.15))); // (they lie in no order)
-      };
-      if (s.half) threads('half', s.half);
-      if (s.tracts) threads('tracts', s.tracts);
-      if (s.site) threads('site', s.site);
-      gl.enable(gl.BLEND);
-      // (in front of all but the electrode, from which they come)
-      if (have.circuits && s.circuits?.some(k => k.grown > 0)) {
-        const x = unit(cross([0, 0, 1], VIEW.out)), y = cross(VIEW.out, x), size = VIEW.size * (VIEW.far - VIEW.depth) / VIEW.far;
-        use('circuits', { uRect: circuits.rect, uAt: VIEW.at.map((v, i) => v + VIEW.out[i] * VIEW.depth), uAcross: x.map(v => v * size), uUp: y.map(v => v * size), uPicture: have.circuits, uArrival: have.arrival, uWave: s.pulse, uHead: s.head ?? 0, uFine: Math.max(0, Math.log2(1024 / ((circuits.rect[2] - circuits.rect[0]) * size * (sx * w / 2) / far))) });
-        gl.uniform4fv(program.at.uTiles, circuits.groups.flatMap(group => group.tile));
-        gl.uniform3fv(program.at.uColours, circuits.groups.flatMap(group => group.color));
-        gl.uniform1fv(program.at.uGrown, s.circuits.map(k => k.grown));
-        gl.uniform1fv(program.at.uLit, s.circuits.map(k => k.light * came('circuits')));
-        gl.uniform1fv(program.at.uFront, s.circuits.map(k => k.front ?? 0));
-        gl.disable(gl.DEPTH_TEST);
-        sheet();
-        gl.enable(gl.DEPTH_TEST);
-      }
-
       gl.enable(gl.CULL_FACE);
       // some of a set's nuclei: `there` as a whole, `glass`: only their edges. As far as they are that much there (`hides`), one does
       // not see through them what lies behind
@@ -692,6 +548,51 @@ export function createScene(canvas, { circuits }) {
       gl.disable(gl.CULL_FACE);
       gl.depthMask(false);
       if (lies && opens) ground();
+      // The fibers, over what is solid, which hides those behind it
+      const threads = (names, how, { light = 1, grown = 1, front = -999, wave = 0, share = 1, wide = 1 } = {}, from = CONTACT) => {
+        const there = came(names[0]);
+        if (!have[names[0]] || !(light * there > 0.004) || grown <= 0) return;
+        const made = MADE[how], unit_ = dw / s.width, most = share * Math.min(1, s.detail + 0.1);
+        // (fewer streamlines need more light each; and where it is not summed, it must not burn out)
+        const strength = (have.more && how === 'wires' ? 0.4 : 1) * (summed ? 1 : 0.25);
+        gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+        for (const name of names) {
+          const set = have[name];
+          if (!set) continue;
+          use('lines', { ...made, uSolid: 0, uWide: Math.max(1, made.uWide * wide * unit_), uLight: made.uLight * light * there * strength * (name === names[0] ? 1 : came(name)), uUnit: set.unit, uPixels: [dw, dh], uFog: [far - 70, far + 80], uFrom: from, uGrow: grown, uFront: front, uWave: wave, uShare: how === 'tracts' ? most : 1 });
+          gl.bindVertexArray(set.array);
+          // (a connectome's streamlines lie in no order: so many of them)
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round((how === 'wires' ? most : 1) * (set.points - 1)));
+        }
+        gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      };
+      // (as round cables, which hide some of what is behind them: `solid` of a set, over its light)
+      const cables = (name, how, mm, solid, { light = 1, grown = 1, front = -999, wave = 0, taper = 0 }) => {
+        const set = have[name], there = came(name) * light * solid;
+        if (!set || !summed || !(there > 0.004) || grown <= 0) return;
+        gl.depthMask(true);
+        use('lines', { ...MADE[how], ...lamps, uSolid: 1, uThere: there, uTaper: taper, uClear: 1.1 * MADE[how].uClear, uWide: Math.max(1.15 * Math.max(1, dw / s.width * 0.6), 2 * mm * sx * dw / 2 / far), uLight: 1, uUnit: set.unit, uPixels: [dw, dh], uFog: [9e3, 9e4], uFrom: CONTACT, uGrow: grown, uFront: front, uWave: wave, uShare: 1 });
+        gl.bindVertexArray(set.array);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, set.points - 1);
+        gl.depthMask(false);
+      };
+      if (s.tracts) { threads(['tracts'], 'tracts', s.tracts); cables('tracts', 'tracts', 0.1, s.tracts.solid ?? 0, { ...s.tracts, taper: 1 }); }
+      if (s.wires) { threads(['wires', 'more'], 'wires', s.wires); cables('half', 'wires', 0.155, s.wires.solid ?? 0, { ...s.wires, light: s.wires.cables ?? 1 }); }
+      if (s.site) threads(['site'], 'site', s.site);
+      // (in front of all)
+      if (have.circuits && s.circuits?.some(k => k.grown > 0)) {
+        const x = unit(cross([0, 0, 1], VIEW.out)), y = cross(VIEW.out, x), size = VIEW.size * (VIEW.far - VIEW.depth) / VIEW.far;
+        use('circuits', { uRect: circuits.rect, uAt: VIEW.at.map((v, i) => v + VIEW.out[i] * VIEW.depth), uAcross: x.map(v => v * size), uUp: y.map(v => v * size), uPicture: have.circuits, uArrival: have.arrival, uWave: s.pulse, uHead: s.head ?? 0, uFine: Math.max(0, Math.log2(1024 / ((circuits.rect[2] - circuits.rect[0]) * size * (sx * dw / 2) / far))) });
+        gl.uniform4fv(program.at.uTiles, circuits.groups.flatMap(group => group.tile));
+        gl.uniform3fv(program.at.uColours, circuits.groups.flatMap(group => group.color));
+        gl.uniform1fv(program.at.uGrown, s.circuits.map(k => k.grown));
+        gl.uniform1fv(program.at.uLit, s.circuits.map(k => k.light * came('circuits')));
+        gl.uniform1fv(program.at.uFront, s.circuits.map(k => k.front ?? 0));
+        gl.disable(gl.DEPTH_TEST);
+        sheet();
+        gl.enable(gl.DEPTH_TEST);
+      }
+
 
       gl.disable(gl.DEPTH_TEST);
       if (s.body?.there > 0 && have.lead) {
@@ -699,6 +600,15 @@ export function createScene(canvas, { circuits }) {
         const lies = [dot(AXIS, across), dot(AXIS, up)], long = Math.hypot(...lies), [x, y] = lies.map(v => v / long), { at, along, wide, aside } = s.body;
         use('body', { uAt: CONTACT.map((v, i) => v + AXIS[i] * at + (across[i] * y - up[i] * x) * aside), uAcross: across, uUp: up, uShape: [Math.sqrt((along * long) ** 2 + wide ** 2 * (1 - long * long)), wide, x, y], uSurfaces: have.lead, uThere: s.body.there });
         sheet();
+      }
+      if (summed) {
+        sum.end(lw, lh);
+        gl.viewport(0, 0, w, h);
+        gl.disable(gl.BLEND);
+        use('show', { uPicture: sum.texture });
+        gl.bindVertexArray(nothing);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.enable(gl.BLEND);
       }
       if (s.glow > 0.004 && programs.glow?.at) {
         gl.activeTexture(gl.TEXTURE0);

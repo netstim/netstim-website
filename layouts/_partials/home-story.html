@@ -26,7 +26,7 @@
 {{- $circuits := hugo.Data.story_circuits -}}
 {{- if not $circuits }}{{ errorf "home story: data/story_circuits.json is missing (scripts/story/draw_circuits.py writes it)" }}{{ end -}}
 {{- $scene := dict -}}
-{{- range $name, $file := dict "near" "near.bin" "atlas" "atlas.bin" "wiring" "wiring.bin" "scan" "scan.webp" "side" "side.webp" "surfaces" "surfaces.webp" "circuits" "circuits.webp" "arrival" "arrival.webp" -}}
+{{- range $name, $file := dict "near" "near.bin" "focus" "focus.bin" "wires" "connectome.bin" "more" "connectome-more.bin" "half" "half.bin" "site" "site.bin" "scan" "scan.webp" "surfaces" "surfaces.webp" "circuits" "circuits.webp" "arrival" "arrival.webp" -}}
   {{- $r := resources.Get (printf "media/story/%s" $file) -}}
   {{- if not $r }}{{ errorf "home story: media/story/%s is missing (scripts/story/README.md says which script writes it)" $file }}{{ end -}}
   {{- $scene = merge $scene (dict $name ($r | fingerprint).RelPermalink) -}}

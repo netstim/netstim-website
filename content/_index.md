@@ -102,8 +102,8 @@ story:
     text: FOCUS, our atlas of the human subcortex, delineates 180 gray and white matter structures and 77 fiber tracts, anchored in a 100 µm MRI of a human brain.
     live: focus
     image: media/story/still-focus.jpg
-    alt: "The left half of the FOCUS atlas in its own colors, seen from the middle of the brain: caudate nucleus, fornix and thalamus, bundles fanning out to the cortex, and others running down to the cerebellum and the brainstem"
-    caption: The left half of the FOCUS atlas (Friedrich et al., 2026). The brain slice shown before it is from a 100 µm MRI (Edlow et al., 2019).
+    alt: Nuclei and fiber tracts of the FOCUS atlas on both sides of the brain, seen from the front, with bundles fanning out to the cortex and others running down to the cerebellum and the brainstem
+    caption: Nuclei and fiber tracts of the FOCUS atlas (Friedrich et al., 2026). The brain slice shown before it is from a 100 µm MRI (Edlow et al., 2019).
     links:
     - {label: FOCUS atlas, url: 'https://focusatlas.org/'}
   - title: A wiring diagram of the brain
@@ -111,16 +111,16 @@ story:
     names: networks a stimulation site connects to
     live: connectome
     image: media/story/still-connectome.jpg
-    alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue; it makes way for the streamlines, in orange, that pass a stimulated site in the left subthalamic nucleus, in front of an MRI
-    caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024). A selection of its streamlines within the white matter, colored by direction. In orange, streamlines that pass within 3 mm of the stimulated contact. MRI from Edlow et al., 2019.
+    alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue, in the faint glow of the fibers of the whole brain
+    caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024), in the glow of a sample of streamlines from one brain scanned at 760 µm (Wang et al., 2021), both colored by direction. In orange, streamlines of dTOR-985 that pass within 3 mm of the stimulated contact.
     links:
     - {label: Normative Connectomes, url: '@root@research/normative-connectomes/'}
   - title: Circuits behind individual symptoms
     text: Comparing stimulated networks across patients has linked distinct circuits to individual symptoms of Parkinson’s disease.
     live: circuits
     image: media/story/still-circuits.jpg
-    alt: Four colored fiber bundles running from a DBS lead in the left subthalamic nucleus to the cortex, the brainstem and the cerebellum, in front of an MRI of a brain cut near its middle
-    caption: Tracts of the left side linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024). MRI from Edlow et al., 2019.
+    alt: Four colored fiber bundles running from the subthalamic nuclei to the cortex, the brainstem and the cerebellum, in front of a faint connectome of the whole brain
+    caption: Tracts linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024), in front of the connectome of Wang et al., 2021.
     links:
     - {label: Research overview, url: '@root@research/'}
   - title: Open science as our contribution to the community

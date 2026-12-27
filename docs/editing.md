@@ -60,8 +60,8 @@ under the header from the item, and as a group in the phone menu:
 
 - An entry of the sheet is its title alone: there is no line of description under it (removed at the
   owner's wish).
-- List the item's own page first if it should be in the sheet too (Overview, Papers, Team); on a phone
-  the group's title only unfolds the list, so this is how its own page is reached there.
+- List the item's own page first if it should be in the sheet too (Overview, Papers, Team). On a phone
+  it is left out of the list: there the title itself opens that page, and the arrow beside it the list.
 - An address that starts with `http` gets the outside-link arrow.
 - Without `children:` the item is a plain link (News).
 - Only list pages that exist; `check-site.py` fails on a dead link.

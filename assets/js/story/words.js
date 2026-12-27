@@ -2,14 +2,12 @@
 // from the left to the right; on a phone a heading or a paragraph nearly as one. So there is no moment at which a text is switched off, and none at
 // which it lies over what the picture is about.
 const TEXT = 'h1, h2, .home-intro__place, .story-step__text', WHOLE = '.story-script svg, .story-script:not(:has(svg)), .home-links > li, .story-media--live';
-// Of the window's height: how soft the edge is; and how much later the end of a line goes than its beginning. And how far a
-// heading or a paragraph goes as one (0: line by line). On a phone lines are short and large: there they go slowly and nearly together, or it would
-// look as if they were switched off in pieces.
-// The question and what is written under it are one sentence: on a phone they go together, at their middle (SENTENCE: of the window's height), so
-// that its beginning is there until its end has been read, and gone (within TOGETHER) before it lies on the nuclei.
-const SENTENCE = 0.52, TOGETHER = 0.11;
-// (Where the picture has an end over them, `under` it, they go line by line at that end, softly: so they are whole as far as there, and never on the picture.)
-const SOFT = { phone: 0.17, under: 0.06, wide: 0.085 }, SLANT = { phone: 0, under: 0, wide: 0.045 }, AS_ONE = { phone: 0.65, under: 0, wide: 0 };
+// Of the window's height: how soft the edge is (SOFT), and how much later the end of a line goes than its beginning (SLANT).
+// On a phone what belongs together goes as one, softly (FADE: of the window's height, from where its top gets to the picture's lower end), as on
+// lead-dbs.org: lines that went one by one looked as if they were wiped away. The question and what is written under it are one sentence, and go at their middle
+// (SENTENCE), so that its beginning is there until its end has been read, and gone (within TOGETHER) before it lies on the nuclei.
+const FADE = 0.13, SENTENCE = 0.52, TOGETHER = 0.11;
+const SOFT = 0.085, SLANT = 0.045;
 // On a phone the first screen's words, the institute's name and the two links, go as one and as soon as one scrolls (from where to where the page
 // is then, of the window's height): the next words are coming up already.
 const FIRST = [0.015, 0.145];
@@ -33,39 +31,42 @@ function split(node, words) {
 export function createWords(step) {
   const spans = [], parts = [...step.querySelectorAll(TEXT)];
   for (const part of parts) split(part, spans);
-  const words = [...spans, ...step.querySelectorAll(WHOLE)].map(node => ({ node, y: 0, x: 0, middle: 0, there: 1 }));
-  const ends = step.querySelector('.story-step__tagline'), begins = ends && step.querySelector('h2');
-  for (const word of words) word.sentence = Boolean(ends) && (begins.contains(word.node) || ends.contains(word.node));
+  const words = [...spans, ...step.querySelectorAll(WHOLE)].map(node => ({ node, y: 0, x: 0, there: 1 }));
+  const ends = step.querySelector('.story-step__tagline'), begins = ends && step.querySelector('h2'), intro = step.querySelector('.story-step__intro');
+  const rest = [...step.querySelectorAll('h2, .story-step__text, .home-links, .story-media--live')].filter(node => node !== intro && !(ends && node === begins));
+  const groups = [intro && [intro], ends && [begins, ends], rest].filter(Boolean).map(nodes => ({ nodes, top: 0, there: 1, sentence: nodes.includes(ends) }));
   let sentence = 0;
   const part = t => { const there = Math.min(1, Math.max(0, t)); return there * there * (3 - 2 * there); };
-  // how much of the sentence is still there
+  // how much of the sentence is still there, and of what comes last
   const still = (y, height) => part(((sentence - y) / height - SENTENCE) / TOGETHER + 0.5);
+  const seen = (one, y, height, edge) => one.sentence ? still(y, height) : part(((one.top - y) / height - edge) / FADE + 1);
+  const show = (one, nodes, there, name) => {
+    if (there === one.there) return;
+    one.there = there;
+    for (const node of nodes) { node.style.setProperty(name, there); node.style.pointerEvents = there > 0.3 ? '' : 'none'; }
+  };
   return {
     still: (y, height) => ends ? still(y, height) : 0,
+    seen: (y, height, edge) => seen(groups.at(-1), y, height, edge),
     measure() {
       if (ends) sentence = (begins.getBoundingClientRect().top + ends.getBoundingClientRect().bottom) / 2 + scrollY;
+      for (const one of groups) one.top = Math.min(...one.nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().top)) + scrollY;
       for (const word of words) {
         // (what stands beside a link, the "i", goes with it: where one sees it, not where its box begins)
         const button = word.node.querySelector('summary'), box = (button?.getClientRects().length ? button : word.node).getBoundingClientRect();
         [word.x, word.y] = [Math.min(1, Math.max(0, box.left / innerWidth)), box.top + box.height / 2 + scrollY];
-        const whole = word.node.closest(TEXT)?.getBoundingClientRect();
-        word.middle = whole ? whole.top + whole.height / 2 + scrollY : word.y;
       }
     },
     // (`y`: how far the page is; `edge`: where the words go, from the window's top; `kind`: of window)
     draw(y, height, edge, kind) {
-      for (const word of words) {
-        const goes = kind === 'first' ? part((FIRST[1] - y / height) / (FIRST[1] - FIRST[0]))
-          : kind === 'phone' && word.sentence ? still(y, height)
-          : part(((word.y + (word.middle - word.y) * AS_ONE[kind] - y) / height - edge - SLANT[kind] * (0.5 - word.x)) / SOFT[kind] + 0.5), there = Math.round(goes * 50) / 50;
-        if (there === word.there) continue;
-        word.there = there;
-        word.node.style.opacity = there === 1 ? '' : there;
-        word.node.style.pointerEvents = there > 0.3 ? '' : 'none';
-      }
+      const fine = there => Math.round(there * 50) / 50, together = kind === 'phone';
+      for (const one of groups) show(one, one.nodes, together ? fine(seen(one, y, height, edge)) : 1, '--seen');
+      const goes = kind === 'first' && fine(part((FIRST[1] - y / height) / (FIRST[1] - FIRST[0])));
+      for (const word of words) show(word, [word.node], together ? 1 : kind === 'first' ? goes : fine(part(((word.y - y) / height - edge - SLANT * (0.5 - word.x)) / SOFT + 0.5)), 'opacity');
     },
     stop() {
-      for (const { node } of words) node.style.opacity = node.style.pointerEvents = '';
+      for (const node of [...words.map(({ node }) => node), ...groups.flatMap(({ nodes }) => nodes)]) node.style.opacity = node.style.pointerEvents = '';
+      for (const { nodes } of groups) for (const node of nodes) node.style.removeProperty('--seen');
       for (const span of spans) span.replaceWith(span.textContent);
       for (const part of parts) part.normalize();
     },

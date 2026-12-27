@@ -67,23 +67,38 @@ const chaptersOf = page => page.locator('.story-act--first .story-step:not(.stor
 const bring = (chapter, where, node = 'h2') => chapter.evaluate((step, [where, node]) => {
   scrollBy({top: [...step.querySelectorAll(node)].find(one => one.getClientRects().length).getBoundingClientRect().top - innerHeight * where, behavior: 'instant'});
 }, [where, node]);
-// The words are there while they are read, and then go, from the first to the last and in the order in which one reads: in a wide window line by
-// line at an edge, on a phone the heading and then the paragraph, each softly (`first`, `rest`: where all have, of the window's height; on a phone those from the atlas on go under
-// the picture's lower end, so that none ever lies on a brain).
-async function leaves(page, first, ...rest) {
+// How much of each word of a chapter one sees: its own opacity and that of all it stands in
+const wordsOf = (chapter, nodes = '.story-word, .home-links > li:has(> a)') => chapter.evaluate((step, nodes) => [...step.querySelectorAll(nodes)].filter(node => node.getClientRects().length).map(node => {
+  let seen = 1;
+  for (let one = node; one !== step; one = one.parentElement) seen *= Number(getComputedStyle(one).opacity);
+  return seen;
+}), nodes);
+// The words are there while they are read, and then go: in a wide window from the first to the last, line by line, at an edge (`edge`, of the window's height); on a
+// phone (none) all of a chapter's as one, softly, where they get to the picture, and none ever lies on a brain.
+async function leaves(page, edge) {
   const chapters = chaptersOf(page);
   for (const index of [0, 1, 2, 3, 4]) {
-    const gone = index > 1 ? rest[0] ?? first : first;
-    const shown = () => chapters.nth(index).evaluate(step => [...step.querySelectorAll('.story-word, .home-links > li:has(> a)')].filter(node => node.getClientRects().length).map(node => Number(getComputedStyle(node).opacity)));
-    const intro = !index && await chapters.first().locator('.story-step__intro').isVisible(); // (on a phone the first ones begin with what the lab does)
-    await bring(chapters.nth(index), .62, intro ? '.story-step__intro' : 'h2');
+    const chapter = chapters.nth(index), shown = () => wordsOf(chapter);
+    const intro = !index && await chapter.locator('.story-step__intro').isVisible(); // (on a phone the first ones begin with what the lab does)
+    await bring(chapter, index === 1 ? edge ? .32 : .52 : .62, intro ? '.story-step__intro' : 'h2'); // (what is under the question comes when its line is written)
     await page.waitForTimeout(1500);
     assert.equal(Math.min(...await shown()), 1, `Chapter ${index}: the words should be there to read`);
-    await bring(chapters.nth(index), gone + .1, '.story-step__text');
+    if (!edge) {
+      const nodes = index === 1 ? '.story-step__text .story-word, .home-links > li:has(> a)' : 'h2 .story-word, .story-step__text:not(.story-step__intro) .story-word, .home-links > li:has(> a)', first = index === 1 ? '.story-step__text' : 'h2';
+      await bring(chapter, .5, first);
+      await page.waitForTimeout(300);
+      const going = await wordsOf(chapter, nodes);
+      assert(new Set(going).size === 1 && going[0] > .02, `Chapter ${index}: the words should go as one: ${going}`);
+      await bring(chapter, .36, first);
+      await page.waitForTimeout(300);
+      assert.equal(Math.max(...await shown()), 0, `Chapter ${index}: the words should have left the picture`);
+      continue;
+    }
+    await bring(chapter, edge + .1, '.story-step__text');
     await page.waitForTimeout(500);
     const there = await shown();
     assert(there[0] === 0 && there.at(-1) > (index ? .9 : .3), `Chapter ${index}: the first words should have gone, and the last ones not yet: ${there}`);
-    await bring(chapters.nth(index), gone, '.home-links, .story-step__text:last-child');
+    await bring(chapter, edge, '.home-links, .story-step__text:last-child');
     await page.waitForTimeout(500);
     if (index) assert.equal(Math.max(...await shown()), 0, `Chapter ${index}: the words should have left the picture`);
   }
@@ -134,21 +149,14 @@ async function ends(page, where) {
     return style.visibility === 'visible' && style.opacity === '1' && r.top > 60 && r.bottom < innerHeight;
   }).length), 4, 'All circuits should be there with their names while one reads');
   const comes = await last.evaluate(async step => {
-    const light = document.querySelector('.story-act--last'), words = [...step.querySelectorAll('.story-word')];
-    for (let n = 0; n < 300 && Number(getComputedStyle(words.at(-1)).opacity) > .02; n++) {
+    const light = document.querySelector('.story-act--last'), word = [...step.querySelectorAll('.story-word')].at(-1);
+    for (let n = 0; n < 300 && getComputedStyle(word).opacity * getComputedStyle(word.closest('p')).opacity > .02; n++) {
       scrollBy({top: 8, behavior: 'instant'});
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
     return light.getBoundingClientRect().top / innerHeight;
   });
   assert(comes > .4 && comes < .92, `The light page should come as the last words go: ${comes}`);
-}
-// The connectome stands alone, as one knows it. The MRI comes behind it only where its fibers go: around them it stuck out.
-async function alone(page, part, where) {
-  await bring(chaptersOf(page).nth(3), where);
-  await page.waitForTimeout(2500);
-  const {gray} = await look(page, {top: .12, bottom: .78, ...part});
-  assert(gray < .03, `Nothing gray should show around the connectome: ${gray}`);
 }
 try {
   for (const engine of [chromium, webkit]) {
@@ -180,14 +188,18 @@ try {
       assert(await menu.evaluate(el => el.contains(document.activeElement)));
       assert.equal(await menu.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden');
       // Tools and datasets are children of Resources within Research, including on a phone.
-      const researchGroup = menu.getByRole('button', {name:'Research', exact:true});
+      const researchGroup = menu.getByRole('button', {name:'Research pages', exact:true});
+      // One tap on a name opens its page, which the list under it does not name again; the menu and its logo have the page's ground.
+      assert.match(await menu.getByRole('link', {name:'Research', exact:true}).getAttribute('href'), /research\/$/);
+      assert.equal(await menu.locator('a', {hasText: /^\s*Overview\s*$/}).count(), 0);
+      assert.equal(await menu.locator('.logo-on-dark').isVisible(), await menu.evaluate(el => getComputedStyle(el).backgroundColor === 'rgb(0, 0, 0)'));
       await researchGroup.click();
       const phoneResources = menu.locator('.nav-sub > li').filter({has: page.getByRole('link', {name:'Resources', exact:true})});
       assert(await phoneResources.locator('.nav-nested').getByRole('link', {name:'Lead-DBS', exact:true}).isVisible());
       assert(await phoneResources.locator('.nav-nested').getByRole('link', {name:'Normative Connectomes', exact:true}).isVisible());
       await researchGroup.click();
       // a group in the phone menu unfolds its pages; a plain item stays a link
-      const group = menu.getByRole('button', {name:'Publications', exact:true});
+      const group = menu.getByRole('button', {name:'Publications pages', exact:true});
       assert.equal(await group.getAttribute('aria-expanded'), 'false');
       assert.equal(await menu.getByRole('link', {name:'Posters', exact:true}).isVisible(), false);
       await group.click();
@@ -306,7 +318,8 @@ try {
         // Every chapter has its picture in time, over the words, and all of it is there to see: it ends within the window's edges.
         for (const [index, above] of [[2, .12], [3, .25], [4, .25]]) {
           await filled(page, index, [[{top: .1, bottom: .55}, above]], index === 3 ? .72 : .58);
-          for (const edge of [{left: 0, right: .008}, {left: .992, right: 1}]) assert((await look(page, {...edge, top: .1, bottom: .55})).share < .03, `Chapter ${index}: all of the picture should be in the window`);
+          // (but the atlas's finest fibers, which go beyond it)
+          if (index > 2) for (const edge of [{left: 0, right: .008}, {left: .992, right: 1}]) assert((await look(page, {...edge, top: .1, bottom: .55})).share < .03, `Chapter ${index}: all of the picture should be in the window`);
           await go(index, .8);
           assert(await chapters.nth(index).evaluate(step => {
             const row = ['h2', '.story-step__text', '.home-links a'].map(node => step.querySelector(node).getBoundingClientRect());
@@ -326,16 +339,16 @@ try {
         const heads = () => page.locator('.site-header').evaluate(node => Number(getComputedStyle(node).opacity));
         assert.equal(await heads(), 1);
         assert(Math.max(...await firsts(.09)) > .05 && await heads() === 0, 'The header should wait until the name has gone');
-        await alone(page, {bottom: .55}, .7); // (the words are under it)
         await legible(page);
-        await leaves(page, .34, .43);
-        // The fibers are traced before one's eyes, also after a quick flick: the picture grows for a while, and is complete then.
-        await go(1, .6);
-        await page.waitForTimeout(1500);
-        await go(2, .6);
+        await leaves(page);
+        // The fibers grow with the scroll, there and back.
         const grows = [];
-        for (const wait of [250, 250, 3800]) { await page.waitForTimeout(wait); grows.push((await look(page, {top: .1, bottom: .42})).share); }
-        assert(grows[0] < .95 * grows[2] && grows[0] < grows[1], `The atlas should be traced and not just be there: ${grows}`);
+        for (const where of [.92, .66, .92]) {
+          await go(3, where);
+          await page.waitForTimeout(1800);
+          grows.push((await look(page, {top: .1, bottom: .55})).share);
+        }
+        assert(grows[0] < .8 * grows[1] && Math.abs(grows[0] - grows[2]) < .06, `The connectome should grow with the scroll: ${grows}`);
         // The question's second line is written while it goes up the window, there and back, and waits for the reader.
         const written = () => script.evaluate(el => {
           const lines = [...el.querySelectorAll('path')], drawn = lines.filter(line => getComputedStyle(line).visibility !== 'hidden').length;
@@ -353,16 +366,16 @@ try {
           return settled();
         };
         // (and not a stroke of it before its place is in the window)
-        const [first, half, done, back] = [await writing(.74), await writing(.645), await writing(.55), await writing(.645)];
+        const [first, half, done, back] = [await writing(.8), await writing(.71), await writing(.6), await writing(.71)];
         assert(first.share === 0 && half.share > .2 && half.share < .9 && done.share === 1, `The scroll should write the line: ${JSON.stringify([first, half, done])}`);
         assert(half.words < .6 && done.words === 1, `The paragraph should come with the end of the line: ${JSON.stringify([half, done])}`);
         assert(Math.abs(back.share - half.share) < .06, 'The line should go back with the scroll');
-        assert.equal((await writing(.645)).share, back.share, 'The line should wait for the reader');
+        assert.equal((await writing(.71)).share, back.share, 'The line should wait for the reader');
         // The question and what is written under it are one sentence: its beginning is there when its end is, and both go together.
         const sentence = async where => {
           await go(1, where);
           await page.waitForTimeout(700);
-          return chapters.nth(1).evaluate(step => [...step.querySelectorAll('h2 .story-word, .story-script svg')].map(one => Number(getComputedStyle(one).opacity)));
+          return wordsOf(chapters.nth(1), 'h2 .story-word, .story-script svg');
         };
         assert(Math.min(...await sentence(.45)) > .85, 'The whole sentence should be there to be read');
         assert(Math.max(...await sentence(.35)) < .1, 'The sentence should be gone before it lies on the brain');
@@ -381,7 +394,7 @@ try {
         await page.evaluate(() => scrollTo(0, 0));
         await page.getByRole('button', {name:'Explore deep brain stimulation'}).click();
         await page.waitForFunction(() => {
-          const head = document.querySelector('.story-step--words h2').getBoundingClientRect();
+          const head = document.querySelector('.story-step--words .story-step__intro').getBoundingClientRect(); // (what comes first on a phone)
           return scrollY > 80 && head.top > innerHeight * .5 && head.bottom < innerHeight;
         }, null, {timeout: 15000});
         await page.waitForTimeout(600); // (the smooth scroll comes to its end)
@@ -591,7 +604,7 @@ try {
           const [names, over] = await chapters.nth(4).evaluate(step => {
             const seen = node => getComputedStyle(node).visibility === 'visible' && Number(getComputedStyle(node).opacity) > .5;
             const names = [...step.querySelectorAll('[data-story-legend] button')].filter(seen).map(node => node.getBoundingClientRect()).map(r => r.top + r.height / 2);
-            const words = [...step.querySelectorAll('.story-word, .home-links > li')].filter(seen).map(node => node.getBoundingClientRect());
+            const words = [...step.querySelectorAll('.story-word, .home-links > li')].filter(node => seen(node) && seen(node.closest('h2, p, ul'))).map(node => node.getBoundingClientRect());
             return [names.length, names.filter(y => words.some(w => w.top < y + 8 && w.bottom > y - 8)).length];
           });
           assert(names >= 2 && !over, `Names of the circuits, and those on the words, at ${where}: ${names}, ${over}`);
@@ -777,7 +790,6 @@ try {
         for (const [index, above, below] of [[2, .2, .24], [3, .32, .2], [4, .32, .24]]) {
           await filled(desk, index, [[{left: .5, top: .12, bottom: .5}, above], [{left: .5, top: .5}, below]], .44);
         }
-        await alone(desk, {left: .42}, .58);
         await legible(desk);
         const scenes = chaptersOf(desk);
         // the circuits come one after the other while one reads about them, each with its name; in the end all four are there, and no name lies on the
@@ -797,8 +809,8 @@ try {
           tops.push(await circuits.first().evaluate(button => button.getBoundingClientRect().top));
         }
         assert(Math.max(...tops) - Math.min(...tops) < 6, `The names should stay where they point to: ${tops}`);
-        // The pictures from the atlas on are whole: there is room between them and the window's edges
-        for (const index of [2, 3, 4]) {
+        // The pictures from the connectome on are whole: there is room between them and the window's edges
+        for (const index of [3, 4]) { // (the atlas's finest fibers go beyond it)
           await bring(scenes.nth(index), .5);
           await desk.waitForTimeout(2600);
           for (const [side, part] of Object.entries({right: {left: .975, top: .12, bottom: .97}, foot: {left: .45, top: .985}, top: {left: .45, top: .095, bottom: .11}})) {
@@ -1057,10 +1069,7 @@ try {
         await desk.setViewportSize({width: 1280, height: 800});
         await desk.evaluate(() => scrollTo(0, 0));
       }
-      // Research on a desktop: the rows take turns (a plate at the right, a smaller one at the left, one across the
-      // page), so the plates are not one size. Yet every plate, title and paragraph starts on one of two lines, the
-      // page title's or the seventh column's, and stays inside the page's column; no plate lies over its own text;
-      // the first row's text starts on the line of the page title
+      // Research on a desktop
       await desk.goto(at('research/'));
       const areas = await desk.locator('.theme').evaluateAll(list => list.map(theme => Object.fromEntries(['frame', 'title', 'lede'].map(part => {
         const box = theme.querySelector(`.theme__${part}`).getBoundingClientRect();

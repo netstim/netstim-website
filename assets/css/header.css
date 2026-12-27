@@ -100,8 +100,8 @@
 }
 
 /* the phone menu: a full-screen sheet whose top bar is the header (logo left, close where the menu
-   button was). Full-width rows with hairlines between; a row with pages under it is a button that
-   unfolds them (the current section starts open); the current page is in the action color. */
+   button was). Full-width rows with hairlines between; a row is a link, and an arrow of its own at its end
+   unfolds the pages under it (the current section starts open); the current page is in the action color. */
 .phone-menu {
   width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--gut) 32px;
   border: 0; border-radius: 0; overflow-y: auto;
@@ -110,11 +110,17 @@
 .phone-menu .dialog-top { position: sticky; top: 0; z-index: 1; height: var(--nav); background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
 .phone-menu > nav { margin-top: 8px; }
 .phone-menu .nav-item { border-bottom: 1px solid var(--line); }
-.phone-menu :is(.nav-link, .nav-group) {
+.phone-menu .nav-link {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0;
-  appearance: none; border: 0; background: none; color: var(--ink); font: inherit; font-size: 22px; font-weight: 450; letter-spacing: -.02em; text-align: left; text-decoration: none;
+  color: var(--ink); font-size: 22px; font-weight: 450; letter-spacing: -.02em; text-decoration: none;
 }
-.nav-group svg { width: 20px; height: 20px; color: var(--muted); }
+/* (set off by a short line, with room for a thumb) */
+.nav-group {
+  position: relative; flex: none; display: grid; place-items: center end; width: 60px; height: 60px; padding: 0;
+  appearance: none; border: 0; background: none; color: var(--muted); cursor: pointer;
+}
+.nav-group::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 1px; background: var(--line); }
+.nav-group svg { width: 20px; height: 20px; }
 .nav-group:active { opacity: .7; }
 .phone-menu .nav-panel { padding: 0 0 14px; animation: nav-panel-in 200ms cubic-bezier(.2, .8, .2, 1); }
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }

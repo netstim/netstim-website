@@ -10,12 +10,13 @@ news: its stories are the newest posts in `content/posts/`, so it changes with e
 published: no file with its streamlines or coordinates may be in this repository or on the site. So
 `draw_circuits.py` reads the atlas where it is installed and writes only one picture of each tract, all
 taken from a single point of view, from which the tracts cannot be rebuilt in space. The page shows these
-pictures in front of an MRI, and its camera comes to rest at that point of view before they appear. Do not add a
+pictures in front of a connectome, and its camera comes to rest at that point of view before they appear. Do not add a
 script that writes the tracts as data, and do not render further views of them for the site.
 
 | What the page shows | File in `assets/media/` | Made by | From |
 | --- | --- | --- | --- |
-| The brain, drawn live: nuclei and the electrode on a slice of an MRI, the FOCUS atlas, a normative connectome, what of it passes the electrode, and the symptom circuits, both in front of another slice | `story/near.bin`, `atlas.bin`, `wiring.bin` (0.9 MB together), `story/*.webp` (0.3 MB) | `prepare_scene.py`, `prepare_wiring.py`, `blender_light.py`, `light_strands.py`, `pack_scene.py` (with `one_side.py`) | the FOCUS atlas's public web export (39 of its surfaces, 3,428 of its streamlines); the normative connectome dTOR-985, from 985 people of the Human Connectome Project (Elias et al. 2024, CC0): what is seen of the left half of its streamlines within the white matter, and 170 of those that pass the electrode's active contact; the white and gray matter of the MNI152 NLIN 2009b template as Lead-DBS has them, only to cut the streamlines; the 100 micron 7 T MRI of Edlow et al. 2019 (OpenNeuro ds002179, CC0); the electrode's materials of github.com/netstim/neurodevices; `story-circuits.png` |
+| The brain, drawn live: nuclei and the electrode on a slice of an MRI, what passes the electrode, and the symptom circuits | `story/near.bin`, `half.bin`, `site.bin` (0.5 MB together), `story/*.webp` (0.4 MB) | `prepare_scene.py`, `prepare_wiring.py`, `blender_light.py`, `light_strands.py`, `pack_scene.py` | the FOCUS atlas's public web export; the normative connectome dTOR-985, from 985 people of the Human Connectome Project (Elias et al. 2024, CC0): what is seen of the left half of its streamlines within the white matter, and 170 of those that pass the electrode's active contact; the white and gray matter of the MNI152 NLIN 2009b template as Lead-DBS has them, only to cut the streamlines; the 100 micron 7 T MRI of Edlow et al. 2019 (OpenNeuro ds002179, CC0); the electrode's materials of github.com/netstim/neurodevices; `story-circuits.png` |
+| The FOCUS atlas's tracts and more of its nuclei, and a whole connectome, as light | `story/focus.bin` (0.6 MB), `connectome.bin` (0.7 MB), `connectome-more.bin` (1.9 MB, only in a wide window) | `build_story_data.py`, then `pack_light.py` | the FOCUS atlas's public web export (up to 32 streamlines of each tract, both sides); 60,000 of the 5,000,000 streamlines of the Lead-DBS connectome "MGH Single Subject 760um" (Wang et al. 2021) |
 | The symptom circuits | `story-circuits.png` (1.1 MB: four pictures in one sheet; the page gets a smaller one, `story/circuits.webp`) and `data/story_circuits.json` (the point of view, where the pictures lie in it, the tracts' names and colors) | `draw_circuits.py` | Lead-DBS atlas "DBS Symptom Network Mapping Atlas (Rajamani 2023)", folder `midline`: the tremor, bradykinesia, rigidity and axial tracts, every streamline drawn into a picture. No streamline is written |
 | The first picture, from which the live one takes over (on a phone, and in a wide window), the stills for where it is not drawn, and one for each symptom | `story/start.webp`, `story/start-wide.webp`, `story/still-*.jpg`, `story-symptom-*.jpg` | `render_stills.mjs` | the same files, drawn once by the page's own code |
 | Where Lead-DBS has been downloaded | `story-world.json` (22 kB, drawn year by year), `story-world.svg` (its last state) | `draw_world.py` | the Lead-DBS website's `data/downloads.json` (downloads by month and country) and its `world-110m.json` (Natural Earth, public domain) |
@@ -42,6 +43,10 @@ python3 scripts/story/prepare_wiring.py WORK ".../dTOR-985 Quarter (Elias 2024)/
 blender -b --factory-startup -P scripts/story/blender_light.py -- ../neurodevices/tools/render WORK
 python3 scripts/story/light_strands.py WORK
 python3 scripts/story/pack_scene.py WORK
+# its fibers (numpy, h5py)
+python3 scripts/story/build_story_data.py focus --out FOLDER --focus ".../focusatlas_website/public/atlas"
+python3 scripts/story/build_story_data.py connectome --out FOLDER --source ".../MGH Single Subject 760um (Wang 2021)/data.mat"
+python3 scripts/story/pack_light.py FOLDER
 # and its stills, after any of those or scene.js or shot.js changed
 # (Node with Playwright, as for the checks in .github/scripts: `npm install && npx playwright install chromium`)
 node scripts/story/render_stills.mjs
@@ -93,23 +98,16 @@ and from where at any place on the way down, `scene.js` draws it. These rules ho
   while the atlas grows out of that place, a little further round while the connectome comes, and to rest where the circuits' pictures were
   taken from. At the end the light page comes up over it. Whatever comes grows out of what is there, and what goes makes way for it:
   nothing is taken away to begin anew.
-- **The slice goes where the atlas comes.** The slice of the MRI on which the page opens stays under the electrode; the question dims it
-  (it is night then, but not nothing). Then the atlas's tracts grow out of the target, up and also down through the slice, which opens
-  before them, from the electrode on, and is gone. So the atlas stands free and one sees all of its bundles. (In December 2026 it stood
-  on the slice for a while, which hid its lower half and most of its colours.) The connectome stands alone, as one knows it. The same MRI's upright
-  plane comes behind it only where it goes, from the electrode on (`settle` in `shot.js`): all around it, the slice stuck out and looked
-  like a mistake, as it is nearer than most of the strands and so larger. The electrode stays where it is from the first chapter to the last.
-- **One side.** The electrode, the atlas, the connectome, what of it passes the contact and the circuits: all of it is on the left, so
-  that everything happens in one place. (Until December 2026 the electrode and the circuits were on the right, the other two on the
-  left. In a picture without cuts one would have to jump.)
-- **Fibers are traced**, as tractography does it: a trace sets out from the electrode's contact, runs along the streamlines, and goes
-  over from one to those beside it, for which it takes longer. When it gets where is worked out before (`traced` in `light_strands.py`;
-  `When` in the files); the page lets it run, a small light at its tip. Every set takes a second and more at least (`TRACES`
-  in `journey.js`), so that one sees it also after a quick flick, and each waits for the one before it. Of the circuits there are only
-  pictures; a map says for each place when a line gets there (`arrival` in `pack_scene.py`, from what `draw_circuits.py` noted).
-- **The scroll says how far the story is, and the camera follows**, a little behind the finger, softly and never faster than a camera
-  would (`LAG`, `SOFT`, `FASTEST`). In Low Power Mode an iPhone lets the page draw only thirty times a second, while the browser moves
-  the words sixty times: so what has to go with the finger exactly are words, and the picture's own moves are slow ones.
+- **The slice goes where the atlas comes.** The slice of the MRI on which the page opens stays under the electrode; the question dims it (it is night
+  then, but not nothing), and as the atlas grows it goes. So the atlas stands free. The electrode stays where it is from the first chapter to the last.
+- **Both sides.** The atlas, the connectome and the circuits are there on both sides, as in the first version of the page: seen from the front the
+  atlas is the strongest picture there is. The electrode and what passes its contact are on the left.
+- **Fibers grow**, from where they are nearest to the subthalamic nuclei, and the later the farther that is from there (`lay` in `light.js`): so the atlas
+  grows out of the target, and the connectome around the atlas, outwards to the cortex. The scroll says how far, and nothing waits for a clock. Of the circuits there
+  are only pictures; a map says for each place when a line gets there (`arrival` in `pack_scene.py`, from what `draw_circuits.py` noted).
+- **The scroll says how far the story is, and the picture follows as if it had weight** (`weight.js`, as on lead-dbs.org): it sets off softly, is never
+  faster than `FASTEST`, and arrives softly. In Low Power Mode an iPhone lets the page draw only thirty times a second, while the browser moves the words sixty times:
+  so what has to go with the finger exactly are words, and the picture's own moves are slow ones.
 - **The camera goes on evenly.** Of its way (`WAY` in `shot.js`) it does as much for every bit of the scroll as moves the picture by the
   same amount (`pass`), and only a few places hold it (`CLOSEST`, `VIEWS`, `REST` in `journey.js`). Tied to the chapters, as it was
   before, it stood while one read, went ten times as fast after the question and hardly moved from there on: that felt as if the page
@@ -119,13 +117,13 @@ and from where at any place on the way down, `scene.js` draws it. These rules ho
   scrolled through both, eight windows for five short texts. As a heading comes in, the last lines of the chapter before are about to go
   (`--over` in `story.css`). The connectome's words end with the networks that a stimulation site connects to, so that one comes with
   them (`SITE`), and the circuits come with theirs.
-- **Something goes on as long as a picture is there.** One thing leads to the next while one scrolls: when the connectome is whole, the
-  site's network sets out in it, and when that is there, the circuits do. The camera goes round all the time (from 127 to 66 degrees while
-  the connectome is there). And for who stops to read, a wave of light runs from the electrode through the strands (`spreading` in
-  `shot.js`). Before, the finished connectome just stood there for most of its chapter.
+- **Something goes on as long as a picture is there.** For who stops to read, a wave of light runs from the electrode through the fibers (`passing` in
+  `shot.js`).
+- **On a phone the picture nearly rests while one reads**, and goes on between two texts (`STOPS` in `journey.js`), and the texts are about as far apart as
+  each other. That is what makes the story of lead-dbs.org easy to read; the page itself is not held.
 - **On a phone the words and the picture make room for each other** (`EDGE`, `OVER` and `FREE` in `journey.js`). There is no place beside
   the picture, and words that pass over it hide it. So they push it up before them as they come, and stand under it in the middle of the
-  window; at its lower end, and from the atlas on just under it (`edges`), so that they never lie on a brain, they go line by line (`words.js`), and with the last line the picture comes back down and has the whole window
+  window; at its lower end, and from the atlas on just under it (`edges`), they go, each text as one and softly (`words.js`), and with it the picture comes back down and has the whole window
   until the next words push. Before, a text was switched off as a whole: it "just is gone at
   some point". In a wide window, where the words stand beside the picture, they go in the same way just under the header.
 - **The words bring their own shadow** (`::before` in `story.css`), dark enough to read them on every part of the picture, soft at its ends,
@@ -136,19 +134,17 @@ and from where at any place on the way down, `scene.js` draws it. These rules ho
   finished picture for half a window.
 - **Things come and go with the light, or behind a front** that sets out from the electrode, not as empty shells: the outlines of nuclei
   that are half gone look like a mistake, and so do black shapes in front of something lit.
-- **The connectome as tractography is best known**, from the pictures of the Human Connectome Project: the left half seen from the middle
-  of the brain, with the corpus callosum and the pons cut through, the folds of the white matter, and its fibers side by side.
-- **No fur.** All streamlines as they are, thin and with their ends all over the cortex, look like hair, however they are lit. What
-  makes a connectome of them is what is left out (`prepare_wiring.py`).
-- **Cables, not glow.** Tracts and streamlines are round, solid and crisp (`MADE` in `scene.js`), with the light and the shadow that
-  the others leave them. The atlas's get thinner and darker towards their ends (`uTaper`, `uTips`): cut off blunt, its fans looked like
-  bristles.
+- **Fibers are light, and cables in it** (`light.js`). Thin lines whose light adds up: one sees through them into the depth of a bundle, and where many cross it is
+  brighter. The light is summed in a picture of half floats and only then brought to what a screen shows, so that a dense bundle keeps its colour and does not burn out to
+  white. That is how the first version of the page was drawn, and it glows, but one hardly tells one fiber from the next. For a while in December 2026 they were
+  solid cables, lit and shaded: crisp, but one saw a surface of feathers and nothing behind it. Now both are there (`threads` and `cables` in `scene.js`): in the glow
+  stand the same tracts as fine round cables, which hide a part (`SOLID` in `shot.js`) of what is behind them and end softly; and in that of the whole connectome the
+  cleaned left half of the normative one, as it is best known from the pictures of the Human Connectome Project: seen from the middle of the brain, with the corpus callosum
+  and the pons cut through. It comes last, as if it cleared up.
 - **The colours mean something.** Nuclei and tracts have those of the FOCUS atlas, some of them clearer (`CLEARER` in
   `blender_light.py`; `uClear` in `scene.js`), as the pallidum is almost gray there. The connectome is coloured by direction: left to
   right red, front to back green, up and down blue. Amber is what passes the stimulated site, red what is stimulated. The
   symptoms' circuits have their atlas's own colours.
-- **Only what can be seen is there.** `light_strands.py` leaves out every piece of a strand, and every triangle, that is hidden from
-  everywhere on the camera's way. If `shot.js` moves the camera beyond `WAYS`, there will be holes: change both.
 - **The question's second line is written by hand while it goes by** (`PEN` in `journey.js`): the scroll says how far, and the pen
   is never faster than a hand, so that one sees it write also after a quick flick.
 - **Nothing that moves may be missed.** The pen sets down only when the place of its first row is well in the window, and every drawing of the light
@@ -159,32 +155,25 @@ and from where at any place on the way down, `scene.js` draws it. These rules ho
 
 What is data and what is not:
 
-- The nuclei are the FOCUS atlas's, evened out (a finer surface, Laplacian smoothing that keeps the volume). The parts of the
-  thalamus, all ivory in the atlas, are a little darker and lighter here, to be told apart. Of its 77 tracts the page shows 54: not
-  the 12 that end in the striatum, which hides them (`HIDDEN` in `light_strands.py`), nor 11 that run within the nuclei, so that one
-  would see but a few ends of them (`STUB`, `FEW`).
-- The MRI is its axial plane at z = -15 mm and its sagittal one at x = -4 mm, without the gel around the brain and with the coil's fall
-  in brightness evened out. It is the brain of one person, and the folds of the connectome are those of the template: they are not
-  the same ones. The sagittal plane lies behind everything, also behind strands that are farther to the left than it is.
-- The connectome is normative, as the page's words say: dTOR-985, in its quarter with 2,955,000 streamlines. It is a selection, made to
+- The nuclei are the FOCUS atlas's, evened out (a finer surface, Laplacian smoothing that keeps the volume). The motor
+  parts of the thalamus and the dentate nucleus (`NUCLEI` in `pack_light.py`) come with the tracts, of which up to 32 streamlines each are shown.
+- The MRI is its axial plane at z = -15 mm, without the gel around the brain and with the coil's fall in brightness evened out.
+- The connectome is two, one in the other. What glows, on both sides, is one brain's, scanned at 760 µm: a random sample of its streamlines, 16,000 on a phone and
+  60,000 in a wide window, long ones a little likelier (`sample` in `build_story_data.py`); no point drawn is farther than half a millimetre from its own.
+- The cables in it are normative, as the page's words say: dTOR-985, in its quarter with 2,955,000 streamlines. It is a selection, made to
   look as tractography is known, and shows where fibers run, not how many: of every streamline only what lies in the white matter of
   the template, its deep nuclei or the brainstem, to the left of x = 0.6 mm; of that, pieces of 9 mm or more that run as most others
   do in the same place and do not point at the reader (but for the great crossings, the corpus callosum above all); and of those the
   longest and most orderly, 0.3 mm apart. Short streamlines get their place first where the white matter ends, as it is they that
   go around the folds. What hangs about almost alone is left out. None is made up or moved; the kinks of the tracking are smoothed.
-- Amber are 170 of the 10,197 streamlines that pass within 3 mm of the electrode's active contact: a sample of those of 40 mm or more, no
+- Amber are, from a normative connectome (dTOR-985), 170 of the 10,197 streamlines that pass within 3 mm of the electrode's active contact: a sample of those of 40 mm or more, no
   two of them side by side all along, without strays, as far as they lie in the white matter (`prepare_wiring.py`).
-- The symptom circuits are the pictures of `draw_circuits.py`, but only the lines of the left side: from there the two sides' tracts
-  cross in the picture, each leaning its own way, and by that way each line is followed down to the side it comes from (`one_side.py`).
-  No line is drawn that is not in the pictures, but where both sides' lines cross, a few may have gone to the wrong one, and what lies
-  beyond the border of a bundle is left out. Whoever has the atlas can draw the left side by itself, and exactly (`side` in
-  `draw_circuits.py`). Each line is set off from what is around it (`crisp` in `pack_scene.py`), which changes how bright it is but not
-  where it runs. The bundles of tremor and of axial symptoms, much thinner than the other two, are drawn a third brighter.
+- The symptom circuits are the pictures of `draw_circuits.py`. Each line is set off from what is around it (`crisp` in `pack_scene.py`), which changes how
+  bright it is but not where it runs. The bundles of tremor and of axial symptoms, much thinner than the other two, are drawn a third brighter.
 - The electrode is a Medtronic B33005 in its real measures, of which only the end is shown. Its place in the left subthalamic
-  nucleus and its angle are typical, not a patient's. In the last two chapters it is drawn 16 mm nearer than it is, so that the
-  strands around it do not hide it.
-- **What is stimulated, the traces and the waves illustrate.** The volume that goes from contact to contact and changes its shape (`TRIES`
-  in `shot.js`) is drawn, not simulated. The order in which fibers are traced is made for the eye, and says nothing about signals.
+  nucleus and its angle are typical, not a patient's.
+- **What is stimulated, the growing and the waves illustrate.** The volume that goes from contact to contact and changes its shape (`TRIES`
+  in `shot.js`) is drawn, not simulated. The order in which fibers grow is made for the eye, and says nothing about signals.
 
 ## The light page
 

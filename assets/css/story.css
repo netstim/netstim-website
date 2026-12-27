@@ -34,10 +34,10 @@
 /* a tap shows at once (the tap's own flash is off, base.css) */
 .story :is(a, button), .story-player button { touch-action: manipulation; }
 
-/* The header is black with the dark half (`is-story-night`), and so are the sheets that open from it; the browser's own bars take its colour */
+/* The header is black with the dark half (`is-story-night`), and so are the sheets that open from it and the phone's menu; the browser's own bars take its colour */
 .is-story-night:has(.home--story), .is-story-night body:has(.home--story) { background: #000; }
 .is-story-night:has(.home--story) { scrollbar-color: #63696d #000; }
-.is-story-night .site-header { --bg: #000; --ink: #e6e8e9; --muted: #a3a9ad; --surface: #212426; --line: rgb(255 255 255 / .18); --brand: #71d3e5; --action: #8fb5e3; color: var(--ink); box-shadow: 0 -2px 0 #000; }
+.is-story-night :is(.site-header, .phone-menu) { --bg: #000; --ink: #e6e8e9; --muted: #a3a9ad; --surface: #212426; --line: rgb(255 255 255 / .18); --brand: #71d3e5; --action: #8fb5e3; color: var(--ink); box-shadow: 0 -2px 0 #000; }
 .is-story-night .site-logo .logo-on-light { display: none; }
 .is-story-night .site-logo .logo-on-dark { display: block; }
 /* On the first screen there is no header, as its logo would say the name twice: it comes when the name has gone (home-story.js, `shade`). A mouse at the
@@ -84,7 +84,7 @@
 .story-step--words { padding-top: 10px; }
 .story-step--words .story-step__text { margin-top: .15em; }
 /* what the lab does: on a phone after the first screen, in a wide window on it */
-.story-step--words .story-step__intro { margin: 0 0 15svh; color: var(--ink); font-weight: 450; }
+.story-step--words .story-step__intro { margin: 0 0 32svh; color: var(--ink); font-weight: 450; }
 
 /* The question: its first line, and the second in handwriting: each word a drawing of single lines (data/story_script.json), a letter's em
    being the font size here. (In italic type where the data lack a letter.) */
@@ -135,7 +135,7 @@
   & li { --art: max(100cqw, 150cqh); position: absolute; top: calc(50% + var(--y) * var(--art)); right: calc(50% - var(--x) * var(--art)); left: min(5%, 24px); transform: translateY(-50%); }
   & li:nth-child(1) { --x: -.117; --y: .165; }
   & li:nth-child(2) { --x: -.098; --y: -.243; }
-  & li:nth-child(3) { --x: .102; --y: -.243; }
+  & li:nth-child(3) { --x: .213; --y: -.031; }
   & li:nth-child(4) { --x: -.072; --y: .143; }
   & li:nth-child(n+3) { left: calc(50% + var(--x) * var(--art)); right: 5%; }
   & button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--dot) 34%, white); letter-spacing: -.012em; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 3px #000; pointer-events: auto; }
@@ -158,16 +158,17 @@
   & > .story-step { position: relative; z-index: 1; margin-bottom: 0; pointer-events: none; text-shadow: 0 0 6px rgb(0 0 0 / .55), 0 0 24px rgb(0 0 0 / .9); }
   & > .story-step :is(h1, h2, p, a, button, summary) { pointer-events: auto; }
   /* (what follows the handwriting comes with it: --t2; how the words go: words.js) */
-  & > .story-step :is(.story-step__text, .home-links) { opacity: var(--t2, 1); }
+  & > .story-step :is(h2, .story-step__tagline, .story-step__text, .home-links, .story-media--live) { opacity: calc(var(--t2, 1) * var(--seen, 1)); }
   & > .story-step.is-early { opacity: 0; }
   & > .story-step { transition: opacity 180ms ease-out; }
-  & > .story-step:has(:focus-visible, details[open]) :is(.story-word, svg, li, .story-media--live) { opacity: 1 !important; pointer-events: auto !important; }
+  & > .story-step:has(:focus-visible, details[open]) :is(.story-word, svg, li, h2, .story-step__tagline, .story-step__text, .home-links, .story-media--live) { opacity: 1 !important; pointer-events: auto !important; }
   & > .story-step--words { --over: 5svh; padding-top: var(--over); }
-  & > :is(.story-step--question, .story-step--live) { --over: 34lvh; padding-top: var(--over); }
-  & > .story-step--question { --over: 36lvh; }
+  /* (so far apart that it is about as far from where one text can be read to where the next one can, everywhere: a third of the window, one flick) */
+  & > :is(.story-step--question, .story-step--live) { --over: 28svh; padding-top: var(--over); }
+  & > .story-step--live:nth-last-child(2) { --over: 16svh; }
   /* (it begins higher than its words need: the circuits' names, which stand on the picture, are in it, and would come up with the page if it did not fill
      the window when the first of them comes) */
-  & > .story-step:last-child { margin-top: -42lvh; --over: 84lvh; --under: calc(var(--lap) + 12lvh); padding: 0 0 var(--under); & h2 { margin-top: var(--over); } }
+  & > .story-step:last-child { margin-top: calc(13svh - 84lvh); --over: 84lvh; --under: calc(var(--lap) + 12lvh); padding: 0 0 var(--under); & h2 { margin-top: var(--over); } }
   /* (the shade under them is in the picture: journey.js. Words that have gone by leave nothing behind, not even their shadow) */
   & > .story-step.is-gone { text-shadow: none; }
   & .story-frame { display: none; }

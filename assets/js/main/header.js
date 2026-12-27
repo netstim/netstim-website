@@ -19,6 +19,8 @@ for (const button of phone.querySelectorAll('.nav-group')) {
     document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
   });
 }
+// (a link to a place on the same page leaves the menu too)
+phone.addEventListener('click', event => { if (event.target.closest('a[href]')) phone.close(); });
 
 // one sheet is open at a time; `pinned` means a button or key opened it, so the mouse leaving keeps it.
 // `has-open` dims the other items and `is-menu-open` makes the bar opaque; `is-closing` fades a sheet out

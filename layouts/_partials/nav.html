@@ -6,7 +6,8 @@
          of child links. The arrow shows on touch screens; with a mouse the sheet opens on hover and the
          arrow appears only when the keyboard reaches it (header.css). header.js adds hover, Escape and
          the arrow keys; without scripts the sheet opens on hover and on keyboard focus.
-       - phone sheet: the whole row is a button that unfolds the child links; the current group starts open. */ -}}
+       - phone sheet: the title is a link to the item's page there too, so one tap is enough; the arrow at the row's end unfolds the
+         child links (without that page, which the title has already); the current group starts open. */ -}}
 {{- $here := .page.RelPermalink -}}
 {{- $phone := .phone -}}
 {{- $id := .id -}}
@@ -18,16 +19,13 @@
     {{ $sub := printf "nav-%s-%d" $id $i }}
     <li class="nav-item{{ if .children }} has-sub{{ end }}{{ if $current }} is-current{{ end }}">
       <div class="nav-row">
-        {{ if and $phone .children }}
-          <button type="button" class="nav-group" aria-expanded="{{ if $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}"><span>{{ .title }}</span>{{ partial "icon.html" "chevron" }}</button>
-        {{ else }}
           <a class="nav-link" href="{{ $href }}"{{ if eq $here $href }} aria-current="page"{{ end }}{{ if $external }} rel="noopener"{{ end }}>{{ .title }}{{ if $external }}{{ partial "icon.html" "external" }}{{ end }}</a>
-          {{ if .children }}<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="{{ $sub }}" aria-label="{{ .title }} pages">{{ partial "icon.html" "chevron" }}</button>{{ end }}
-        {{ end }}
+          {{ if and $phone .children }}<button type="button" class="nav-group" aria-expanded="{{ if $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}" aria-label="{{ .title }} pages">{{ partial "icon.html" "chevron" }}</button>
+          {{ else if .children }}<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="{{ $sub }}" aria-label="{{ .title }} pages">{{ partial "icon.html" "chevron" }}</button>{{ end }}
       </div>
       {{ with .children }}
         <div class="nav-panel" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
-          {{ partial "nav-children.html" (dict "items" . "page" $.page) }}
+          {{ partial "nav-children.html" (dict "items" (cond (default false $phone) (where . "url" "ne" $item.url) .) "page" $.page) }}
         </div>
       {{ end }}
     </li>

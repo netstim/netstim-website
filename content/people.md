@@ -10,6 +10,10 @@ crumbs:
   url: '@root@'
 - title: People
 sidebar: true
+# The photo of all of them that opens the page on a phone
+opening:
+  src: media/team-2026-arch.jpg
+  alt: The Netstim team outdoors under a mirrored arch sculpture on the hospital campus
 # The group photo under the team (layouts/_partials/people-page.html); image in assets/media/.
 group_photo:
   src: media/12be6d1b284a-group_cut-1536x604.png
