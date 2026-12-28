@@ -382,11 +382,24 @@ try {
         assert(Math.min(...await sentence(.45)) > .85, 'The whole sentence should be there to be read');
         assert(Math.max(...await sentence(.35)) < .1, 'The sentence should be gone before it lies on the brain');
         // After a quick flick one still sees it written; who comes from below finds it there.
-        await writing(.9);
-        await go(1, .54, '.story-step__tagline');
-        await page.waitForTimeout(300);
-        const flick = [await written(), await settled()];
-        assert(flick[0].share < .8 && flick[1].share === 1, `The pen should not jump: ${JSON.stringify(flick)}`);
+        assert.equal((await writing(.9)).share, 0);
+        // Start the flick and sample the strokes in the same page. On a software renderer
+        // the round trip to Playwright can take longer than the entire pen animation.
+        const flick = await script.evaluate(async el => {
+          const paths = [...el.querySelectorAll('path')], samples = [];
+          const frame = () => new Promise(requestAnimationFrame);
+          const start = await frame();
+          scrollBy({top: el.closest('.story-step__tagline').getBoundingClientRect().top - innerHeight * .54, behavior: 'instant'});
+          for (let time = await frame(); time - start < 10000; time = await frame()) {
+            const share = paths.filter(path => getComputedStyle(path).visibility !== 'hidden').length / paths.length;
+            samples.push({ms: time - start, share});
+            if (share === 1) break;
+          }
+          return samples;
+        });
+        assert(flick.every(({ms, share}) => ms > 300 || share < .8) &&
+          flick.some(({share}) => share > 0 && share < .8) && flick.at(-1)?.share === 1,
+          `The pen should not jump: ${JSON.stringify(flick)}`);
         await go(3, .1);
         await page.waitForTimeout(400);
         await go(1, .3, '.story-step__tagline');
