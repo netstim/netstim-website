@@ -33,13 +33,14 @@ async function look(page, {left = 0, right = 1, top = 0, bottom = 1, element} = 
       gray += most > 40 && most - Math.min(all[i], all[i + 1], all[i + 2]) < 12;
     }
     const linear = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-    let bright = 0;
+    let bright = 0, green = 0;
     for (let i = 0; i < data.length; i += 4) {
       bright += Math.max(data[i], data[i + 1], data[i + 2]) > 34;
+      green += data[i + 1] > Math.max(data[i], data[i + 2]) + 20;
       light.push(.2126 * linear(data[i]) + .7152 * linear(data[i + 1]) + .0722 * linear(data[i + 2]));
     }
     light.sort((a, b) => a - b);
-    return {share: bright / light.length, light: light[Math.floor(.95 * light.length)], gray: 4 * gray / all.length};
+    return {share: bright / light.length, green: green / light.length, light: light[Math.floor(.95 * light.length)], gray: 4 * gray / all.length};
   }, shot);
 }
 // The words move with the page, one to one, all of them and the question too. Only the picture stays, and the names on it: from when it fills
@@ -339,14 +340,17 @@ try {
         assert(Math.max(...await firsts(.09)) > .05 && await heads() === 0, 'The header should wait until the name has gone');
         await legible(page);
         await leaves(page);
-        // The fibers grow with the scroll, there and back.
+        // The connectome adds green front-to-back fibers to the blue and gold atlas.
+        // At reduced detail the two pictures can light up the same number of pixels.
         const grows = [];
         for (const where of [.92, .66, .92]) {
           await go(3, where);
           await page.waitForTimeout(1800);
-          grows.push((await look(page, {top: .1, bottom: .55})).share);
+          const {share, green} = await look(page, {top: .1, bottom: .55});
+          assert(share > .25, `The brain should remain visible at ${where}: ${share}`);
+          grows.push(green);
         }
-        assert(Math.abs(grows[0] - grows[1]) > .06 && Math.abs(grows[0] - grows[2]) < .06, `The connectome should grow with the scroll: ${grows}`);
+        assert(grows[0] < .01 && grows[1] > .04 && grows[2] < .01, `The connectome should grow and recede with the scroll (green fibers): ${grows}`);
         // The question's second line is written while it goes up the window, there and back, and waits for the reader.
         const written = () => script.evaluate(el => {
           const lines = [...el.querySelectorAll('path')], drawn = lines.filter(line => getComputedStyle(line).visibility !== 'hidden').length;
