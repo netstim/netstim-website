@@ -116,7 +116,7 @@ export function startJourney(story) {
   cite();
 
   const urls = JSON.parse(story.dataset.storyScene), circuits = JSON.parse(story.dataset.storyView);
-  let canvas, scene, drop, tries = 0;
+  let canvas, scene, drop, holdAt, tries = 0;
   let stopped = false, running = 0, seen = true, writes = false;
   let then = 0, clock = 0, moved = 0, at, light = 1, width = 0, height = 0, bar = 0, rise = 0, aside = 0, page = 0, foot = 0, start;
   let now = null, weights = Array.from({ length: 4 }, () => follow(RATE)); // how far the story is, how far the camera, where the middle of the picture is and how large it is (measure)
@@ -130,6 +130,7 @@ export function startJourney(story) {
   };
 
   function measure() {
+    holdAt = undefined;
     width = stage.clientWidth;
     height = stage.offsetHeight;
     bar = header.offsetHeight;
@@ -266,6 +267,12 @@ export function startJourney(story) {
     if (writes) draw(towards(pen, clamp((sets - (row - at) / height) / (sets - done)), passed / PEN.least));
     if (scene?.lost) lose();
     if (scene) {
+      // When only a strip of the last picture remains above the map, let it
+      // settle, then keep the frame so the map gets the time to draw.
+      if (foot - y <= bar + height * 0.2 && scene.has('circuits') && canvas.width > 1) {
+        holdAt ??= clock + 1;
+        if (clock >= holdAt) { then = 0; return; }
+      } else holdAt = undefined;
       const want = place(y), begins = !now || Math.abs(want[0] - now[0]) > FARTHEST;
       if (now && begins) light = 0;
       now = want.map((to, k) => (begins ? weights[k].jump(to) : weights[k].to(to, passed, k < 2 ? FASTEST : Infinity)));

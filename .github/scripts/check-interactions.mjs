@@ -918,6 +918,10 @@ try {
         await desk.waitForTimeout(2200);
         assert.equal(await stands(), 0);
         await desk.mouse.move(0, 0);
+        // The map advances by at most 50 ms per frame. Wait for the live
+        // counter, which gets data-final only when the map has loaded.
+        const downloads = desk.locator('[data-story-figure="downloads"][data-final]');
+        const mapDone = () => downloads.filter({hasText: /^39,403$/}).waitFor();
         for (const [chapter, thing, words] of [
           ['reach', '.story-world', 'h2, .story-step__text, .story-figures, .home-links'], ['book', '.story-media--book', 'h2, .story-step__text, .home-links'],
           ['people', '.story-lab', 'h2, .story-step__text, .home-links'],
@@ -928,7 +932,9 @@ try {
             const all = [...node.querySelectorAll(`${thing}, ${words}`)].map(one => one.getBoundingClientRect()), top = Math.min(...all.map(r => r.top)), bottom = Math.max(...all.map(r => r.bottom));
             scrollBy({top: (top + bottom) / 2 - innerHeight / 2 - document.querySelector('.site-header').offsetHeight / 2, behavior: 'instant'});
           }, [thing, words]);
-          await desk.waitForTimeout(4600);
+          if (chapter === 'reach') await mapDone();
+          else if (chapter === 'book') await step.locator('.story-media--book.is-open').waitFor();
+          else await desk.waitForTimeout(4600);
           const seen = await step.evaluate((node, [thing, words]) => {
             const {left, right} = document.querySelector('.site-header .wrap').getBoundingClientRect(), head = document.querySelector('.site-header').offsetHeight;
             const picture = node.querySelector(thing).getBoundingClientRect(), texts = [...node.querySelectorAll(words)].map(one => one.getBoundingClientRect());
@@ -957,13 +963,21 @@ try {
         // whole and straight. When the wall has gone out at the window's foot, they are ready to come again.
         const wall = await desk.locator('.story-covers').evaluate(async list => {
           const {left, right} = document.querySelector('.site-header .wrap').getBoundingClientRect(), views = [];
-          const at = part => scrollBy({top: list.getBoundingClientRect().top - innerHeight * part, behavior: 'instant'}), wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-          for (const [part, ms] of [[1.1, 500], [.4, 700], [.4, 2600], [1.1, 500]]) {
-            at(part);
-            await wait(ms);
+          const sample = async (part, ready) => {
+            scrollBy({top: list.getBoundingClientRect().top - innerHeight * part, behavior: 'instant'});
+            const deadline = performance.now() + 5000;
+            do {
+              await new Promise(requestAnimationFrame);
+              if (ready()) break;
+            } while (performance.now() < deadline);
             const all = [...list.children].map(li => [Number(getComputedStyle(li).opacity), li.getBoundingClientRect(), li.offsetWidth]);
             views.push([all.filter(([seen]) => seen > .98).length, all.filter(([, r, wide]) => Math.abs(r.width - wide) < 1.5 && r.left >= left - 1 && r.right <= right + 1).length, new Set(all.map(([, r]) => Math.round(r.top))).size]);
-          }
+          };
+          const reset = () => !list.classList.contains('is-on');
+          await sample(1.1, reset);
+          await sample(.4, () => Number(getComputedStyle(list.firstElementChild).opacity) > .98);
+          await sample(.4, () => list.getAnimations({subtree:true}).every(animation => animation.playState === 'finished'));
+          await sample(1.1, reset);
           return views;
         });
         const covered = await desk.locator('.story-covers li').count();
@@ -983,18 +997,22 @@ try {
         assert(poured[0] < .1 && poured[1] > .5, `The coffee: ${poured}`);
         // The campus: its names are written when their buildings stand, and both are there to be read in the end.
         const named = await desk.locator('.story-drawing').evaluate(async drawing => {
-          const pen = CanvasRenderingContext2D.prototype, plain = pen.fillText, views = [], wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const pen = CanvasRenderingContext2D.prototype, plain = pen.fillText, wait = ms => new Promise(resolve => setTimeout(resolve, ms));
           scrollBy({top: drawing.getBoundingClientRect().top - innerHeight * 1.2, behavior: 'instant'});
           await wait(700);
           const at = new Map();
+          const names = () => [...at].filter(([text, y]) => text.length > 1 && y > 90 && y < innerHeight - 10).map(([text]) => text.split(' ')[0]).sort();
           pen.fillText = function (...call) { at.set(call[0], this.canvas.getBoundingClientRect().top + call[2]); return plain.apply(this, call); };
-          scrollBy({top: drawing.getBoundingClientRect().top - innerHeight * .2, behavior: 'instant'});
-          for (const ms of [900, 3800]) {
-            await wait(ms);
-            views.push([...at].filter(([text, y]) => text.length > 1 && y > 90 && y < innerHeight - 10).map(([text]) => text.split(' ')[0]).sort().join(' '));
+          try {
+            scrollBy({top: drawing.getBoundingClientRect().top - innerHeight * .2, behavior: 'instant'});
+            await wait(900);
+            const first = names();
+            const deadline = performance.now() + 15000;
+            while (names().length < 2 && performance.now() < deadline) await wait(100);
+            return [first.join(' '), names().join(' ')];
+          } finally {
+            pen.fillText = plain;
           }
-          pen.fillText = plain;
-          return views;
         });
         assert.deepEqual(named, ['', 'Forum LFI'], 'The names on the campus');
         // The photo of the lab: it comes by itself, is whole in the window, and a click opens it in the image viewer. What the lab does is said once.
@@ -1020,17 +1038,17 @@ try {
           return Math.abs(word.left - left) < 1 && logos[0].left > word.left + 100 && logos.at(-1).right < right + 1 && logos.every((one, i) => Math.abs(middle(one) - middle(word)) < 2 && (!i || one.left - logos[i - 1].right > 12));
         })), [true, true]);
         // The map's numbers count up while it fills, by themselves.
-        const downloads = desk.locator('[data-story-figure="downloads"]'), counted = async () => Number((await downloads.textContent()).replace(',', ''));
         await desk.locator('.story-world').evaluate(node => scrollBy({top: node.getBoundingClientRect().top - 130, behavior: 'instant'}));
         await desk.waitForTimeout(300);
         await desk.locator('.story-world').evaluate(node => scrollBy({top: node.getBoundingClientRect().top - innerHeight * 1.1, behavior: 'instant'}));
-        await desk.waitForTimeout(600);
-        assert.equal(await counted(), 0);
+        await downloads.filter({hasText: /^0$/}).waitFor();
         await desk.locator('.story-world').evaluate(node => scrollBy({top: node.getBoundingClientRect().top - 130, behavior: 'instant'}));
-        await desk.waitForTimeout(1700);
-        const halfway = await counted();
-        assert(halfway > 100 && halfway < 39403, `The downloads should count up: ${halfway}`);
-        await desk.waitForFunction(() => document.querySelector('[data-story-figure="downloads"]').textContent === '39,403' && document.querySelector('[data-story-year]').textContent === '2026', null, {timeout: 6000});
+        await desk.waitForFunction(() => {
+          const count = Number(document.querySelector('[data-story-figure="downloads"]').textContent.replace(',', ''));
+          return count > 100 && count < 39403;
+        });
+        await mapDone();
+        assert.equal(await desk.locator('[data-story-year]').textContent(), '2026');
         // the front page: the lead, two stories at its right, three headlines in a row under them
         assert(await desk.locator('.story-sheet').evaluate(sheet => {
           const [lead, one, two, ...briefs] = [...sheet.querySelectorAll('.story-item')].map(item => item.getBoundingClientRect());
@@ -1055,7 +1073,7 @@ try {
         assert.equal(await ajar(), 0, 'The cover should be seen whole before the book opens');
         assert(!await book.evaluate(el => el.classList.contains('is-open')));
         await book.evaluate(el => scrollBy({top: el.getBoundingClientRect().top + el.offsetHeight / 2 - innerHeight / 2 - 20, behavior: 'instant'}));
-        await desk.locator('.story-media--book.is-open').waitFor({state:'attached', timeout:5000});
+        await desk.locator('.story-media--book.is-open').waitFor({state:'attached'});
         assert.equal(await pageAt.textContent(), '1 / 5');
         const middle = await desk.locator('[data-story-book]').evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top]; });
         await desk.mouse.click(middle[0] + 150, middle[1]);
