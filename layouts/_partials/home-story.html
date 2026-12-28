@@ -26,7 +26,7 @@
 {{- $circuits := hugo.Data.story_circuits -}}
 {{- if not $circuits }}{{ errorf "home story: data/story_circuits.json is missing (scripts/story/draw_circuits.py writes it)" }}{{ end -}}
 {{- $scene := dict -}}
-{{- range $name, $file := dict "near" "near.bin" "focus" "focus.bin" "wires" "connectome.bin" "more" "connectome-more.bin" "half" "half.bin" "site" "site.bin" "scan" "scan.webp" "surfaces" "surfaces.webp" "circuits" "circuits.webp" "arrival" "arrival.webp" -}}
+{{- range $name, $file := dict "near" "near.bin" "atlas" "atlas.bin" "right" "atlas-right.bin" "wiring" "wiring.bin" "side" "side.webp" "scan" "scan.webp" "surfaces" "surfaces.webp" "circuits" "circuits.webp" "arrival" "arrival.webp" -}}
   {{- $r := resources.Get (printf "media/story/%s" $file) -}}
   {{- if not $r }}{{ errorf "home story: media/story/%s is missing (scripts/story/README.md says which script writes it)" $file }}{{ end -}}
   {{- $scene = merge $scene (dict $name ($r | fingerprint).RelPermalink) -}}
@@ -70,8 +70,6 @@
     {{- if and $names (not (in .text $names)) }}{{ errorf "home story: the text of %q does not have the words %q (names)" .title $names }}{{ end -}}
     <div class="story-step wrap story-step--{{ $kind }}" data-story-step="{{ $kind }}">
       <div class="story-step__words">
-        {{- /* (on a phone the first screen has no room for what the lab does: it comes right after it) */ -}}
-        {{ if not $i }}{{ with $p.hero.text }}<p class="story-step__text story-step__intro">{{ . }}</p>{{ end }}{{ end }}
         <h2>{{ .title }}</h2>
         {{ with .tagline }}{{ partial "inline/story-script.html" . }}{{ end }}
         {{ with .text }}<p class="story-step__text">{{ if eq $kind "reach" }}{{ replace (. | htmlEscape) "Lead-DBS" "<strong>Lead-DBS</strong>" | safeHTML }}{{ else if $names }}{{ replace (. | htmlEscape) ($names | htmlEscape) (printf `<span class="story-names">%s</span>` ($names | htmlEscape)) | safeHTML }}{{ else }}{{ . }}{{ end }}</p>{{ end }}

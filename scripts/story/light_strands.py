@@ -38,7 +38,7 @@ FAR = 2.139  # as in scene.js
 PICTURE = (804, 860)  # px, about as fine as a phone or a wide window shows it
 # where the camera goes: degrees round and up, mm across the picture and in its middle
 WAYS = {
-    "tracts": [(a, e, 134, (-10, -10, 10)) for a in range(92, 158, 5) for e in (11, 20, 30)] + [(a, 27, 78, (-12, -9, 3)) for a in range(124, 158, 8)],
+    "tracts": [(a, e, 134, (-10, -10, 10)) for a in range(92, 158, 5) for e in (11, 20, 30)] + [(a, 27, 78, (-12, -9, 3)) for a in range(124, 158, 8)] + [(a, e, 134, (0, -10, 7)) for a in range(157, 266, 7) for e in (11, 18)],
     "half": [(a, e, 182, (0, -12, 13)) for a in range(62, 136, 5) for e in (8, 15, *((22, 29) if a > 100 else ()))],
 }
 SHOWN = {"tracts": 13, "half": 36}  # px that a piece must have on all of these together
@@ -332,16 +332,18 @@ if __name__ == "__main__":
     keep("tracts", parts, whole, kinds, when, *fog.light(np.vstack(parts), KEY, 70))
     out["palette"] = np.array(list(palette))
 
-    data = np.load(work / "wires.npz")
-    lines, site = (np.split(data[f"{name}:points"].astype("f8"), np.cumsum(data[f"{name}:counts"])[:-1]) for name in ("half", "site"))
-    fog = Fog(np.vstack(lines), .8)
-    fog.lines(lines, RADIUS["half"])
-    thin, when = thinner(lines, "half")
-    parts, whole, kinds, when = pieces(thin, seen(thin, RADIUS["half"], WAYS["half"], SHOWN["half"]), np.zeros(len(thin), int), when, 0)
-    keep("half", parts, whole, kinds, when, *fog.light(np.vstack(parts), KEY))
-    # (the site's lie in front of it, in the open: they stand in their own shadow only)
-    alone = Fog(np.vstack(site), .8)
-    alone.lines(site, RADIUS["site"])
-    parts, when = thinner(site, "site")
-    keep("site", parts, np.full(len(parts), 3), np.zeros(len(parts), int), when, *alone.light(np.vstack(parts), KEY))
+    # (the atlas's other side has no connectome: other_side.py)
+    if (work / "wires.npz").exists():
+        data = np.load(work / "wires.npz")
+        lines, site = (np.split(data[f"{name}:points"].astype("f8"), np.cumsum(data[f"{name}:counts"])[:-1]) for name in ("half", "site"))
+        fog = Fog(np.vstack(lines), .8)
+        fog.lines(lines, RADIUS["half"])
+        thin, when = thinner(lines, "half")
+        parts, whole, kinds, when = pieces(thin, seen(thin, RADIUS["half"], WAYS["half"], SHOWN["half"]), np.zeros(len(thin), int), when, 0)
+        keep("half", parts, whole, kinds, when, *fog.light(np.vstack(parts), KEY))
+        # (the site's lie in front of it, in the open: they stand in their own shadow only)
+        alone = Fog(np.vstack(site), .8)
+        alone.lines(site, RADIUS["site"])
+        parts, when = thinner(site, "site")
+        keep("site", parts, np.full(len(parts), 3), np.zeros(len(parts), int), when, *alone.light(np.vstack(parts), KEY))
     np.savez_compressed(work / "strands.npz", **out)

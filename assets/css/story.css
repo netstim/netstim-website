@@ -83,8 +83,6 @@
 
 .story-step--words { padding-top: 10px; }
 .story-step--words .story-step__text { margin-top: .15em; }
-/* what the lab does: on a phone after the first screen, in a wide window on it */
-.story-step--words .story-step__intro { margin: 0 0 32svh; color: var(--ink); font-weight: 450; }
 
 /* The question: its first line, and the second in handwriting: each word a drawing of single lines (data/story_script.json), a letter's em
    being the font size here. (In italic type where the data lack a letter.) */
@@ -162,7 +160,7 @@
   & > .story-step.is-early { opacity: 0; }
   & > .story-step { transition: opacity 180ms ease-out; }
   & > .story-step:has(:focus-visible, details[open]) :is(.story-word, svg, li, h2, .story-step__tagline, .story-step__text, .home-links, .story-media--live) { opacity: 1 !important; pointer-events: auto !important; }
-  & > .story-step--words { --over: 5svh; padding-top: var(--over); }
+  & > .story-step--words { --over: 9svh; padding-top: var(--over); }
   /* (so far apart that it is about as far from where one text can be read to where the next one can, everywhere: a third of the window, one flick) */
   & > :is(.story-step--question, .story-step--live) { --over: 28svh; padding-top: var(--over); }
   & > .story-step--live:nth-last-child(2) { --over: 16svh; }
@@ -552,7 +550,6 @@
   .story-step--opening .home-intro__name { font-size: .44em; font-weight: 430; line-height: 1.15; letter-spacing: -.04em; }
   .story-step--opening .home-intro__pair { margin: .05em 0 0 -.05em; font-size: 2.2727em; font-weight: 560; line-height: .94; letter-spacing: -.052em; }
   .story-step--opening .home-intro__place { margin-top: 22px; font-size: clamp(18px, 1.55vw, calc(24 * var(--px))); }
-  .story-step--words .story-step__intro { display: none; }
   .story-step--opening .story-step__text { display: block; max-width: 24em; margin-top: clamp(20px, 3.4svh, calc(32 * var(--px))); }
   .story-step--opening .home-links { display: flex; margin-top: clamp(22px, 3.4svh, calc(34 * var(--px))); }
   .story-step--opening .story-shot { position: absolute; top: calc(-1 * var(--nav)); left: calc(50% - 50vw); width: 100vw; height: 100lvh; margin: 0; overflow: visible; }

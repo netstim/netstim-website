@@ -32,9 +32,9 @@ export function createWords(step) {
   const spans = [], parts = [...step.querySelectorAll(TEXT)];
   for (const part of parts) split(part, spans);
   const words = [...spans, ...step.querySelectorAll(WHOLE)].map(node => ({ node, y: 0, x: 0, there: 1 }));
-  const ends = step.querySelector('.story-step__tagline'), begins = ends && step.querySelector('h2'), intro = step.querySelector('.story-step__intro');
-  const rest = [...step.querySelectorAll('h2, .story-step__text, .home-links, .story-media--live')].filter(node => node !== intro && !(ends && node === begins));
-  const groups = [intro && [intro], ends && [begins, ends], rest].filter(Boolean).map(nodes => ({ nodes, top: 0, there: 1, sentence: nodes.includes(ends) }));
+  const ends = step.querySelector('.story-step__tagline'), begins = ends && step.querySelector('h2');
+  const rest = [...step.querySelectorAll('h2, .story-step__text, .home-links, .story-media--live')].filter(node => !(ends && node === begins));
+  const groups = [ends && [begins, ends], rest].filter(Boolean).map(nodes => ({ nodes, top: 0, there: 1, sentence: nodes.includes(ends) }));
   let sentence = 0;
   const part = t => { const there = Math.min(1, Math.max(0, t)); return there * there * (3 - 2 * there); };
   // how much of the sentence is still there, and of what comes last

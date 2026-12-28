@@ -5,7 +5,7 @@
 // the end it leaves with the page. The question's second line is written by hand while it goes by.
 import { createScene, preload } from './scene.js';
 import { pen as hand } from './script.js';
-import { camera, curve, END, pass, picture, reaches, REST } from './shot.js';
+import { camera, curve, END, pass, picture, reaches, REST, settle } from './shot.js';
 import { follow } from './weight.js';
 import { createWords } from './words.js';
 
@@ -17,10 +17,10 @@ const straight = points => x => {
   const next = points.findIndex(point => x < point[0]), i = next < 0 ? points.length - 2 : Math.max(0, next - 1), [a, b] = [points[i], points[i + 1]], t = clamp((x - a[0]) / Math.max(1, b[0] - a[0]));
   return a.slice(1).map((v, k) => mix(v, b[k + 1], t));
 };
-const PARTS = [['lead'], ['near'], ['focus'], ['wires'], ['circuits']];
+const PARTS = [['lead'], ['near'], ['atlas'], ['wiring'], ['circuits']];
 // The picture follows the finger as if it had weight (weight.js): so fast (RATE), and never more of the story than so much a second (FASTEST), or a quick
 // flick would be a jump. (To who is farther ahead than FARTHEST, as after a jump in the page, it fades.)
-const RATE = 9, FASTEST = 3.2, FARTHEST = 2.2, BACK = 0.12; // (BACK: s until the light is there again)
+const RATE = 9, FASTEST = 3.2, FARTHEST = 2.2, BACK = 0.12, TRACES = { tracts: 0.6, half: 0.5, site: 0.4 }, SPLITS = { phone: 0.38, wide: 0.34 }; // (BACK: s until the light is there again)
 // The words and what they are about come together: a picture grows while its words come in (their first line, of the window's height, from its
 // top), so that one reads as it is drawn, and waits neither for the one nor for the other. Those of the picture before go meanwhile.
 const STARTS = { phone: 0.98, wide: 0.96 }, WHOLE = { phone: [0.64, 0.7, 0.64], wide: [0.5, 0.62] }; // (the atlas, the connectome; on a phone the circuits)
@@ -63,7 +63,7 @@ const FOOT = 0.09;
 const PEN = { phone: [0.77, 0.66], wide: [0.72, 0.5], least: 0.5 };
 // where the circuits' names point to, in the measure of data/story_circuits.json (from the middle of the view); and how near to each
 // the next words may come until it makes room for them (px)
-const MARKS = [[-0.2, -0.355], [-0.17, 0.3], [0.35, -0.04], [-0.155, -0.29]], ROOM = 42;
+const MARKS = [[-0.2, -0.355], [-0.17, 0.3], [0.165, 0.3], [-0.155, -0.29]], ROOM = 42;
 const UNIT = 92.35; // mm to 1 of it
 
 // (the stills are not shown, and so not fetched, before it is known that they are needed)
@@ -122,6 +122,7 @@ export function startJourney(story) {
   let now = null, weights = Array.from({ length: 4 }, () => follow(RATE)); // how far the story is, how far the camera, where the middle of the picture is and how large it is (measure)
   let blocks = [], edges = [], place, row = 0, pen = 0, drawn = -1, points = [0, 0], lean = [0, 0]; // (`lean`: the camera's, to where the mouse is)
   let ratio = 3, detail = 1, slow = 0, best = 1, shines = 1; // (`best`: s that a picture takes when nothing holds it up)
+  const traced = {}, grown = labels.map(() => 0);
   const bright = labels.map(() => 1), named = labels.map(() => 0), written = new Map();
   const set = (node, name, value) => {
     const key = written.get(node) ?? written.set(node, {}).get(node);
@@ -154,7 +155,6 @@ export function startJourney(story) {
     // where on the page the story is how far: [px, q]
     const middle = 0.5 + bar / height / 2, marks = [[0, 0]], lays = [[0, ...(side ? [middle, 1] : FREE[0])]];
     const kind = wide.matches ? 'wide' : 'phone', when = (k, first) => blocks[k - 1][0] - first * height; // (where on the page the k-th words' first line is there)
-    // (on a phone the first ones begin with what the lab does; the electrode comes with its own heading)
     marks.push([steps[0].querySelector('h2').getBoundingClientRect().top + scrollY - 0.48 * height, 0.86], [when(2, STARTS[kind]), 1.12], [when(2, 0.64), 2]);
     for (const k of [3, 4]) marks.push([when(k, STARTS[kind]), k - 0.95], [when(k, WHOLE[kind][k - 3]), k]);
     marks.push([when(4, SITE[kind][0]), 4.08], [when(4, SITE[kind][1]), 4.52]);
@@ -276,13 +276,22 @@ export function startJourney(story) {
       const [across, below] = beyond(p);
       const state = picture(q, p, clock, { beside: wide.matches, lean });
       const under = mouse.matches ? buttons.findIndex(button => button.matches(':hover')) : -1, chosen = under < 0 ? buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true') : under;
+      let before = 1, due = Object.keys(TRACES).reduce((sum, name) => sum + state[name].trace, state.circuits.reduce((sum, { grown }) => sum + Math.min(1, grown), 0) / 4);
+      const trace = (from, to, least) => (begins ? to : towards(from, before > 0.9 ? to : Math.min(from, to), passed * (to < from ? 1.25 : (1 + 2.2 * due) / least)));
+      for (const [name, least] of Object.entries(TRACES)) {
+        due -= state[name].trace;
+        state[name].trace = before = traced[name] = trace(traced[name], state[name].trace, least);
+      }
+      due = 0;
       state.circuits.forEach((circuit, k) => {
+        circuit.grown = grown[k] = trace(grown[k], circuit.grown, SPLITS[wide.matches ? 'wide' : 'phone']);
         bright[k] += ((chosen < 0 || chosen === k ? 1 : 0.16) - bright[k]) * (1 - Math.exp(-passed / 0.12));
         circuit.light *= bright[k];
         // (each name comes with its circuit, as soon as the trace has got to where it points)
         const there = circuit.grown > (wide.matches ? 0.3 : 0.5) && (beside() || named[k] + ROOM / 2 < room * height);
         if (labels[k].hidden === there) labels[k].hidden = !there;
       });
+      settle(state);
       // (whoever cannot keep up does without what shines first)
       shines += ((detail > 0.9 ? 1 : 0) - shines) * (1 - Math.exp(-passed / 0.4));
       state.glow *= shines;
@@ -314,7 +323,6 @@ export function startJourney(story) {
       for (const [n, [part, ...more]] of PARTS.entries()) {
         await made.add(part, urls, ...more);
         if (stopped || made.lost) return void made.close();
-        if (n === PARTS.length - 1 && wide.matches) made.add('more', urls).catch(() => {}); // (without it the connectome is a little thinner)
         if (n !== 1) continue;
         // (the first picture can be drawn: it takes over from its still; the rest comes while one reads)
         clock = 0;

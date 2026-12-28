@@ -69,7 +69,7 @@ hero:
 # without changing the home page, build with HUGO_PARAMS_HOMEVIEW=sections.
 # The brain is told in the dark: one picture, drawn live and as large as the window, goes on while the words move over it
 # (on a phone) or beside it (in a wide window): assets/js/story/journey.js. It opens with `hero` above (its title, place, links
-# and text, which on a phone comes after the first screen); then come the first `steps` here. After them a light page comes up with what the lab makes and who it is:
+# and, in a wide window, text); then come the first `steps` here. After them a light page comes up with what the lab makes and who it is:
 # Lead-DBS (the step with `figures`), the journal covers (`covers` below), the book (`book` below, which opens to its Contents:
 # data/book_contents.yaml), the news (`news` below: the newest posts as the front page of a newspaper, taken from the posts at every
 # build), the podcast and the journal club (`podcast` and `latte` here), the place (`place` here) and the
@@ -111,16 +111,16 @@ story:
     names: networks a stimulation site connects to
     live: connectome
     image: media/story/still-connectome.jpg
-    alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue, in the faint glow of the fibers of the whole brain
-    caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024), in the glow of a sample of streamlines from one brain scanned at 760 µm (Wang et al., 2021), both colored by direction. In orange, streamlines of dTOR-985 that pass within 3 mm of the stimulated contact.
+    alt: Tractography of the left half of the brain seen from its middle, colored by direction, with the corpus callosum in red, the cingulum in green and the brainstem in blue; it makes way for the streamlines, in orange, that pass a stimulated site in the left subthalamic nucleus, in front of an MRI
+    caption: The left half of dTOR-985, a normative connectome of 985 people (Elias et al., 2024). A selection of its streamlines within the white matter, colored by direction. In orange, streamlines that pass within 3 mm of the stimulated contact. MRI from Edlow et al., 2019.
     links:
     - {label: Normative Connectomes, url: '@root@research/normative-connectomes/'}
   - title: Circuits behind individual symptoms
     text: Comparing stimulated networks across patients has linked distinct circuits to individual symptoms of Parkinson’s disease.
     live: circuits
     image: media/story/still-circuits.jpg
-    alt: Four colored fiber bundles running from the subthalamic nuclei to the cortex, the brainstem and the cerebellum, in front of a faint connectome of the whole brain
-    caption: Tracts linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024), in front of the connectome of Wang et al., 2021.
+    alt: Four colored fiber bundles running from a DBS lead in the left subthalamic nucleus to the cortex, the brainstem and the cerebellum, in front of an MRI of a brain cut near its middle
+    caption: Tracts of the left side linked to the relief of four symptoms by subthalamic stimulation (Rajamani et al., 2024). MRI from Edlow et al., 2019.
     links:
     - {label: Research overview, url: '@root@research/'}
   - title: Open science as our contribution to the community
