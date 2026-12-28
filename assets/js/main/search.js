@@ -51,6 +51,16 @@ async function search() {
   }
 }
 field.addEventListener('input', search);
+// Some WebKit builds consume Escape in a search field without clearing it
+// or cancelling the dialog. Clear a query first, then close when empty.
+field.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (!field.value) return dialog.close();
+  field.value = '';
+  search();
+});
 const legacyQuery = new URLSearchParams(location.search).get('s');
 if (legacyQuery !== null) {
   field.value = legacyQuery;

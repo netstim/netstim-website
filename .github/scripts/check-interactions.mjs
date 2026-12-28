@@ -160,6 +160,7 @@ async function ends(page, where) {
 }
 try {
   for (const engine of [chromium, webkit].filter(one => !process.env.ENGINE || one.name() === process.env.ENGINE)) {
+    console.log(`Checking ${engine.name()} interactions at ${prefix}`);
     const browser = await engine.launch();
     try {
       const ctx = await browser.newContext({...devices['iPhone 15'], viewport:{width:390, height:844}});
@@ -173,10 +174,18 @@ try {
       await shown();
       const [before, glass] = [await page.evaluate(() => scrollY), await page.locator('.site-header [aria-label="Search"]').boundingBox()];
       await page.touchscreen.tap(glass.x + glass.width / 2, glass.y + glass.height / 2);
-      await page.getByRole('searchbox').waitFor();
+      const searchBox = page.getByRole('searchbox');
+      await searchBox.waitFor();
       assert.equal(await page.evaluate(() => scrollY), before, 'The page should stay where it is');
+      await searchBox.fill('Normative Connectomes');
+      await page.locator('[data-search-results] a').first().waitFor();
       await page.keyboard.press('Escape');
-      await page.getByRole('searchbox').waitFor({state:'hidden'});
+      assert(await searchBox.evaluate(el => el.value === '' && document.activeElement === el), 'Escape should clear the query and keep focus');
+      assert.equal(await page.locator('[data-search-results] a').count(), 0);
+      await page.keyboard.press('Escape');
+      await searchBox.waitFor({state:'hidden'});
+      await page.waitForFunction(() => document.activeElement === document.querySelector('[data-search-open]'));
+      assert.equal(await page.evaluate(() => scrollY), before, 'Closing search should preserve the scroll position');
       await page.evaluate(() => scrollTo({top: innerHeight * .9, behavior: 'instant'})); // (a click of Playwright's scrolls up a little first)
       await shown();
       await menuButton.click();
@@ -345,7 +354,17 @@ try {
         const grows = [];
         for (const where of [.92, .66, .92]) {
           await go(3, where);
-          await page.waitForTimeout(1800);
+          // The camera advances by at most 100 ms per frame (journey.js).
+          // A software renderer may only draw a few frames in 1.8 seconds.
+          await page.evaluate(async () => {
+            const frame = () => new Promise(requestAnimationFrame);
+            let last = await frame();
+            for (let elapsed = 0; elapsed < 1800;) {
+              const now = await frame();
+              elapsed += Math.min(100, now - last);
+              last = now;
+            }
+          });
           const {share, green} = await look(page, {top: .1, bottom: .55});
           assert(share > .25, `The brain should remain visible at ${where}: ${share}`);
           grows.push(green);
@@ -661,7 +680,7 @@ try {
       assert(await cover.evaluate(el => el === document.activeElement));
       if (storyHome) {
         await page.emulateMedia({reducedMotion:'no-preference'});
-        await page.locator('[data-story].has-shot').waitFor({state:'attached'});
+        await page.locator('[data-story].has-shot .story-stage.is-drawn').waitFor({state:'attached'});
       } else {
         // The optional sections view retains its changing-picture controls.
         for (const selector of ['.home-intro [data-banner-toggle]', '.home-people [data-banner-toggle]']) {
@@ -1147,6 +1166,6 @@ try {
         await old.close();
       }
     } finally { await browser.close(); }
+    console.log(`Passed ${engine.name()} interactions at ${prefix}`);
   }
 } finally { await close(); }
-console.log('Chromium and WebKit passed the phone menu and its groups, the desktop menu sheets by keyboard and mouse, scroll lock, search, publications, gallery and consent-before-video checks.');
