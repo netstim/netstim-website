@@ -68,9 +68,9 @@ const seen = (p, broad) => {
 export function pass(broad, steps = 120) {
   let before = seen(0, broad), sum = 0;
   return Array.from({ length: steps + 1 }, (_, n) => {
-    const p = END * n / steps, now = seen(p, broad);
+    const p = END * n / steps, now = seen(p, broad), width = broad(1, p);
     // (what is far outside of the picture is not seen to move)
-    const far = now.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]) / (1 + (Math.hypot(x, y) / broad(1, p)) ** 2));
+    const far = now.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]) / (1 + (Math.hypot(x, y) / width) ** 2));
     sum += far.reduce((all, one) => all + one, 0) / far.length;
     before = now;
     return [sum, p];

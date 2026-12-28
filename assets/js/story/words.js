@@ -48,9 +48,14 @@ export function createWords(step) {
   return {
     still: (y, height) => ends ? still(y, height) : 0,
     seen: (y, height, edge) => seen(groups.at(-1), y, height, edge),
-    measure() {
-      if (ends) sentence = (begins.getBoundingClientRect().top + ends.getBoundingClientRect().bottom) / 2 + scrollY;
-      for (const one of groups) one.top = Math.min(...one.nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().top)) + scrollY;
+    measure(beside) {
+      // When the text sits below the picture, it fades by group. Measuring every
+      // word during font loading can force a separate layout for each one in WebKit.
+      if (!beside) {
+        if (ends) sentence = (begins.getBoundingClientRect().top + ends.getBoundingClientRect().bottom) / 2 + scrollY;
+        for (const one of groups) one.top = Math.min(...one.nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().top)) + scrollY;
+        return;
+      }
       for (const word of words) {
         // (what stands beside a link, the "i", goes with it: where one sees it, not where its box begins)
         const button = word.node.querySelector('summary'), box = (button?.getClientRects().length ? button : word.node).getBoundingClientRect();

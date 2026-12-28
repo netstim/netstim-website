@@ -148,7 +148,7 @@ export function startJourney(story) {
       const parts = [...step.querySelectorAll('h2, .story-step__tagline, .story-step__text, .home-links')].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect());
       return [Math.min(...parts.map(r => r.top)) + scrollY, Math.max(...parts.map(r => r.bottom)) + scrollY];
     });
-    for (const one of words) one.measure();
+    for (const one of words) one.measure(side);
     // where the words of each go: on a phone under the picture's lower end, their own or that of the next one, which comes meanwhile
     const ends = [3, 4, REST].map(p => { const [left, right, up, down] = reaches(p); return OVER[3][0] * height + (up + down) / 2 * Math.min((width - 2 * MARGIN.side) / (left + right), (MARGIN.foot * height - bar - MARGIN.top) / (up + down)); });
     edges = steps.map((_, i) => side || i === 1 ? EDGE[side ? 'wide' : 'phone'] : !i ? FIRST : Math.max(ends[i - 2], ends[Math.min(2, i - 1)]) / height + CLEAR);
@@ -303,7 +303,7 @@ export function startJourney(story) {
     }
     running = requestAnimationFrame(paint);
   }
-  function wake() { if (!running && !stopped && seen) running = requestAnimationFrame(paint); }
+  function wake() { if (place && !running && !stopped && seen) running = requestAnimationFrame(paint); }
 
   function lose() {
     scene = null; // once more
@@ -328,6 +328,7 @@ export function startJourney(story) {
         clock = 0;
         scene = made;
         stage.append(canvas);
+        startLayout();
         preload(urls);
         wake();
         requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.add('is-drawn'); first.classList.add('is-drawn'); }));
@@ -353,25 +354,34 @@ export function startJourney(story) {
   });
   here.observe(act);
   reading.observe(question);
+  // WebKit can lay out the entire page for each word while the fonts are loading.
+  // Wait for the fonts unless the first live frame or an interaction needs the layout sooner.
   const layout = new ResizeObserver(measure);
-  layout.observe(stage);
-  for (const step of act.querySelectorAll('.story-step')) layout.observe(step);
+  function startLayout() {
+    if (place || stopped) return;
+    measure();
+    addEventListener('resize', measure);
+    layout.observe(stage);
+    for (const step of act.querySelectorAll('.story-step')) layout.observe(step);
+  }
   const woken = () => { then = 0; wake(); };
-  const scrolled = () => { moved = performance.now(); wake(); };
+  const scrolled = () => { moved = performance.now(); startLayout(); wake(); };
   // (a mouse turns the picture a little, as if one leaned to that side to look)
   const pointed = event => {
     if (event.pointerType !== 'mouse') return;
     points = [event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1];
     scrolled();
   };
-  const descend = () => scrollTo({ top: blocks[0][0] - (wide.matches ? 0.44 : 0.6) * height, behavior: 'smooth' });
+  const descend = () => {
+    startLayout();
+    scrollTo({ top: blocks[0][0] - (wide.matches ? 0.44 : 0.6) * height, behavior: 'smooth' });
+  };
   document.addEventListener('visibilitychange', woken);
   addEventListener('scroll', scrolled, { passive: true });
   addEventListener('pointermove', pointed, { passive: true });
-  addEventListener('resize', measure);
   wide.addEventListener('change', cite);
   cue.addEventListener('click', descend);
-  measure();
+  document.fonts.ready.then(startLayout);
   labels.forEach(label => { label.hidden = true; });
   // The first picture's still is what the first screen waits for; the rest comes after it.
   const cover = first.querySelector('img');
