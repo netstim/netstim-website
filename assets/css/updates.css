@@ -15,7 +15,8 @@
 .news-card p { max-width: 52ch; color: var(--muted); font-size: var(--t-lead); line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .news-card h2 a, .news-row h3 a { color: var(--ink); text-decoration: none; }
 .news-card h2 a::after, .news-row h3 a::after { content: ""; position: absolute; inset: 0; }
-.news-year { display: grid; grid-template-columns: 240px minmax(0, 1fr); border-top: 1px solid var(--line-strong); }
+.news-year { position: relative; display: grid; grid-template-columns: 240px minmax(0, 1fr); border-top: 1px solid var(--line); }
+.news-year::before { content: ""; position: absolute; top: -1px; left: 0; width: 18px; height: 1px; background: var(--ink); }
 .news-year__label { position: sticky; top: calc(var(--nav) + 20px); align-self: start; padding: 20px 0 32px; font-size: 56px; font-weight: 400; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .news-rows { list-style: none; margin: 0; padding: 0 0 48px; }
 .news-row { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr) 20px; gap: 24px; align-items: baseline; padding: 24px 0; }
@@ -39,13 +40,15 @@
   .news-featured { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .news-card--lead { grid-row: auto; }
   .news-year { grid-template-columns: minmax(0, 1fr); }
-  .news-year__label { position: static; padding: 24px 0 8px; font-size: 40px; }
-  .news-row { grid-template-columns: minmax(0, 1fr) 18px; gap: 4px 16px; padding: 18px 0; }
+  .news-year__label { position: static; padding: 24px 0 6px; font-size: 34px; }
+  .news-rows { padding-bottom: 34px; }
+  .news-row { grid-template-columns: minmax(0, 1fr) 18px; gap: 2px 16px; padding: 14px 0; }
   .news-row time { grid-column: 1; }
   .news-row__body { grid-column: 1; }
   .news-row > svg { grid-column: 2; grid-row: 1 / span 2; }
-  .news-row h3 { font-size: 19px; }
-  .news-row p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .news-row h3 { font-size: 17.5px; font-weight: 500; letter-spacing: -.015em; }
+  /* (a phone's list is titles: thirty beginnings of posts were ten screens) */
+  .news-row p { display: none; }
 }
 .news-row__year { display: none; }
 @media (max-width: 767px) {

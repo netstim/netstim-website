@@ -22,8 +22,7 @@
        order on a phone (one column under 700px) and for a screen reader; the grid places the plate beside
        or between them.
        A picture fills its plate (cut to the plate's shape). A figure drawn on white (`drawing: true`) and
-       an upright figure are shown whole inside it. `drawing: true` is turned around in the dark theme;
-       `drawing: light` is a white-ground picture that stays a light plate there. */ -}}
+       an upright figure are shown whole inside it. `drawing: light` is a white-ground picture that fills it. */ -}}
 <div class="page-body research-overview">
   {{ range $g, $group := .Params.groups }}
   {{ $pair := eq .layout "pair" }}
@@ -60,11 +59,11 @@
     {{ range $i, $t := .themes }}
     {{ $tall := false }}{{ with .image }}{{ with resources.Get . }}{{ $tall = gt .Height .Width }}{{ end }}{{ end }}
     {{ $whole := or $tall (eq .drawing true) }}
-    {{- /* a row's turn: right, left, wide, and again; a figure shown whole is never the wide one */ -}}
-    {{ $turn := .layout | default (index (slice "right" "left" "wide") (mod $i 3)) }}
+    {{- /* as on Home: the words at the left, the picture at the right (`layout: left` or `wide` for another; a figure shown whole is never the wide one) */ -}}
+    {{ $turn := .layout | default "right" }}
     {{ if or (not (in (slice "right" "left" "wide") $turn)) (and (eq $turn "wide") (or $whole .drawing (not .image))) }}{{ $turn = "right" }}{{ end }}
-    <div class="theme-band{{ if eq (mod $i 2) 0 }} theme-band--tinted{{ end }}">
-      <div class="wrap theme-group__themes">
+    <div class="wrap theme-band">
+      <div class="theme-group__themes{{ if $i }} page-part{{ end }}">
         <article class="theme{{ with $turn }} theme--{{ . }}{{ end }}"{{ with .id }} id="{{ . }}"{{ end }}>
           <h3 class="theme__title">{{ .title }}</h3>
           {{ with .question }}<p class="theme__question">{{ . }}</p>{{ end }}

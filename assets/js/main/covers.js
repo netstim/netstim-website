@@ -88,7 +88,7 @@ if (template) {
   // the keyboard
   document.addEventListener('focusin', event => {
     const link = event.target.closest?.('a[data-article]');
-    if (link?.matches(':focus-visible')) show(link, true);
+    if (link?.matches(':root:not(.is-pointed) :focus-visible')) show(link, true);
     else if (cover && byKeys && !note.contains(event.target)) hide();
   });
   // the keyboard leaves the cover and the box (also to nowhere, which no focusin tells)

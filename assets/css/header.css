@@ -10,14 +10,13 @@
 .site-header {
   --scrim: rgb(22 24 25 / .3);
   position: sticky; top: 0; z-index: 20; contain: layout; background: var(--bg);
+  box-shadow: 0 -2px var(--bg); /* (or the page shows through at the window's edge where it is zoomed) */
 }
-[data-theme="dark"] .site-header { --scrim: rgb(0 0 0 / .56); }
 .header-inner { display: flex; align-items: center; gap: 12px; height: var(--nav); }
 .site-logo { display: flex; align-items: center; flex: none; min-height: 44px; color: inherit; }
 .site-logo img { width: auto; height: 46px; }
-/* the logo: the colour lockup on paper, the light lockup in the dark theme */
-.site-logo .logo-on-dark, [data-theme="dark"] .site-logo .logo-on-light { display: none; }
-[data-theme="dark"] .site-logo .logo-on-dark { display: block; }
+/* the logo: the colour lockup on paper, the light one while Home's story is dark (story.css) */
+.site-logo .logo-on-dark { display: none; }
 .header-actions { display: flex; align-items: center; margin-left: auto; gap: 4px; }
 .desktop-nav { position: relative; margin-left: auto; height: 100%; }
 .desktop-nav + .header-actions { margin-left: 4px; }
@@ -57,12 +56,13 @@
 
 /* the sheet: closed it is out of sight and out of the Tab order. The list hangs under the menu (its
    words start where "Research" starts); the surface behind it is drawn across the whole window, and
-   its shadow is the dimmed page, cut off at the bar. Open, the surface fades in and the list settles
+   its shadow is the dimmed page, cut off at the bar (a little over the bar's foot, within the surface:
+   cut at its edge, the shadow showed as a line there where the page is zoomed). Open, the surface fades in and the list settles
    8px down; from one sheet to the next only the list fades; closing fades the whole sheet out. */
 .desktop-nav .nav-panel { position: absolute; top: 100%; left: 0; right: 0; z-index: 1; visibility: hidden; }
 .desktop-nav .nav-panel::before {
-  content: ""; position: absolute; inset: 0 -100vw; background: var(--bg); border-bottom: 1px solid var(--line);
-  box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(0 -100vmax -100vmax);
+  content: ""; position: absolute; inset: -4px -100vw 0; background: var(--bg); border-bottom: 1px solid var(--line);
+  box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(2px -100vmax -100vmax);
 }
 /* a browser without layout containment gets a card around the list instead of the full width */
 @supports not (contain: layout) {
@@ -100,8 +100,8 @@
 }
 
 /* the phone menu: a full-screen sheet whose top bar is the header (logo left, close where the menu
-   button was). Full-width rows with hairlines between; a row with pages under it is a button that
-   unfolds them (the current section starts open); the current page is in the action color. */
+   button was). Full-width rows with hairlines between; a row is a link, and an arrow of its own at its end
+   unfolds the pages under it (the current section starts open); the current page is in the action color. */
 .phone-menu {
   width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--gut) 32px;
   border: 0; border-radius: 0; overflow-y: auto;
@@ -110,11 +110,17 @@
 .phone-menu .dialog-top { position: sticky; top: 0; z-index: 1; height: var(--nav); background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
 .phone-menu > nav { margin-top: 8px; }
 .phone-menu .nav-item { border-bottom: 1px solid var(--line); }
-.phone-menu :is(.nav-link, .nav-group) {
+.phone-menu .nav-link {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0;
-  appearance: none; border: 0; background: none; color: var(--ink); font: inherit; font-size: 22px; font-weight: 450; letter-spacing: -.02em; text-align: left; text-decoration: none;
+  color: var(--ink); font-size: 22px; font-weight: 450; letter-spacing: -.02em; text-decoration: none;
 }
-.nav-group svg { width: 20px; height: 20px; color: var(--muted); }
+/* (set off by a short line, with room for a thumb) */
+.nav-group {
+  position: relative; flex: none; display: grid; place-items: center end; width: 60px; height: 60px; padding: 0;
+  appearance: none; border: 0; background: none; color: var(--muted); cursor: pointer;
+}
+.nav-group::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 1px; background: var(--line); }
+.nav-group svg { width: 20px; height: 20px; }
 .nav-group:active { opacity: .7; }
 .phone-menu .nav-panel { padding: 0 0 14px; animation: nav-panel-in 200ms cubic-bezier(.2, .8, .2, 1); }
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }
@@ -123,9 +129,6 @@
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
 .phone-menu .nav-nested { margin-bottom: 6px; padding-left: 20px; }
 .phone-menu .nav-sub > li:has(> .nav-nested) > .nav-sub__link .nav-sub__title { font-weight: 500; }
-/* the theme button shows what it switches to */
-.theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
-[data-theme="dark"] .theme-toggle .i-sun { display: block; }
 @media (max-width: 899px) {
   .desktop-nav { display: none; }
   .mobile-toggle { display: grid; }

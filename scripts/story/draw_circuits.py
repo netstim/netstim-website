@@ -6,15 +6,14 @@ data/story_circuits.json).
 
 THE ATLAS ITSELF MUST NOT BE PUBLISHED: no streamline, no coordinate of it may be in this repository or on
 the site. So the page never gets the tracts. It gets one picture of each, taken here from ONE fixed point of
-view (VIEW), and lays those pictures over the connectome that it draws itself. From a single view the tracts
-cannot be rebuilt in space. This script reads the atlas where it is installed and writes pictures only; do
+view (VIEW), and shows them in front of the MRI that it draws itself. From a single view the tracts cannot be
+rebuilt in space. This script reads the atlas where it is installed and writes pictures only; do
 not add an output that holds points, and do not render more views of it for the site.
 
 What is drawn: the tracts of four symptoms from the atlas's `midline` folder (SYMPTOMS), every streamline, as
-soft lines of light that add up, seen through the camera of assets/js/story/gl.js. The page holds its camera
-at VIEW for as long as the circuits are on show: it takes VIEW from the JSON file written here, so the two
-cannot disagree. A streamline grows from its point nearest to a subthalamic nucleus (ORIGINS), as the
-streamlines that the page draws itself do.
+soft lines of light that add up, seen from VIEW. The page's camera comes to rest there before the circuits
+appear, and stays (assets/js/story/shot.js; VIEW in scene.js must be this one). A streamline grows from its
+point nearest to a subthalamic nucleus (ORIGINS), as the streamlines that the page draws itself do.
 
 The picture: a sheet of 2 x 2 tiles, one per symptom, without colour (the page tints each with the atlas's
 own colour, `fibcolor`, which the JSON file carries). In a tile
@@ -45,7 +44,7 @@ SYMPTOMS = [
     ("Axial symptoms", "Motor_Mixed-Postop-Axial-perc_improvements.mat"),
 ]
 # The one point of view. Angles in degrees (azimuth 180: from the front, 90: from the right side); distance
-# and target in MNI millimetres; fov: the camera's vertical angle of view, as in gl.js.
+# and target in MNI millimetres; fov: the camera's vertical angle of view.
 VIEW = dict(azimuth=66.0, elevation=10.0, distance=400.0, target=[0.0, -10.0, 16.0], fov=26.0)
 ORIGINS = np.array([[11.9, -13.6, -7.4], [-11.9, -13.6, -7.4]])  # the subthalamic nuclei (FOCUS atlas)
 TILE = 1024        # px: the sheet is 2 x 2 tiles (2048 px is the largest picture every WebGL 2 device takes)
@@ -56,7 +55,7 @@ LIGHT = 0.42       # a line's light at its middle, before the distance dims it
 FAR = 0.3          # light left at the far end of the brain (from 70 mm before the target to 80 mm behind it)
 SPREAD = 0.35      # how much of the growing is the wait of streamlines that start far from a nucleus
 REACH = 30.0       # mm from a nucleus at which that wait is longest
-SOFT = 0.08        # the soft tip of a growing line, as in gl.js
+SOFT = 0.08        # the soft tip of a growing line
 SEED = 20261207
 
 

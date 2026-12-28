@@ -2,5 +2,4 @@
 # Matches the previous netstim.org setup: no postal street address in the footer (Andreas Horn's
 # responsible-party address lives on /imprint/ and /privacy/), and mail@andreas-horn.de for contact.
 name: Institute for Network Stimulation
-org: University Hospital Cologne
 email: mail@andreas-horn.de

@@ -1,20 +1,10 @@
-/* Community (layouts/_partials/community-page.html): one row per series on a grid of twelve columns, and
-   the rows are not one mould. The first is the lead: the picture in columns 1–4 (a flyer as the sheet it
-   is; a logo as it is, with no plate), the text in columns 6–12: a kicker, the title, one line, the facts as
-   property rows like /stimu-latte/ (an icon and a muted label, then the value) and, for the journal club,
-   its newest sessions as dated rows. The rows after it stand under a hairline and take turns: the text at
-   the left on the line of the page title with the picture at the right at mid-height (`flip`), then the
-   picture at the left again (`plain`). A dated entry (an announcement) is a soft-gray band across the
-   window instead: a smaller flyer, three columns, and the text at mid-height beside it. Under 768px the
-   picture stands over the text. */
+/* Community (layouts/_partials/community-page.html): one row per series, told as the light half of Home is: the text at the left (a kicker, the title,
+   one line, the facts as property rows like /stimu-latte/ and, for the journal club, its newest sessions as dated rows), and at the right the picture:
+   a flyer as the sheet it is; a logo as it is, with no plate. Between two rows a hairline (`.page-part`, page.css), no bands. Under 768px the picture
+   stands over the text. */
 .page-head:has(+ .community) { padding-bottom: clamp(36px, 4.5vw, 56px); }
 .community { padding-top: 0; }
-.series__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 48px; }
-.series:last-child:not(.series--tinted) > .series__row { padding-bottom: 0; }
-.series--tinted { background: var(--surface); }
-.series--tinted .series__chip { background: var(--bg); }
-/* a tinted band at the end of the page meets the footer */
-.community:has(> .series--tinted:last-child) { padding-bottom: 0; }
+.series__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .series svg { flex: none; }
 
 /* the picture */
@@ -24,14 +14,10 @@
 .series__flyer img { width: 100%; height: auto; }
 .series__logo img { width: 100%; height: auto; }
 .series :is(.series__flyer, .series__logo):active { opacity: .75; }
-[data-theme="dark"] .series__flyer { box-shadow: none; }
-[data-theme="dark"] .series__flyer img { filter: brightness(.9); }
-/* the logo is drawn in dark ink on nothing: only the dark theme gives it a light plate */
-[data-theme="dark"] .series__logo { padding: 11% 9%; background: #dfe2e3; }
 
 /* the text */
 .series__kicker { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.4; }
-.series__title { margin-top: -2px; font-size: clamp(24px, 1.2vw + 13px, 30px); font-weight: 500; line-height: 1.2; letter-spacing: -.022em; }
+.series__title { margin-top: -2px; font-size: var(--t-h2); font-weight: 500; line-height: 1.1; letter-spacing: -.034em; }
 /* the link is the whole title (a 44px target); the arrow follows the last word */
 .series__title a { display: inline-block; padding-block: 8px; color: var(--ink); text-decoration: none; }
 .series__title a:focus-visible { outline-offset: -3px; }
@@ -97,18 +83,7 @@
   .series__meta span::before { content: none; }
 }
 @media (min-width: 768px) {
-  .series__row { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: start; padding-block: 64px; }
-  .series__media { grid-column: 1 / span 4; grid-row: 1; max-width: none; }
-  .series__body { grid-column: 6 / -1; grid-row: 1; }
-  .series--lead > .series__row { padding-bottom: 80px; }
-  .series--flip > .series__row { align-items: center; }
-  .series--flip .series__media { grid-column: 8 / -1; }
-  .series--flip .series__body { grid-column: 1 / span 6; }
-  .series--band > .series__row { align-items: center; padding-block: 72px; }
-}
-/* from 1024px the pictures after the lead are smaller: four columns at the right, three in the band */
-@media (min-width: 1024px) {
-  .series--flip .series__media { grid-column: 9 / -1; }
-  .series--band .series__media { grid-column: 1 / span 3; }
-  .series--band .series__body { grid-column: 5 / -1; }
+  .series__row { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: start; }
+  .series__media { grid-column: 9 / -1; grid-row: 1; width: 100%; max-width: none; }
+  .series__body { grid-column: 1 / span 7; grid-row: 1; }
 }

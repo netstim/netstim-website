@@ -4,7 +4,7 @@
    the book; 5 community as two links; 6 the funders. The cards (.card-grid, .media-card) are also used by
    the Research overview. */
 .home-section { padding-top: var(--section); }
-/* every other section on the soft gray band (the covers, the community): white and gray alternate */
+/* every other section on the soft gray band (the covers, the community): the page's ground and gray alternate */
 .home-section--tinted { margin-top: var(--section); padding-block: 64px; background: var(--surface); }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; min-height: 44px; margin-bottom: 24px; }
 .section-head:has(.section-head__lede) { align-items: end; }
@@ -34,7 +34,6 @@
 .home-frame__slide.is-on { opacity: 1; }
 .home-frame__slide.is-in { z-index: 1; }
 .home-frame__slide--right { --fx: 64%; }
-[data-theme="dark"] .home-frame img, [data-theme="dark"] .home-loop video { filter: brightness(.92); }
 /* stop and start: a 44px target around a small dark disc, so it reads on any photo */
 .home-banner__toggle { position: absolute; right: 6px; bottom: 6px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; opacity: .85; cursor: pointer; transition: opacity 150ms ease; }
 .home-banner__toggle::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgb(0 0 0 / .5); }
@@ -148,7 +147,6 @@
 /* one of the figures is drawn on white: every frame gets the same hairline, so that one has an edge too */
 .home-research__frame { position: relative; }
 .home-research__frame::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
-[data-theme="dark"] .home-research__frame img { filter: brightness(.92); }
 @media (hover: hover) {
   .media-card:hover .media-card__frame img { transform: scale(1.035); }
   .media-card:hover .media-card__title { color: var(--action); }
@@ -192,14 +190,12 @@
 .news-list__picture { position: relative; order: -1; flex: none; overflow: hidden; width: 112px; aspect-ratio: 1; border-radius: var(--r-md); background: var(--surface); }
 .news-list__picture::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
 .news-list__picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 500ms cubic-bezier(.2, .65, .3, 1); }
-[data-theme="dark"] .news-list__picture img { filter: brightness(.92); }
 .book-card { position: relative; display: flex; flex-direction: column; text-decoration: none; border-radius: var(--r-lg); }
 .book-card__plate {
   flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
   padding: 48px 32px 32px; border-radius: var(--r-lg); border: 1px solid var(--line);
   background: color-mix(in oklab, var(--brand) 8%, var(--surface));
 }
-[data-theme="dark"] .book-card__plate { background: color-mix(in oklab, var(--brand) 12%, var(--surface)); }
 .book-card__meta { color: var(--muted); font-size: 13.5px; letter-spacing: .01em; }
 .book3d { --bw: 268px; --bd: calc(var(--bw) * .105); display: block; perspective: calc(var(--bw) * 9); }
 .book3d__body {
@@ -223,13 +219,11 @@
   transform: translateX(calc(50% - 1px)) rotateY(90deg);
 }
 .book3d__body::after {
-  content: ""; position: absolute; inset: 0; border-radius: 2px 4px 4px 2px;
+  content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 2px 4px 4px 2px;
   background: var(--book-back, #cfd7e0);
   box-shadow: -12px 16px 32px -6px rgb(15 23 30 / .26), -3px 5px 10px -2px rgb(15 23 30 / .14);
   transform: translateZ(calc(var(--bd) / -2));
 }
-[data-theme="dark"] .book3d { --book-paper: #b9b5ad; --book-back: #7d8792; }
-[data-theme="dark"] .book3d__front img { filter: brightness(.92); }
 .news-list li:active, .book-card:active { opacity: .7; }
 @media (hover: hover) {
   .news-list li:hover a { color: var(--action); }
@@ -265,45 +259,33 @@
   .community-item:hover .community-item__title svg { transform: translateX(3px); }
 }
 
-/* 6 funders: centered, no boxes. A small line, the current funders' logos, a second small line and the past
-   funders' logos, smaller and lighter, in one row. Every logo is drawn in one tone (gray; white in the dark
-   theme) and takes its colors under the pointer or keyboard focus; a filled seal (.funder--shaded) keeps
-   its shades of gray. */
-.home-funding { padding-block: clamp(48px, 6vw, 72px); text-align: center; }
-.home-funding .funders__label { margin: 0; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
-.funders { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 64px; margin: 18px 0 0; padding: 0; }
-@media (min-width: 768px) {
-  .funders--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: start; gap: 8px 64px; }
-  .funders--pair li:first-child { justify-self: end; }
+/* 6 funders: small, over the footer, their logos in one full tone. Where it is wide enough there are two rows, today's and those of before, each beside
+   its word. Elsewhere the word is over them, and they take as many lines as they need: all of them whole. */
+.home-funding { padding-block: clamp(48px, 6vw, 72px); }
+.home-funding .funders__label { margin: 0; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; }
+.funders { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin: 10px 0 0; padding: 0; }
+.funders + .funders__label { margin-top: 30px; }
+.funders li { flex: none; zoom: .66; }
+/* (on a phone they fill the page's width: three, and four) */
+.funders--past { column-gap: clamp(12px, (100vw - 2 * var(--gut) - 280px) / 3, 28px); row-gap: 4px; }
+.funders--past li { zoom: .54; }
+.funders--past a { min-height: 82px; }
+.funders a { display: flex; align-items: center; gap: 15px; min-height: 67px; color: var(--ink); text-decoration: none; transition: opacity 160ms ease; }
+.funders a:focus-visible { outline-offset: 6px; }
+.funders img { display: block; flex: none; max-width: none; height: auto; }
+.funders span { width: 10.6em; text-wrap: balance; font-size: 20px; font-weight: 520; line-height: 1.22; letter-spacing: -.015em; }
+@media (hover: hover) { .funders:hover a:not(:hover) { opacity: .45; } }
+@media (min-width: 1100px) {
+  .home-funding .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); align-items: center; gap: clamp(22px, 3.6svh, 36px) 0; }
+  .funders, .funders + .funders__label { margin-top: 0; }
+  .funders { flex-wrap: nowrap; gap: 72px; }
+  .funders.funders li { zoom: .72; }
+  .funders.funders a { min-height: 0; padding-block: 8px; }
+  .funders--past { justify-content: space-between; gap: 24px; }
+  .funders--past :is(li, a, img) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 }
-.funders--past { gap: 8px clamp(20px, 2.8vw, 44px); margin-top: 18px; }
-.funders + .funders__label { margin-top: 44px; }
-.funder { display: flex; align-items: center; gap: 14px; min-height: 56px; text-align: left; text-decoration: none; }
-.funders--past .funder { min-height: 44px; }
-.funder__logo { display: block; flex: none; }
-.funder__logo img { display: block; max-width: 100%; height: auto; filter: brightness(0); opacity: .66; transition: filter 200ms ease, opacity 200ms ease; }
-.funder--shaded img { filter: grayscale(1) contrast(1.15); opacity: .85; }
-.funders--past .funder__logo img { opacity: .42; }
-.funder__name { max-width: 11em; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; opacity: .72; text-wrap: balance; transition: opacity 200ms ease; }
-.funder:focus-visible { outline-offset: 6px; }
-.funder:focus-visible img { filter: none; opacity: 1; }
-.funder:focus-visible .funder__name { opacity: 1; }
-@media (hover: hover) {
-  .funder:hover img { filter: none; opacity: 1; }
-  .funder:hover .funder__name { opacity: 1; }
-}
-[data-theme="dark"] .funder__logo img { filter: brightness(0) invert(1); opacity: .78; }
-[data-theme="dark"] .funder--shaded img { filter: grayscale(1) invert(1) brightness(1.25); opacity: .78; }
-[data-theme="dark"] .funder__name { opacity: .78; }
-[data-theme="dark"] .funders--past .funder__logo img { opacity: .46; }
-[data-theme="dark"] .funder:focus-visible img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
-[data-theme="dark"] .funder--shaded:focus-visible img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
-[data-theme="dark"] .funder:focus-visible .funder__name { opacity: 1; }
-@media (hover: hover) {
-  [data-theme="dark"] .funder:hover img { filter: invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.15); opacity: 1; }
-  [data-theme="dark"] .funder--shaded:hover img { filter: brightness(1.2) saturate(1.1); opacity: 1; }
-  [data-theme="dark"] .funder:hover .funder__name { opacity: 1; }
-}
+/* (on a large screen they grow with the page) */
+@media (min-width: 1800px) { .funders.funders li { zoom: .92; } .home-funding .funders__label { font-size: 18px; } }
 
 @media (max-width: 1023px) {
   .home-split { grid-template-columns: minmax(0, 1fr); }
@@ -331,12 +313,4 @@
   .media-card__title { grid-area: 2 / 1; font-size: 18px; }
   .media-card__text { grid-area: 3 / 1; line-height: 1.45; }
   .media-card:active { opacity: .7; }
-}
-
-/* funders on a phone: the current funders one under the other, the past logos wrapping in centered rows */
-@media (max-width: 767px) {
-  .funders { flex-direction: column; gap: 12px; }
-  .funders--past { flex-direction: row; gap: 10px 28px; }
-  .home-funding { padding-block: 44px; }
-  .funders + .funders__label { margin-top: 32px; }
 }

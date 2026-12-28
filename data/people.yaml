@@ -14,7 +14,6 @@
 #   now_at:       alumni only: where they work now (only confirmed facts)
 #   page:         only for a person with a page of their own
 #
-# TODO(netstim): portraits for Frauke Raaff, Michael Ferres and Celine Kölsch.
 
 - name: Andreas Horn
   role: Director
@@ -61,8 +60,7 @@
 - name: Ilkem Aysu Sahin
   role: Postdoctoral researcher
   status: current
-  photo: 5ef9e316d435-sahin_ilkem_aysu_06039h-1365x2048.jpg
-  photo_credit: Michael Wodak/MedizinFotoKöln
+  photo: portrait-ilkem-aysu-sahin.jpg
   links:
     orcid: https://orcid.org/0009-0005-9951-374X
     researchgate: https://www.researchgate.net/profile/Ilkem-Sahin?ev=hdr_xprf
@@ -101,7 +99,7 @@
 - name: Adriana Arrais
   role: PhD student
   status: current
-  photo: f37dba08280a-arrais_adriana_06048h-1365x2048.jpg
+  photo: portrait-adriana-arrais.jpg
   photo_credit: Michael Wodak/MedizinFotoKöln
   links:
     researchgate: https://www.researchgate.net/profile/Adriana-Arrais
@@ -115,6 +113,7 @@
 - name: Michael Ferres
   role: PhD student
   status: current
+  photo: portrait-michael-ferres.jpg
   bio: |
     Michael joined Netstim in 2026 as a PhD student parallel to his training as a children’s psychotherapist at the UKK. He completed his master’s degree in psychology at the University of Bonn under Benjamin Selaskowski and joined his project to continue working on connectivity analyses in the context of TMS intervention.
 
@@ -124,6 +123,7 @@
 - name: Celine Kölsch
   role: PhD student
   status: current
+  photo: portrait-celine-koelsch.jpg
   bio: |
     Celine joined Netstim in August 2026, where she supports a clinical study investigating personalized transcranial magnetic stimulation in adults with attention-deficit/hyperactivity disorder. She holds a Bachelor of Science and a Master of Science in Psychology from the University of Trier and is currently completing her training as a psychotherapist in Cologne alongside her research.
 
@@ -133,8 +133,7 @@
 - name: Christine Paulus
   role: PhD student
   status: current
-  photo: aad9d963d300-paulus_christine_lisa_marie_06035h-1365x2048.jpg
-  photo_credit: Michael Wodak/MedizinFotoKöln
+  photo: portrait-christine-paulus.jpg
   links:
     linkedin: https://www.linkedin.com/in/christine-paulus-689a56263/details/education/
   bio: |
@@ -146,6 +145,7 @@
 - name: Frauke Raaff
   role: Administrative executive
   status: current
+  photo: portrait-frauke-raaff.jpg
   links:
     linkedin: https://de.linkedin.com/in/frauke-raaff-8882a6226
   bio: |
@@ -175,7 +175,9 @@
 - name: Pepsi the dog
   role: Mental health coach
   status: current
-  photo: 1c6cdb003f13-Pepsi.png
+  photo: portrait-pepsi-1.jpg
+  # more photos, shown in turn after `photo` (assets/js/main/portraits.js)
+  photos: [portrait-pepsi-2.jpg, portrait-pepsi-3.jpg, portrait-pepsi-4.jpg, portrait-pepsi-5.jpg, portrait-pepsi-6.jpg]
   links:
     linkedin: https://www.linkedin.com/in/pepsi-the-dog-542b6b403/
   bio: |

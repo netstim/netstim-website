@@ -5,7 +5,7 @@
   {{- return (slice "content" "people" "posters") -}}
 {{- else if in (slice "publications" "videos" "people") $family -}}
   {{- return (slice "content" $family) -}}
-{{- else if in (slice "book" "stimu-latte" "jobs") $family -}}
+{{- else if in (slice "book" "stimu-latte" "jobs" "contact") $family -}}
   {{- return (slice "content" $family) -}}
 {{- else if eq $family "people-profile" -}}
   {{- return (slice "content" "people") -}}

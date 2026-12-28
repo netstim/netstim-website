@@ -5,8 +5,15 @@
    scroll); on a phone the photo sits on top. The alumni: the same portraits, smaller and denser. */
 .portrait-frame { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md); background: var(--surface); }
 .portrait-frame img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
+/* more photos of one person (assets/js/main/portraits.js): each lies over the first and fades in in turn */
+.portrait-frame[data-portrait-cycle] { position: relative; }
+.portrait-frame__more { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease-in-out; }
+.portrait-frame__more.is-on { opacity: 1; }
+.portrait-frame__more.is-in { z-index: 1; }
 /* no photo yet: the same frame, the person's initials in it */
 .portrait-frame--empty { display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: clamp(28px, 3.4vw, 44px); font-weight: 400; line-height: 1; letter-spacing: .02em; }
+/* what is there on a phone only, and what is not */
+.people-phone { display: none; }
 /* the head of the lab: the portrait at the left, the text beside it with links aligned to the portrait's bottom */
 .person-feature { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 24px 48px; align-items: stretch; margin-bottom: 56px; padding-bottom: 56px; border-bottom: 1px solid var(--line); }
 .person-feature__photo { align-self: start; }
@@ -15,13 +22,13 @@
 .person-feature__role { margin-top: 8px; color: var(--muted); font-size: 16px; line-height: 1.4; }
 .person-feature__bio { margin-top: 16px; padding-bottom: 16px; font-size: 16px; line-height: 1.58; }
 .person-feature .person-links { margin-top: auto; padding-top: 10px; margin-bottom: -12px; border-top: 1px solid var(--line); }
-/* "Interested in joining?" under Lab life: the group photo and the way to Jobs on one soft-gray panel */
-.people-after { padding-top: 56px; padding-bottom: 56px; }
-.people-join { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); overflow: hidden; border-radius: var(--r-lg); background: var(--surface); }
-.people-join__photo img { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; object-position: 50% 40%; }
-.people-join__text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; padding: 40px 44px; }
-.people-join h2 { font-size: var(--t-h2); }
-.people-join__text > p:not(.people-join__credit) { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: 1.5; }
+/* "Interested in joining?" under Lab life: the way to Jobs at the left, the group photo at the right */
+.people-after { padding-block: 0; }
+.people-join { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; }
+.people-join__photo { grid-column: 7 / -1; }
+.people-join__photo img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: var(--r-lg); object-fit: cover; object-position: 50% 40%; }
+.people-join__text { grid-column: 1 / span 5; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.people-join__text > p:not(.people-join__credit) { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: 1.45; letter-spacing: -.015em; }
 .people-join .text-action { margin-top: 6px; font-size: 17px; }
 .people-join__credit { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .people-grid { --cols: 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 40px 20px; }
@@ -79,8 +86,7 @@
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
 /* Lab life: split editorial header over a 3-column varied-height photo masonry wall. */
-.lab-life { padding-block: clamp(56px, 7vw, 88px); background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.lab-life .gallery { display: block; }
+.lab-life .gallery { display: block; margin-top: 0; }
 .lab-life__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 48px; align-items: baseline; margin-bottom: 36px; }
 .lab-life__head h2 { font-size: var(--t-h2); }
 .lab-life__head p { max-width: 44rem; color: var(--ink); font-size: var(--t-read); line-height: 1.65; text-wrap: pretty; }
@@ -88,7 +94,6 @@
 .lab-life__tile { min-width: 0; }
 .lab-life .gallery .lab-life__photo { display: block; overflow: hidden; border-radius: var(--r-md); background: var(--bg); cursor: zoom-in; }
 .lab-life__photo img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 24%; border-radius: 0; transition: transform 420ms cubic-bezier(.2, .65, .3, 1); }
-[data-theme="dark"] .lab-life__photo img { filter: brightness(.93); }
 @media (hover: hover) {
   .lab-life__photo:hover img { transform: scale(1.03); }
 }
@@ -105,7 +110,7 @@
 }
 /* the alumni */
 .people-alumni { padding-top: 0; }
-.people-alumni > h2 { max-width: none; margin-bottom: 32px; padding-top: 48px; border-top: 1px solid var(--line); font-size: var(--t-h2); }
+.people-alumni h2 { max-width: none; margin-bottom: 32px; }
 .alumni-grid { --cols: 6; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 36px 20px; }
 .alumni-grid[data-cols="5"] { --cols: 5; }
 .alumni-grid[data-cols="6"] { --cols: 6; }
@@ -113,10 +118,12 @@
 .alumnus .portrait-frame { border-radius: var(--r-sm); }
 .alumnus .portrait-frame--empty { font-size: 22px; }
 .alumnus h3 { margin-top: 10px; font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -.005em; }
+.alumnus h3 a { color: inherit; text-decoration: none; }
 .alumnus__now { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .alumnus__links { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 13px; line-height: 1.4; }
 .alumnus__links a { display: inline-block; padding-block: 4px; color: var(--muted); text-decoration: none; }
 @media (hover: hover) {
+  .alumnus h3 a:hover { color: var(--action); }
   .alumnus__links a:hover { color: var(--action); text-decoration: underline; }
 }
 @media (max-width: 1023px) {
@@ -124,19 +131,41 @@
   .alumni-grid, .alumni-grid[data-cols] { --cols: 4; }
 }
 @media (max-width: 767px) {
-  .people-grid, .people-grid[data-cols] { --cols: 2; gap: 32px 16px; }
-  .person-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-bottom: 40px; padding-bottom: 40px; }
-  .person-feature__text { grid-column: 1 / -1; padding-left: 0; }
-  .person-feature h2 { margin-top: 0; }
-  .person-feature__bio { padding-bottom: 0; }
-  .person-feature .person-links { margin-top: 20px; margin-bottom: 0; }
-  .lab-life__masonry { gap: 10px; }
-  .people-after { padding-top: 40px; padding-bottom: 40px; }
+  .people-phone { display: block; }
+  .people-wide { display: none; }
+  /* all of them, from edge to edge, and one sentence */
+  .people-opening { margin: 0 calc(-1 * var(--gut)) 44px; }
+  .people-opening img { display: block; width: 100%; height: auto; }
+  .people-opening p { margin: 20px var(--gut) 0; max-width: 24em; font-size: 20px; line-height: 1.38; letter-spacing: -.018em; text-wrap: pretty; }
+  /* (in the team's three columns: the portrait in the first, the text from the second on) */
+  .person-feature { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin-bottom: 32px; padding-block: 32px; border-top: 1px solid var(--line); }
+  .person-feature__text { grid-column: 2 / -1; }
+  .person-feature h2 { margin-top: -4px; font-size: 21px; }
+  .person-feature__role { margin-top: 2px; font-size: 14px; }
+  .person-feature__bio.people-phone { margin-top: 10px; padding-bottom: 0; font-size: 14.5px; line-height: 1.5; }
+  .person-feature .person-links { gap: 0 18px; margin: 4px 0 -12px; padding-top: 0; border-top: 0; }
+  .person-feature .person-links a { font-size: 14.5px; }
+  .person-feature .person-links li:nth-child(n+3) { display: none; }
+  .people-grid, .people-grid[data-cols] { --cols: 3; gap: 26px 10px; }
+  .person-card { align-content: start; }
+  .person-card .portrait-frame { margin-bottom: 8px; }
+  .person-card__name { font-size: 14px; line-height: 1.25; }
+  .person-card__role { font-size: 12.5px; line-height: 1.35; }
+  .lab-life__head { margin-bottom: 22px; }
+  /* (the row goes on over the page's edges, and stops at a photo) */
+  .lab-life__masonry { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74vw; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+  .lab-life__tile { scroll-snap-align: start; }
   .people-join { grid-template-columns: minmax(0, 1fr); }
-  .people-join__photo img { min-height: 0; aspect-ratio: 2 / 1; }
-  .people-join__text { padding: 24px 20px 28px; }
-  .alumni-grid, .alumni-grid[data-cols] { --cols: 2; gap: 32px 16px; }
-  .alumnus__links a { padding-block: 13px; }
+  .people-join__text { grid-column: auto; }
+  .people-join__photo, .people-join__credit { display: none; }
+  .people-alumni h2 { margin-bottom: 22px; }
+  /* small portraits with the names, four across; the whole of one leads to the profile */
+  .alumni-grid, .alumni-grid[data-cols] { --cols: 4; gap: 20px 10px; }
+  .alumnus { position: relative; }
+  .alumnus__links { display: none; }
+  .alumnus__now { font-size: 12px; line-height: 1.3; }
+  .alumnus h3 { margin-top: 7px; font-size: 13px; line-height: 1.25; text-wrap: balance; }
+  .alumnus h3 a::after { content: ""; position: absolute; inset: 0; }
   .person-modal { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
   .person-modal[open] { display: block; padding: 24px 20px 28px; }
   .person-modal__close { top: 12px; right: 12px; }
@@ -174,9 +203,9 @@
 .profile-facts a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; color: var(--ink); text-decoration: none; }
 .profile-facts__mail { font-weight: 500; }
 /* the sections: stacked heading over rows, aligned cleanly without a dead left column */
-.profile-section { clear: both; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 52rem; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
-.profile-section + .profile-section { margin-top: 48px; }
-.prose .profile-section h2 { font-size: 22px; font-weight: 450; line-height: 28px; letter-spacing: -.02em; }
+.profile-section { position: relative; clear: both; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 52rem; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
+.profile-section::before { content: ""; position: absolute; top: -1px; left: 0; width: 18px; height: 1px; background: var(--ink); }
+.prose .profile-section h2 { font-size: var(--t-h2); font-weight: 500; line-height: 1.1; letter-spacing: -.034em; }
 .prose .profile-section h2 + * { margin-top: 0; }
 .profile-rows, .profile-timeline { list-style: none; margin: 0; padding: 0; }
 /* the first title levels with the heading; every row keeps its full height as a target */
@@ -225,8 +254,7 @@
   .page-body > .profile-aside { margin-bottom: 56px; }
   .profile-facts__links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .page-body:has(> .profile-aside) > p { font-size: 18px; }
-  .profile-section { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 56px; padding-top: 24px; }
-  .profile-section + .profile-section { margin-top: 48px; }
+  .profile-section { gap: 20px; margin-top: 52px; padding-top: 32px; }
 }
 @media (max-width: 639px) {
   .page-head:has(+ .page-body > .profile-aside) .page-lead { margin-top: 12px; font-size: 16px; }

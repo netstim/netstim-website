@@ -43,14 +43,13 @@ async function check(engine, profile, widths, runAxe) {
             await page.goto(url, {waitUntil:'load', timeout:25000});
             await page.evaluate(() => document.fonts.ready);
             const layout = await page.evaluate(() => ({
-              width:document.documentElement.scrollWidth, viewport:innerWidth, theme:document.documentElement.dataset.theme,
+              width:document.documentElement.scrollWidth, viewport:innerWidth,
               offenders:[...document.querySelectorAll('main *')].filter(el => {
                 const r = el.getBoundingClientRect();
                 return r.width && r.right > innerWidth + 1;
               }).slice(0, 8).map(el => el.tagName + '.' + el.className),
             }));
             if (layout.width > layout.viewport + 1) item.errors.push(`Overflow ${layout.width}px in ${layout.viewport}px: ${layout.offenders.join(', ')}`);
-            if (layout.theme !== colorScheme) item.errors.push('Incorrect color theme ' + layout.theme);
             if (runAxe && (width === 1440 || width === 390)) {
               item.axe = await page.evaluate(async () => {
                 const result = await axe.run();

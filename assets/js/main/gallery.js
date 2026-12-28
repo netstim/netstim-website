@@ -72,7 +72,7 @@ function showImage(step) {
   active = (active + step + links.length) % links.length;
   const link = links[active];
   const label = link.dataset.caption ?? (link.title || link.getAttribute('aria-label') || '');
-  image.alt = link.querySelector('img')?.alt || label;
+  image.alt = link.querySelector('img')?.alt || link.getAttribute('aria-label') || label;
   image.src = link.href;
   caption.textContent = label;
   // a journal cover names the article it belongs to (layouts/_partials/cover.html)

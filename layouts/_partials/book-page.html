@@ -1,16 +1,13 @@
-{{- /* The book (/book/): calm hero above the fold (cover beside title, brief overview and order/read links),
+{{- /* The book (/book/): title, brief overview and order/read links with the cover beside them,
        followed by selective disclosure below: 5 collapsible Parts for Contents and a collapsible Publication
        details row so the page breathes instead of dumping 26 chapters and ISBNs at once. */ -}}
 {{ $b := hugo.Data.book }}
 {{ $ext := partial "icon.html" "external" }}
-<div class="book">
+<div class="book page-top">
   <div class="book__hero">
-    <div class="book__cover">
-      <span class="book3d"><span class="book3d__body"><span class="book3d__front">{{ partial "picture.html" (dict "src" $b.cover "alt" (printf "Cover of %s" $b.title) "width" 520 "sizes" "(max-width: 767px) 200px, 280px" "eager" true) }}</span></span></span>
-    </div>
     <div class="book__intro">
       <h1>{{ .Title }}</h1>
-      <p class="book__meta">{{ .Params.lead }} · Academic Press, 2021</p>
+      <p class="page-lead">{{ .Params.lead }} · Academic Press, 2021</p>
       <div class="book__text">{{ partial "render.html" .Content }}</div>
       {{ with $b.actions }}
       <div class="book__actions">
@@ -19,9 +16,12 @@
       </div>
       {{ end }}
     </div>
+    <div class="book__cover">
+      <span class="book3d"><span class="book3d__body"><span class="book3d__front">{{ partial "picture.html" (dict "src" $b.cover "alt" (printf "Cover of %s" $b.title) "width" 520 "sizes" "(max-width: 767px) 200px, 280px" "eager" true) }}</span></span></span>
+    </div>
   </div>
 
-  <div class="book__details">
+  <div class="book__details page-part">
     <section class="book__section" aria-labelledby="contents-h">
       <h2 id="contents-h">Contents</h2>
       <div class="book__accordions">

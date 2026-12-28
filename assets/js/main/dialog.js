@@ -3,6 +3,14 @@
 // contain Tab, close on a click outside the panel (the pointer must also have gone down outside it, so the
 // tap that opened it never closes it; WebKit reports such clicks on <html>, hence the document listener),
 // and return focus to the trigger.
+//
+// Safari takes any focus that a script sets for the keyboard's, also the one that goes back to the trigger after a tap. So
+// the page notes what was used last, a pointer or a key: after a pointer no link or button shows a ring (base.css), and
+// what else answers to the keyboard's focus stays as it is (covers.js, the drifting covers in story.css).
+const root = document.documentElement;
+addEventListener('pointerdown', () => root.classList.add('is-pointed'), true);
+addEventListener('keydown', () => root.classList.remove('is-pointed'), true);
+
 export function wireDialog(dialog, buttons, { dismiss } = {}) {
   let trigger;
   let downOutside = false;

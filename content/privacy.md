@@ -30,7 +30,7 @@ When you visit this website, our web server automatically records technical acce
 
 ## No cookies or tracking
 
-This website does not use analytics services, advertising trackers, user accounts, or comment forms, and sets no tracking cookies. All fonts are self-hosted. If you toggle the light or dark color theme, your browser stores that preference locally (`localStorage`) on your device only; it is never transmitted to us.
+This website does not use analytics services, advertising trackers, user accounts, or comment forms, and sets no tracking cookies. All fonts are self-hosted.
 
 ## Embedded media and external links
 

@@ -1,8 +1,8 @@
 {{- /* An inner page's head: the title, its lead, a post's date and, on a page deeper down, the
        breadcrumb of its parents (front matter `crumbs:`). `also:` is one quiet sentence of links to
-       neighbouring pages (Markdown; Publications names Posters and Talks there). On a reading page
-       (front matter `article: true`, and every post) the head sits over the centered reading column. */ -}}
-{{ $reading := or .Params.article (eq .Params.family "post") }}
+       neighbouring pages (Markdown; Publications names Posters and Talks there). A post's title may be a whole
+       sentence: it is smaller. */ -}}
+{{ $reading := eq .Params.family "post" }}
 <header class="page-head{{ if $reading }} page-head--reading{{ end }}">
   <div class="wrap">
     {{ partial "breadcrumbs.html" . }}

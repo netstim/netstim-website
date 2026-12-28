@@ -10,7 +10,7 @@ hosts without `.htaccess` (the GitHub Pages preview).
 | Menu | Page | Address | File |
 | --- | --- | --- | --- |
 | (logo) | Home | `/` | `content/_index.md`, `layouts/home.html` (the page itself: `layouts/_partials/home-main.html`) |
-| | Compatibility address for the scrollable Home page (canonical: `/`; not separately listed) | `/story/` | `story:` in `content/_index.md`, `content/story.md`, `layouts/story.html`, `layouts/_partials/home-story.html`, `assets/css/story.css`, `assets/js/home-story.js`, `assets/js/story/gl.js` (the three pictures drawn in the browser), `assets/js/story/campus.js` (the campus from a moving view) and `assets/js/story/player.js` (the podcast player); their data, the pictures of the symptom circuits, the stills, the campus (a drawing and the same as numbers), the podcast's and the journal club's logos are `assets/media/story-*`, the newspapers' masthead is `assets/media/the-spark.svg`, the guests' portraits and what the player plays and shows are `assets/media/podcast/`, with `data/story_circuits.json` (the point of view of those pictures), `data/book_contents.yaml` (the pages the book opens to) and `data/story_script.json` (the letters of the handwritten line), all made by `scripts/story/` (see its README) |
+| | Compatibility address for the scrollable Home page (canonical: `/`; not separately listed) | `/story/` | `story:` in `content/_index.md`, `content/story.md`, `layouts/story.html`, `layouts/_partials/home-story.html`, `assets/css/story.css`, `assets/js/home-story.js` and, in `assets/js/story/`, `journey.js`, `shot.js` and `scene.js` (the live picture of the brain: how it goes with the page, what it shows, how that is drawn) with `script.js` (the handwriting) and `circuits.js` (the names on it), `world.js` (the map), `book.js`, `cable.js` (the podcast’s logo), `guests.js` (its guests, who take turns at the end of its cable), `stir.js` (the journal club's cup), `player.js` (its player), `campus.js`, and `follow.js` and `illustrate.js` (what ties a drawing to the scroll); the brain's data and stills are `assets/media/story/`, the pictures of the symptom circuits, the map, the campus (a drawing and the same as numbers), the podcast's and the journal club's logos `assets/media/story-*`, the guests' portraits and what the player plays and shows are `assets/media/podcast/`, with `data/story_circuits.json` (the point of view of those pictures), `data/book_contents.yaml` (the pages the book opens to) and `data/story_script.json` (the letters of the handwritten line), all made by `scripts/story/` (see its README) |
 | Research | Overview (themes: a figure, the question, key papers, people) | `/research/` | `content/research.md`, `layouts/_partials/research-overview.html` |
 | | Deep Brain Stimulation | `/research/deep-brain-stimulation/` | `content/research--deep-brain-stimulation.md`, `layouts/_partials/research-topic.html` |
 | | Resources (hub for software, connectomes and atlases) | `/resources/` | `content/resources.md` |
@@ -26,6 +26,7 @@ hosts without `.htaccess` (the GitHub Pages preview).
 | News | News | `/news/` | `content/news.md`; posts in `content/posts/` at `/<slug>/` |
 | Community | Stimu-Latte journal club | `/stimu-latte/` | `content/stimu-latte.md` |
 | | Stimulating Brains podcast | stimulatingbrains.org | |
+| (Home, under the campus) | How to find us | `/how-to-find-us/` | `content/contact.md`, `layouts/_shortcodes/campus.html`, `assets/css/contact.css` |
 | (footer) | Imprint, Privacy | `/imprint/`, `/privacy/` | `content/imprint.md`, `content/privacy.md` |
 
 The header menu has five items (`data/nav.yaml`, drawn by `layouts/_partials/nav.html`). Each title
@@ -43,7 +44,7 @@ There are no tab bars: the Research overview leads to its pages from its themes,
 Posters and Talks link each other in one line under the title (front matter `also:`). A page deeper
 down shows a breadcrumb of its parents (`crumbs:`).
 
-The footer (`layouts/_partials/footer.html`) shows the postal address and email from `data/contact.yaml`,
+The footer (`layouts/_partials/footer.html`) shows the name and email from `data/contact.yaml`,
 the social links and the small links from `data/nav.yaml`.
 
 ## Redirects

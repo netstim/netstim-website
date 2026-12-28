@@ -43,14 +43,12 @@
 .page-body:not(.page-body--article) .image-block img { max-height: 600px; width: auto; }
 .attribution { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-/* A reading page (front matter article: true, and every post): one reading column of 672px, centered.
-   A figure (a picture, a slideshow, a video) stands out of that column by 84px on each side, 840px in all,
-   centered on the text. With less room it takes what the page has; on a phone it is the column. A picture
+/* A reading page (front matter article: true, and every post): one reading column of 672px, at the left edge as everything else.
+   A figure (a picture, a slideshow, a video) stands out of that column by 168px at its right, 840px in all. With less room it takes what the page has; on a phone it is the column. A picture
    is shown at its `width` attribute and never larger, so nothing is scaled up and a small or upright one
-   stays small, centered. The size is known before the file loads, so the text below does not jump.
-   A picture keeps its own ground: no plate, frame or white backing is added. Corners are rounded, and in
-   the dark theme pictures are dimmed, so a figure drawn on white reads as a quiet light plate.
-   The caption is centered under the picture, no wider than the text.
+   stays small. The size is known before the file loads, so the text below does not jump.
+   A picture keeps its own ground: no plate, frame or white backing is added. Corners are rounded.
+   The caption stands under the picture, no wider than the text.
    A picture the source set beside the text (a portrait, a journal cover, a logo) stays small: up to 1199px
    it is part of the column, from 1200px it stands in the right margin, and the figures beside it keep to
    the column.
@@ -61,8 +59,8 @@
   grid-template-columns: [full-start text-start] minmax(0, 1fr) [text-end full-end];
 }
 @media (min-width: 768px) {
-  .page-body--article { --out: clamp(0px, (100vw - 2 * var(--gut) - var(--measure)) / 2, 84px); --fig: 44px;
-    grid-template-columns: [full-start] minmax(0, 1fr) [text-start] min(100%, var(--measure)) [text-end] minmax(0, 1fr) [full-end]; }
+  .page-body--article { --out: clamp(0px, 100vw - 2 * var(--gut) - var(--measure), 168px); --fig: 44px;
+    grid-template-columns: [full-start text-start] min(100%, var(--measure)) [text-end] minmax(0, 1fr) [full-end]; }
 }
 .page-body--article > * { grid-column: text; min-width: 0; }
 .page-body--article :is(p, ul, ol, h2, h3, h4, blockquote, .action-row) { max-width: var(--measure); }
@@ -73,32 +71,31 @@
 .page-body--article .column:empty, .page-body--article .columns:not(:has(> .column > *)) { display: none; }
 .page-body--article hr { display: none; }
 /* headings: a short section does not get a poster-sized title */
-.page-body--article h2 { font-size: clamp(22px, 1vw + 15px, 26px); font-weight: 550; letter-spacing: -.02em; line-height: 1.25; }
+.page-body--article h2 { font-size: clamp(22px, 1vw + 15px, 28px); font-weight: 500; letter-spacing: -.026em; line-height: 1.2; }
 .page-body--article h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
 .page-body--article * + h2 { margin-top: 56px; }
 .page-body--article * + h3 { margin-top: 32px; }
 /* figures: the block stands out of the column, the picture inside is centered at its own width */
-.page-body--article :is(.image-block, .slideshow, .video-embed), .page-body--article > :is(img, a:has(> img)) { margin: var(--fig) calc(-1 * var(--out)); }
+.page-body--article :is(.image-block, .slideshow, .video-embed), .page-body--article > :is(img, a:has(> img)) { margin: var(--fig) calc(-1 * var(--out)) var(--fig) 0; }
 .page-body--article :is(.image-block, .slideshow, .video-embed):first-child { margin-top: 0; }
 .page-body--article :is(.image-block, .slideshow, .video-embed):last-child { margin-bottom: 0; }
 .page-body--article .image-block + .image-block { margin-top: 24px; }
 .page-body--article .slides { max-width: none; }
 .page-body--article .video-embed--audio { margin-inline: 0; }
 .page-body--article .image-block img, .page-body--article p img, .page-body--article > img, .page-body--article > a > img {
-  max-height: 680px; margin-inline: auto; object-fit: contain; border-radius: var(--r-md);
+  max-height: 680px; margin-inline: 0 auto; object-fit: contain; border-radius: var(--r-md);
 }
-.page-body--article .image-block > a, .page-body--article > a:has(> img) { display: block; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: var(--r-md); }
-.page-body--article > :is(img, a:has(> img)) { justify-self: center; max-width: calc(100% + 2 * var(--out)); }
-/* a picture in a paragraph (a Markdown image) is a figure too: the paragraph keeps the measure, the picture is
-   centered on it and may stand out by the same amount */
+.page-body--article .image-block > a, .page-body--article > a:has(> img) { display: block; width: fit-content; max-width: 100%; border-radius: var(--r-md); }
+.page-body--article > :is(img, a:has(> img)) { justify-self: start; max-width: calc(100% + var(--out)); }
+/* a picture in a paragraph (a Markdown image) is a figure too: the paragraph keeps the measure, the picture may
+   stand out by the same amount */
 .page-body--article p:has(> img, > a > img) { margin-block: var(--fig); }
-.page-body--article p > :is(img, a:has(> img)) { position: relative; left: 50%; transform: translateX(-50%); max-width: calc(100% + 2 * var(--out)); margin-inline: 0; }
+.page-body--article p > :is(img, a:has(> img)) { max-width: calc(100% + var(--out)); margin-inline: 0; }
 .page-body--article p > a:has(> img) { display: block; width: max-content; border-radius: var(--r-md); }
 .page-body--article p > a > img { max-width: 100%; }
-.page-body--article :is(.image-block figcaption, p > .attribution) { max-width: var(--measure); margin: 14px auto 0; font-size: 14px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.page-body--article :is(.image-block figcaption, p > .attribution) { max-width: var(--measure); margin: 14px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .page-body--article a[data-lightbox] { cursor: zoom-in; }
 .page-body--post .slides { aspect-ratio: 3 / 2; }
-[data-theme="dark"] .page-body--article :is(.image-block, .slide, p) img, [data-theme="dark"] .page-body--article > :is(img, a) > img { filter: brightness(.88); }
 /* a picture the source set beside the text: a side column. Up to 1199px it is part of the column, at a
    modest size; from 1200px it stands in the right margin, beside the text it belongs to */
 .page-body--article .column:has(> .image-block:first-child):not(:only-child) { --out: 0px; max-width: 300px; font-size: 14px; line-height: 1.5; color: var(--muted); }

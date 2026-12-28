@@ -1,0 +1,7 @@
+{{- /* The line drawing of the campus as it stands on Home (`story.place` in content/_index.md; scripts/story/draw_campus.py), still. */ -}}
+{{- with (site.GetPage "/").Params.story.place -}}
+<figure class="campus">
+  <div class="campus__drawing" role="img" aria-label="{{ .alt }}">{{ (resources.Get .drawing).Content | safeHTML }}</div>
+  <figcaption><a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></figcaption>
+</figure>
+{{- end -}}

@@ -1,4 +1,4 @@
-{{- /* Stimu-Latte (/stimu-latte/; data/stimu_latte.yaml): calm hero above the fold (flyer beside title,
+{{- /* Stimu-Latte (/stimu-latte/; data/stimu_latte.yaml): title,
        compact practical details with Add-to-calendar .ics and separate UKK Navi / Google Maps pills, and
        mailing list button), followed below by a vertical timeline of Past sessions. */ -}}
 {{ $d := hugo.Data.stimu_latte }}
@@ -36,21 +36,11 @@
   (printf "DESCRIPTION:%s" $calDesc)
   "END:VEVENT" "END:VCALENDAR" "" }}
 {{ $ics := resources.FromString "calendar/stimu-latte.ics" (delimit $calLines "\r\n") }}
-<div class="latte">
+<div class="latte page-top">
   <div class="latte__hero">
-    {{ with $flyer }}{{ $t := time.AsTime .date }}{{ $src := .poster }}{{ with resources.Get $src }}{{ $full := .Resize "1600x webp q90" }}
-    <figure class="flyer">
-      <div class="flyer__plinth">
-        <a href="{{ $full.RelPermalink }}" data-lightbox title="Flyer for the session of {{ $t.Format "January 2, 2006" }}">
-          {{ partial "picture.html" (dict "src" $src "alt" (printf "Flyer: Stimu-Latte, the monthly postdoc journal club. %s Presented by %s on %s, %s, %s." $flyer.paper $flyer.presenter ($t.Format "January 2, 2006") ($flyer.time | default $d.time) ($flyer.room | default $d.room)) "width" 420 "sizes" "(max-width: 859px) calc(100vw - 80px), 340px" "eager" true) }}
-        </a>
-      </div>
-    </figure>
-    {{ end }}{{ end }}
-
     <div class="latte__intro">
       <h1>{{ .Title }}</h1>
-      {{ with .Params.lead }}<p class="latte__lead">{{ . }}</p>{{ end }}
+      {{ with .Params.lead }}<p class="page-lead">{{ . }}</p>{{ end }}
 
       <dl class="latte__facts" aria-label="About the journal club">
         <div>
@@ -94,10 +84,18 @@
       </div>
       {{ end }}
     </div>
+    {{ with $flyer }}{{ $t := time.AsTime .date }}{{ $src := .poster }}{{ with resources.Get $src }}{{ $full := .Resize "1600x webp q90" }}
+    <figure class="flyer">
+        <a href="{{ $full.RelPermalink }}" data-lightbox title="Flyer for the session of {{ $t.Format "January 2, 2006" }}">
+          {{ partial "picture.html" (dict "src" $src "alt" (printf "Flyer: Stimu-Latte, the monthly postdoc journal club. %s Presented by %s on %s, %s, %s." $flyer.paper $flyer.presenter ($t.Format "January 2, 2006") ($flyer.time | default $d.time) ($flyer.room | default $d.room)) "width" 420 "sizes" "(max-width: 859px) calc(100vw - 80px), 340px" "eager" true) }}
+        </a>
+    </figure>
+    {{ end }}{{ end }}
+
   </div>
 
   {{ with $past }}
-  <section class="past" aria-labelledby="past-h">
+  <section class="past page-part" aria-labelledby="past-h">
     <h2 id="past-h">Past sessions</h2>
     <ol class="timeline">
       {{ $prevYear := "" }}
@@ -107,7 +105,7 @@
       {{ $prevYear = $yr }}
       {{ end }}
       {{ $poster := false }}{{ with $s.poster }}{{ with resources.Get . }}{{ $poster = .Resize "1600x webp q90" }}{{ end }}{{ end }}
-      <li class="timeline__item{{ if eq (mod $i 2) 0 }} timeline__item--left{{ else }} timeline__item--right{{ end }}{{ if eq $i 0 }} timeline__item--latest{{ end }}{{ if $poster }} timeline__item--flyer{{ end }}">
+      <li class="timeline__item{{ if eq $i 0 }} timeline__item--latest{{ end }}{{ if $poster }} timeline__item--flyer{{ end }}">
         <div class="timeline__body">
           <time class="timeline__date" datetime="{{ $t.Format "2006-01-02" }}">{{ $t.Format "Jan 2" }}</time>
           <p class="timeline__paper">{{ with $poster }}<a href="{{ .RelPermalink }}" data-lightbox title="Flyer for the session of {{ $t.Format "January 2, 2006" }}">{{ end }}{{ $s.paper }}{{ with $poster }}<span class="sr-only"> (flyer)</span></a>{{ end }}</p>
