@@ -16,7 +16,7 @@
 /* A chapter's name is a heading (--head), the same in the dark and on the light page, and its sentence after it in gray (--say). Larger are only the
    institute's name, the question and the invitation at the end. */
 .home--story { --head: clamp(27px, 7.2vw, 32px); --lap: 24px; --rise: 26px; --half: clamp(48px, 7.5svh, 68px); --say: clamp(17.5px, 4.6vw, 21px); background: var(--bg); }
-.story { --shot: clamp(270px, min(103vw, 58svh), 660px); --apart: clamp(40px, 7.5svh, 72px);
+.story { --shot: clamp(270px, min(103vw, 58svh), 660px); --art: max(100vw, 1.5 * var(--shot)); --apart: clamp(40px, 7.5svh, 72px);
   /* (the name's size on a phone; and how high the brain's middle is above the first window's foot: so that all of the brain begins under the links) */
   --name: clamp(40px, min(16vw, 9.2svh), 88px); --foot: clamp(7svh, 100svh - var(--nav) - 121px - 2.6 * var(--name) - .44 * min(100vw, 75lvh), 24svh); }
 .story-step { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -126,11 +126,12 @@
 .story-media--live details[open] summary { color: var(--brand); }
 
 /* The names of the circuits. Without scripts a list; with them they are buttons and stand on the picture, each at the end of a line to its
-   tract: on the still where the four pictures of data/story_circuits.json have them, in their order there. */
+   tract: on the still where the four pictures of data/story_circuits.json have them, in their order there. (--art: how wide the still is that fills its
+   frame. Reckoned, and not asked of a container: with one, a script that measures the page before it is laid out crashed a WebKit.) */
 .story-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .story-legend:has(button) {
-  position: absolute; inset: 0; z-index: 3; container-type: size; display: block; pointer-events: none; font-size: clamp(12px, 3.85vw, 18px); font-weight: 600; line-height: 1.15;
-  & li { --art: max(100cqw, 150cqh); position: absolute; top: calc(50% + var(--y) * var(--art)); right: calc(50% - var(--x) * var(--art)); left: min(5%, 24px); transform: translateY(-50%); }
+  position: absolute; inset: 0; z-index: 3; display: block; pointer-events: none; font-size: clamp(12px, 3.85vw, 18px); font-weight: 600; line-height: 1.15;
+  & li { position: absolute; top: calc(50% + var(--y) * var(--art)); right: calc(50% - var(--x) * var(--art)); left: min(5%, 24px); transform: translateY(-50%); }
   & li:nth-child(1) { --x: -.117; --y: .165; }
   & li:nth-child(2) { --x: -.098; --y: -.243; }
   & li:nth-child(3) { --x: .213; --y: -.031; }
@@ -175,7 +176,7 @@
   & .story-media--live summary { top: -48px; }
   /* the names of the circuits stand on the picture, as it does */
   & .story-legend {
-    position: sticky; inset: 0 auto auto; width: 100vw; height: 100lvh; margin: 0 calc(50% - 50vw) calc(-100lvh - 14px - var(--under)); container-type: normal;
+    position: sticky; inset: 0 auto auto; width: 100vw; height: 100lvh; margin: 0 calc(50% - 50vw) calc(-100lvh - 14px - var(--under));
     & li { top: var(--my); left: 16px; right: calc(100% - var(--mx)); }
     & li:nth-child(n+3) { left: var(--mx); right: 16px; }
     /* (each name grows out of the tract that it belongs to: the dot, the line from there, and at its end the name) */
@@ -506,7 +507,7 @@
 
 /* LOW WINDOWS: the words at the left, the picture beside them */
 @media (orientation: landscape) and (max-height: 540px) {
-  .story { --shot: calc(100svh - var(--nav)); --foot: 41svh; }
+  .story { --shot: calc(100svh - var(--nav)); --foot: 41svh; --art: max(.54 * (min(100vw, var(--container)) - 2 * var(--gut)) + var(--gut), 1.5 * var(--shot)); }
   .story-act--first .story-step { max-width: none; }
   .story-act--first .story-step--opening { grid-template: 1fr / 44% 56%; align-items: center; padding-top: 0; }
   .story-step--opening h1 { font-size: clamp(30px, 7.5vw, 58px); }
@@ -539,7 +540,7 @@
   .story-act .story-step h2 { font-weight: 520; }
   .story-act :is(.story-step--words, .story-step--live, .story-step--reach, .story-step--book, .story-step--place) .story-step__text { margin-top: .3em; }
   .home--story { --lap: 32px; --half: clamp(65px, 11svh, calc(120 * var(--px))); --between: clamp(40px, 5vw, calc(88 * var(--px))); --edge: calc(50vw - min(50vw - var(--gut), var(--container) / 2)); --page: min(100vw - 2 * var(--gut), var(--container)); }
-  .story { overflow-x: clip; }
+  .story { --art: calc((var(--page) - var(--between)) * 7 / 12); overflow-x: clip; }
 
   /* The dark half: the words at the left, the picture at the right and as large as the window, from the first screen on. (What there is room for in the
      window is all there: journey.js, `frame`.) */
