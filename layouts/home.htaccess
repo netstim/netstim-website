@@ -8,6 +8,9 @@ AuthName "Netstim Preview"
 AuthUserFile "{{ . }}"
 Require valid-user
 {{- end }}
+<FilesMatch "(?i)^(?:wp-config\.php|\.htaccess|\.htpasswd|\.htuser|\.env(?:\..*)?|authorized_keys|debug\.log|\.astound_debug_output\.txt|\.sfs_debug_output\.txt|.*\.(?:bak|orig))$">
+  Require all denied
+</FilesMatch>
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com https://html5-player.libsyn.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
   Header always set X-Content-Type-Options "nosniff"
@@ -18,6 +21,18 @@ Require valid-user
 </IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
+{{- if not site.Params.preview }}
+  RewriteRule ^\.well-known/acme-challenge/ - [END]
+  RewriteRule ^(?:\.ssh(?:/|$)|wp-content/logs(?:/|$)|wp-content/updraft(?:/|$)|wp-content/cache/view_[^/]*\.php$|release/access\.log$) - [F,NC]
+  RewriteRule ^wp-content/uploads/.*\.(?:php[0-9]*|phtml|phar)(?:[./]|$) - [F,NC]
+  # WordPress used to canonicalize the host and protocol. TLS may terminate at the hosting proxy.
+  RewriteCond %{HTTP_HOST} ^netstim\.org(?::[0-9]+)?$ [NC]
+  RewriteRule ^ https://www.netstim.org%{REQUEST_URI} [R=301,END,NE]
+  RewriteCond %{HTTP_HOST} ^www\.netstim\.org(?::[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://www.netstim.org%{REQUEST_URI} [R=301,END,NE]
+{{- end }}
   # Pages that moved: their old addresses (front matter `aliases`).
 {{- range site.Pages }}{{ $to := .RelPermalink }}{{ range .Aliases }}
   RewriteRule ^{{ partial "htaccess-pattern.html" . }}$ {{ $to }} [R=301,END]

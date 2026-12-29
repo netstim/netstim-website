@@ -18,7 +18,7 @@ try {
       assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
       if (mode === '--static-preview') {
         assert.equal(await page.locator('[data-jobs-form]').count(), 0);
-        assert(await page.locator('#contact-lab a[href="https://www.netstim.org/dev/jobs/#contact-lab"]').isVisible());
+        assert(await page.locator('#contact-lab a[href="https://www.netstim.org/jobs/#contact-lab"]').isVisible());
         continue;
       }
       const form = page.locator('[data-jobs-form]');
