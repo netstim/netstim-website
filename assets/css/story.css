@@ -111,10 +111,7 @@
 .story-frame { position: relative; overflow: hidden; }
 .story-media--live .story-frame { width: 100vw; height: var(--shot); margin-inline: calc(50% - 50vw); }
 .story-media--live .story-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
-/* (the stills are not fetched where the live picture comes) */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .story-media--live .story-frame:not(.is-still) > img { display: none; }
-}
+/* Keep lazy stills available even if the script never arrives. The live layout hides their frames. */
 @media (max-width: 899px), (max-height: 540px) {
   .story-step:is(.story-step--live, .story-step--reach, .story-step--covers, .story-step--book, .story-step--people, .story-step--place) .story-step__text { margin-top: calc(.15em - 14px); }
 }
@@ -152,6 +149,18 @@
 .story-stage { position: sticky; top: 0; --down: calc(100svh - var(--foot) - var(--nav) - 43lvh); width: 100vw; height: 100lvh; margin: var(--down) calc(50% - 50vw) calc(-100lvh - var(--down)); overflow: hidden; pointer-events: none; }
 .story-stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease-out; }
 .story-stage.is-drawn .story-stage__canvas { opacity: var(--lit, 1); transition-duration: 60ms; }
+.story-poster { display: none; }
+.story-stage.is-buffering:not(.is-drawn) {
+  & .story-poster { display: block; position: absolute; inset: 0; mask-image: linear-gradient(transparent var(--nav), #000 18%, #000 46%, transparent 64%); }
+  & .story-poster img { position: absolute; width: min(100vw, 58lvh); left: 50%; top: 33%; transform: translate(-50%, -50%); }
+  & ~ .story-step--opening .story-start { visibility: hidden; }
+}
+.story-loading { position: absolute; z-index: 1; top: calc(var(--nav) + 10px); right: var(--gut); padding: 3px 10px; border-radius: 12px; background: rgb(0 0 0 / .8); font-size: 13px; }
+.story-loading:empty { display: none; }
+@media (orientation: landscape) and (max-height: 540px), (min-width: 900px) and (min-height: 541px) {
+  .story-stage.is-buffering:not(.is-drawn) .story-poster { mask-image: none; }
+  .story-stage.is-buffering:not(.is-drawn) .story-poster img { width: min(55vw, 105lvh); max-width: none; left: 73%; top: 50%; }
+}
 .story.has-shot .story-act--first {
   --muted: #d3d8db; padding-bottom: 0;
   & > .story-step { position: relative; z-index: 1; margin-bottom: 0; pointer-events: none; text-shadow: 0 0 6px rgb(0 0 0 / .55), 0 0 24px rgb(0 0 0 / .9); }

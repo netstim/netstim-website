@@ -1172,6 +1172,34 @@ try {
       await wide.close();
       // Where nothing can be drawn live (an old or a blocked graphics card), the brain's story is told with its stills.
       if (storyHome) {
+        // A slow connection can leave the reader several chapters ahead of the picture.
+        const slow = await browser.newContext({viewport:{width:390, height:844}});
+        await localOnly(slow, origin, true);
+        const delayed = await slow.newPage();
+        const hold = pattern => new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('Missing story request ' + pattern)), 30000);
+          delayed.route(pattern, route => { clearTimeout(timeout); resolve(route); });
+        });
+        const near = hold(/\/story\/near\.[^/]+\.bin$/), circuits = hold(/\/story\/circuits\.[^/]+\.webp$/);
+        await delayed.goto(at(''), {waitUntil:'domcontentloaded'});
+        await delayed.locator('.story.has-shot').waitFor();
+        const end = chaptersOf(delayed).last();
+        await bring(end, .62);
+        await delayed.locator('.story-stage.is-buffering .story-poster img').waitFor();
+        await (await near).continue();
+        await delayed.locator('.story-stage.is-drawn.is-buffering .story-loading').waitFor();
+        const late = await circuits;
+        assert.equal(await delayed.locator('.story-legend button:visible').count(), 0, 'No circuit names over an earlier brain view');
+        await bring(chaptersOf(delayed).first(), .62);
+        await delayed.locator('.story-stage:not(.is-buffering)').waitFor();
+        await bring(end, .62);
+        await delayed.locator('.story-loading').waitFor();
+        const heading = end.locator('h2'), before = await heading.boundingBox();
+        await late.fulfill({status:503, body:''});
+        await delayed.locator('.story-frame.is-still').first().waitFor();
+        assert(Math.abs((await heading.boundingBox()).y - before.y) < 3, 'Switching to stills should keep the chapter in view');
+        await slow.close();
+
         const old = await browser.newContext({viewport:{width:390, height:844}});
         await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
         await localOnly(old, origin, true);

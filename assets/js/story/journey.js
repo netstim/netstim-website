@@ -66,7 +66,7 @@ const PEN = { phone: [0.77, 0.66], wide: [0.72, 0.5], least: 0.5 };
 const MARKS = [[-0.2, -0.355], [-0.17, 0.3], [0.165, 0.3], [-0.155, -0.29]], ROOM = 42;
 const UNIT = 92.35; // mm to 1 of it
 
-// (the stills are not shown, and so not fetched, before it is known that they are needed)
+// Keep the static layout when the live scene is unavailable.
 const keepStills = frames => {
   frames.forEach(frame => frame.classList.add('is-still'));
   return () => frames.forEach(frame => frame.classList.remove('is-still'));
@@ -102,6 +102,13 @@ export function startJourney(story) {
   // The picture's place; over it, in the last chapter, the names of the circuits. And a picture's source comes after the words.
   const stage = document.createElement('div');
   stage.className = 'story-stage';
+  const poster = first.querySelector('picture').cloneNode(true);
+  poster.className = 'story-poster';
+  poster.setAttribute('aria-hidden', 'true');
+  const loading = document.createElement('span');
+  loading.className = 'story-loading';
+  loading.setAttribute('role', 'status');
+  stage.append(poster, loading);
   act.prepend(stage);
   const home = legend.parentElement;
   last.prepend(legend);
@@ -116,7 +123,7 @@ export function startJourney(story) {
   cite();
 
   const urls = JSON.parse(story.dataset.storyScene), circuits = JSON.parse(story.dataset.storyView);
-  let canvas, scene, drop, holdAt, tries = 0;
+  let canvas, scene, drop, holdAt, timeout, tries = 0;
   let stopped = false, running = 0, seen = true, writes = false;
   let then = 0, clock = 0, moved = 0, at, light = 1, width = 0, height = 0, bar = 0, rise = 0, aside = 0, page = 0, foot = 0, start;
   let now = null, weights = Array.from({ length: 4 }, () => follow(RATE)); // how far the story is, how far the camera, where the middle of the picture is and how large it is (measure)
@@ -247,6 +254,16 @@ export function startJourney(story) {
   }
   const towards = (from, to, most) => from + clamp(to - from, -most, most);
 
+  // Only the picture waits. Keep the last complete view until the next layer is on the GPU.
+  // A stalled request gets the same static page as a failed one, after eight seconds without a new layer.
+  function buffer(waiting) {
+    if (waiting === Boolean(timeout)) return;
+    clearTimeout(timeout);
+    timeout = waiting ? setTimeout(fallback, 8000) : undefined;
+    loading.textContent = waiting ? 'Loading brain view…' : '';
+    stage.classList.toggle('is-buffering', waiting);
+  }
+
   function paint(time) {
     running = 0;
     if (!seen || stopped || document.hidden) { then = 0; return; }
@@ -266,14 +283,22 @@ export function startJourney(story) {
     const [sets, done] = PEN[beside() ? 'wide' : 'phone'];
     if (writes) draw(towards(pen, clamp((sets - (row - at) / height) / (sets - done)), passed / PEN.least));
     if (scene?.lost) lose();
-    if (scene) {
+    if (!scene) buffer(y > height * 0.2);
+    else {
       // When only a strip of the last picture remains above the map, let it
       // settle, then keep the frame so the map gets the time to draw.
       if (foot - y <= bar + height * 0.2 && scene.has('circuits') && canvas.width > 1) {
         holdAt ??= clock + 1;
         if (clock >= holdAt) { then = 0; return; }
       } else holdAt = undefined;
-      const want = place(y), begins = !now || Math.abs(want[0] - now[0]) > FARTHEST;
+      const want = place(y);
+      const limit = !scene.has('atlas') ? [2, 2] : !scene.has('half') ? [3, 3] : !scene.has('circuits') ? [4.52, REST] : null;
+      buffer(Boolean(limit && want[0] > limit[0]));
+      if (limit) {
+        want[0] = Math.min(want[0], limit[0]);
+        want[1] = Math.min(want[1], limit[1]);
+      }
+      const begins = !now || Math.abs(want[0] - now[0]) > FARTHEST;
       if (now && begins) light = 0;
       now = want.map((to, k) => (begins ? weights[k].jump(to) : weights[k].to(to, passed, k < 2 ? FASTEST : Infinity)));
       lean = lean.map((v, k) => v + (points[k] - v) * (1 - Math.exp(-passed / 0.35)));
@@ -314,13 +339,32 @@ export function startJourney(story) {
 
   function lose() {
     scene = null; // once more
+    now = null;
     canvas.remove();
     stage.classList.remove('is-drawn');
+    first.classList.remove('is-drawn');
     setTimeout(make);
+  }
+  function fallback() {
+    if (stopped) return;
+    // The static figures have their own height. Keep the reader's paragraph in place.
+    const anchor = [...document.querySelectorAll('main h2, main .story-step__text, main .home-links, footer')].find(el => {
+      const box = el.getBoundingClientRect();
+      return box.bottom > header.offsetHeight && box.top < innerHeight && Number(getComputedStyle(el).opacity) > 0.1 &&
+        (!beside() || Number(getComputedStyle(el.querySelector('.story-word:last-child') ?? el).opacity) > 0.1);
+    });
+    const top = anchor?.getBoundingClientRect().top;
+    stop();
+    drop = keepStills(frames);
+    if (anchor) {
+      const change = anchor.getBoundingClientRect().top - top;
+      scrollTo({ top: scrollY + change, behavior: 'instant' });
+    }
   }
   async function make() {
     if (stopped) return;
-    canvas = document.createElement('canvas');
+    const attempt = document.createElement('canvas');
+    canvas = attempt;
     canvas.className = 'story-stage__canvas';
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', first.querySelector('img').alt);
@@ -329,7 +373,15 @@ export function startJourney(story) {
       if (!made) throw new Error('No WebGL 2, or not for long');
       for (const [n, [part, ...more]] of PARTS.entries()) {
         await made.add(part, urls, ...more);
-        if (stopped || made.lost) return void made.close();
+        if (stopped || made.lost) {
+          made.close();
+          if (!stopped && n <= 1) fallback();
+          return;
+        }
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = setTimeout(fallback, 8000);
+        }
         if (n !== 1) continue;
         // (the first picture can be drawn: it takes over from its still; the rest comes while one reads)
         clock = 0;
@@ -338,18 +390,21 @@ export function startJourney(story) {
         startLayout();
         preload(urls);
         wake();
-        requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.add('is-drawn'); first.classList.add('is-drawn'); }));
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (stopped || scene !== made) return;
+          stage.classList.add('is-drawn');
+          first.classList.add('is-drawn');
+        }));
       }
     } catch (error) {
-      if (scene || stopped) return;
-      stop(); // (nothing can be drawn: the page is as it is without the live picture, with the stills)
-      drop = keepStills(frames);
+      if (canvas !== attempt) return;
+      fallback();
     }
   }
 
   const here = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    if (!seen) scene?.rest();
+    if (!seen) { buffer(false); scene?.rest(); }
     then = 0;
     wake();
   }, { rootMargin: '30px 0px' });
@@ -371,7 +426,7 @@ export function startJourney(story) {
     layout.observe(stage);
     for (const step of act.querySelectorAll('.story-step')) layout.observe(step);
   }
-  const woken = () => { then = 0; wake(); };
+  const woken = () => { if (document.hidden) buffer(false); then = 0; wake(); };
   const scrolled = () => { moved = performance.now(); startLayout(); wake(); };
   // (a mouse turns the picture a little, as if one leaned to that side to look)
   const pointed = event => {
@@ -400,6 +455,7 @@ export function startJourney(story) {
   function stop() {
     if (stopped) return;
     stopped = true;
+    clearTimeout(timeout);
     cancelAnimationFrame(running);
     for (const observer of [here, reading, layout]) observer.disconnect();
     document.removeEventListener('visibilitychange', woken);
