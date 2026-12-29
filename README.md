@@ -1,11 +1,8 @@
 # Institute for Network Stimulation (Netstim)
 
-> [!WARNING]
-> **Under construction.** This repository contains the upcoming Netstim website.
-> Visit **[www.netstim.org](https://www.netstim.org/)** for the official website of the Institute for Network Stimulation.
-> The [GitHub Pages preview](https://netstim.github.io/netstim-website/) is a work in progress and may contain incomplete or outdated information.
-
-The site is built with Hugo. GitHub Actions builds the preview from `main`.
+[www.netstim.org](https://www.netstim.org/) runs the Hugo site. GitHub Actions updates the
+[GitHub Pages preview](https://netstim.github.io/netstim-website/) and the password-protected
+Hetzner preview when `main` changes. Production releases are separate.
 
 Publications are synchronized from the [Netstim Zotero group](https://www.zotero.org/groups/5249585/netstim_publications)
 once a day. A changed bibliography triggers the normal checks and deployment of both previews;
@@ -51,15 +48,21 @@ node tests/test_csp_browser.mjs public
 
 ## Deployment package
 
-Build with the production defaults and package every file in `public/` including `.htaccess`, which Hugo
-generates (`layouts/home.htaccess`): security headers and a 301 for every old address. Production Apache 2.4
+Build with production defaults in an empty destination directory to avoid shipping stale files.
+Include the generated `.htaccess` for security headers, HTTPS, the canonical hostname and old redirects. Production Apache 2.4
 uses `mod_rewrite`, `mod_headers`, and directory indexes. The build keeps manuscript URLs absolute, so their
 separately hosted files need to stay reachable. On the GitHub Pages preview, forwarding pages stand in for
 the 301s.
 
 The Jobs contact form also needs PHP on the destination server. Copy the contents of `server/contact/`
-(including its dotfiles) to `public/contact/` before packaging a production build. The Hetzner workflow
-does this automatically; the GitHub Pages build links to that hosted form. See [form deployment and testing](server/README.md).
+(including its dotfiles) to `contact/` in that directory before packaging a production build. The Hetzner preview workflow
+copies these files automatically. GitHub Pages links to the production form. See [form deployment and testing](server/README.md).
+
+On Hetzner, the live site shares its hosting account with other sites. Back up the Netstim directory
+outside the web root and verify the backup before switching releases. Preserve `dev/`,
+`published_manuscripts/`, historical media in `wp-content/uploads/` and other files maintained
+outside Hugo. Avoid running `rsync --delete` against the live root. Verify the homepage and its assets,
+legacy addresses, the Jobs form, HTTPS redirects and the access controls on `/dev/` after the switch.
 
 ### Staging preview on Hetzner (`/dev`)
 
