@@ -7,7 +7,8 @@ For Hetzner, copy `server/contact/` including dotfiles into the build's `contact
 This replaces the previous mailer with a fixed response. The directory's `.user.ini`
 disables PHP parsing of submitted data and uploads. The generated root `.htaccess`
 also blocks the old URL before PHP runs, even if a deployment leaves old files in place.
-The preview workflow handles the copy for `/dev/`. GitHub Pages needs only the static build.
+**Site checks** handles the production copy. The preview workflow does the same for
+`/dev/`. GitHub Pages needs only the static build.
 
 Run `php -d disable_functions=mail tests/test_jobs_contact.php` for the offline check.
 After deployment, verify that `/jobs/` has no inquiry form and that an empty POST to

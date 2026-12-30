@@ -58,7 +58,7 @@ jobs:
           echo "publications_changed=$publications_changed" >> "$GITHUB_OUTPUT"
           echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if [ "$publications_changed" = true ]; then
-            echo 'Updated the bibliography; rebuilding both previews.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Updated the bibliography. Rebuilding the previews and checking the live release.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'The bibliography is unchanged; no deployment needed.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -71,6 +71,7 @@ jobs:
     uses: ./.github/workflows/checks.yml
     with:
       ref: ${{ needs.sync.outputs.ref }}
+    secrets: inherit
 
   publish-pages:
     needs: sync

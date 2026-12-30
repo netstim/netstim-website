@@ -1,12 +1,13 @@
 # Institute for Network Stimulation (Netstim)
 
-[www.netstim.org](https://www.netstim.org/) runs the Hugo site. GitHub Actions updates the
+On a push to `main`, **Site checks** publishes the production build to
+[www.netstim.org](https://www.netstim.org/) after all checks pass. The
 [GitHub Pages preview](https://netstim.github.io/netstim-website/) and the password-protected
-Hetzner preview when `main` changes. Production releases are separate.
+Hetzner preview update independently. Pull requests run the checks without publishing.
 
 Publications are synchronized from the [Netstim Zotero group](https://www.zotero.org/groups/5249585/netstim_publications)
-once a day. A changed bibliography triggers the normal checks and deployment of both previews;
-unchanged checks do not rebuild the site. See [publication sync and maintenance](scripts/publications/README.md).
+once a day. Only a changed bibliography triggers the normal checks and deployments.
+See [publication sync and maintenance](scripts/publications/README.md).
 
 ## Build and preview
 
@@ -34,6 +35,7 @@ python3 .github/scripts/check-site.py public
 python3 .github/scripts/check-site.py /tmp/netstim-preview https://netstim.github.io/netstim-website/
 python3 .github/scripts/check-design.py
 python3 .github/scripts/check-css-used.py public /tmp/netstim-preview
+python3 -m unittest discover -s tests -p 'test_publish.py'
 ```
 
 `check-site.py` also confirms that every address of the old WordPress site (`tests/old-routes.json`) still
@@ -46,7 +48,26 @@ node .github/scripts/check-interactions.mjs /tmp/netstim-preview https://netstim
 node tests/test_csp_browser.mjs public
 ```
 
-## Deployment package
+## Production on Hetzner
+
+Look for **Publish the checked production build to www.netstim.org** in **Site checks**.
+To retry, run **Site checks** on `main` with **Publish** selected. A run skips publication
+if a newer commit has reached `main`. The two preview workflows have their own results.
+
+[`deploy-live.sh`](.github/scripts/deploy-live.sh) uses the Hetzner host, port, user and
+SSH key below. It checks the server's pinned Ed25519 fingerprint, stages the build in
+`~/netstim-deploy/<run>-<attempt>/site` and verifies every checksum before installation.
+[`publish.py`](.github/scripts/publish.py) checks the existing site at
+`~/public_html/sites/netstim`, verifies a private hard-link snapshot and replaces changed files
+individually, assets before HTML. This relies on staging and production sharing a filesystem.
+Existing files outside the package stay in place. Retire old addresses explicitly with redirects.
+
+If installation or public checks fail, the release restores the affected files.
+The two most recent successful updates keep their rollback copies under
+`~/netstim-deploy/<run>-<attempt>/previous`. These snapshots protect against file replacement.
+Keep independent backups for disk loss or in-place edits.
+
+### Manual deployment package
 
 Build with production defaults in an empty destination directory to avoid shipping stale files.
 Include the generated `.htaccess` for security headers, HTTPS, the canonical hostname and old redirects. Production Apache 2.4
