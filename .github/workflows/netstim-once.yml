@@ -5,18 +5,21 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: netstim-verify-867b12d
+  group: netstim-production-867b12d
   cancel-in-progress: false
 jobs:
   release:
-    if: github.actor == 'andreashorn' && github.run_attempt == 1
-    runs-on: ubuntu-24.04-arm
+    if: github.actor == 'andreashorn' && github.run_attempt == 1 && github.event.before == '5d6018458a635091db7a9278b908c6e7198702b9'
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Confirm live Netstim files and backup location
+          fetch-depth: 0
+      - name: Build and verify the exact Netstim release
+        run: bash .github/release/build.sh
+      - name: Confirm production, back up and verify the entire site, then install the reviewed files
         shell: bash
         env:
           HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
