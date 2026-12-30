@@ -284,7 +284,12 @@ try {
           return fine ? [] : [[chapter.className, row.map(r => [r.left, r.top, r.right, r.bottom].map(Math.round))]];
         }));
         assert.deepEqual(misaligned, [], 'Name, words, picture, links: one order, one edge, no boxes');
-        assert.equal(await page.locator('.story-sheet__name').textContent(), 'The Spark');
+        const masthead = page.locator('.story-sheet__name');
+        assert.equal(await masthead.textContent(), 'The Adaptive Times');
+        assert(await masthead.evaluate(el => {
+          const box = el.getBoundingClientRect(), head = el.parentElement.getBoundingClientRect();
+          return box.height <= parseFloat(getComputedStyle(el).lineHeight) + 1 && box.left >= head.left && box.right <= head.right;
+        }), 'The masthead fits on one line within the newspaper');
         const coverList = page.locator('[data-story-covers]');
         await page.locator('[data-story-covers].is-animated').waitFor({state:'attached'});
         const coverHeight = await coverList.evaluate(list => list.offsetHeight);

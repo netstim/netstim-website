@@ -142,9 +142,9 @@ story:
     links:
     - {label: Lead-DBS, url: '@root@research/lead-dbs/'}
     - {label: Resources, url: '@root@resources/'}
-  # The newspaper uses a typeset masthead. Set logo: media/the-spark.svg for the lab's original mark.
+  # The masthead uses a subset of Chomsky. See scripts/story/README.md when changing the name.
   news:
-    masthead: The Spark
+    masthead: The Adaptive Times
   # The book's step: its words are `book` below; `editor` and `imprint` stand on the title page that the
   # cover opens to.
   book:

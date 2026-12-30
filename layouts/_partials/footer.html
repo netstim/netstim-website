@@ -9,9 +9,7 @@
       {{ range hugo.Data.nav.social }}<li><a href="{{ .url }}" rel="noopener">{{ .title }}</a></li>{{ end }}
       {{ range hugo.Data.nav.footer }}<li><a href="{{ partial "url.html" .url }}">{{ .title }}</a></li>{{ end }}
     </ul>
-    {{ if eq .Params.family "jobs" }}
-    <a class="footer-write" href="#contact-lab">Contact the lab</a>
-    {{ else }}
+    {{ if ne .Params.family "jobs" }}
     {{ with $c.email }}<a class="footer-write" href="mailto:{{ . }}">{{ . }}</a>{{ end }}
     {{ end }}
     <p class="footer-year">© {{ now.Year }}</p>

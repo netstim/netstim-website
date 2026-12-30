@@ -38,11 +38,9 @@ Recorded talks and audio episodes from third-party platforms (YouTube in privacy
 
 External links (such as journal publisher pages, Google Scholar, or Google Forms for the Stimu-Latte mailing list) lead to external websites whose operators are solely responsible for their data processing.
 
-## Contact by email or form
+## Contact by email
 
 If you contact us by email (for example regarding research inquiries or applications), the data you provide is processed solely to handle your request (Art. 6(1)(b) and (f) GDPR) and deleted once it is no longer required, unless statutory retention obligations apply.
-
-Messages submitted through the Jobs contact form, including any optional PDF CV, are forwarded to the lab by email for the same purpose. The form does not create an applicant database on this website. Short-lived, hashed technical identifiers are used to limit repeated submissions.
 
 ## Your rights
 

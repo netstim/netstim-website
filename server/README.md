@@ -1,23 +1,14 @@
-# Jobs contact form
+# Retired Jobs inquiry form
 
-The Jobs page posts to `contact/jobs.php` on the same origin. The recipient is fixed in the PHP handler
-and is never included in the rendered Jobs page or its JavaScript. Replies go to the validated applicant
-email. The server uses PHP's local mail transport with a fixed netstim.org sender.
+The Jobs page lists vacancies and links to external application portals. The former
+`contact/jobs.php` address returns HTTP 410 (Gone) for all requests.
 
-`deploy-dev.yml` copies `server/contact/` into the built site's `contact/` directory only for
-Hetzner, which executes PHP. A production deployment must also include this handler. Never copy PHP into
-GitHub Pages: Pages cannot execute it. Its build sets `HUGO_PARAMS_JOBSFORM=false`, replacing the form
-with a link to the form on Hetzner.
+For Hetzner, copy `server/contact/` including dotfiles into the build's `contact/` directory.
+This replaces the previous mailer with a fixed response. The directory's `.user.ini`
+disables PHP parsing of submitted data and uploads. The generated root `.htaccess`
+also blocks the old URL before PHP runs, even if a deployment leaves old files in place.
+The preview workflow handles the copy for `/dev/`. GitHub Pages needs only the static build.
 
-The per-directory `.user.ini` allows a 5 MB upload inside a 6 MB POST and suppresses public PHP errors.
-The accompanying `.htaccess` prevents direct downloads of that settings file.
-
-The handler validates required fields, consent, request origin and the optional PDF CV (5 MB maximum).
-It uses a honeypot and rate limits. Uploads are read from PHP's temporary upload directory and attached
-to the email without creating a stored applicant record. Only expiring hashed identifiers and counters
-are kept for abuse prevention, outside the document root. Messages and CVs are not written to application logs.
-
-Run the backend tests with `php tests/test_jobs_contact.php`; tests inject a fake mail transport and
-never send email. The `Deploy preview to Hetzner (/dev)` workflow has an optional `test_jobs_mail` input
-for a deliberate, single delivery test without rebuilding or redeploying the site. Leave it off for normal deployments. Success means the server
-accepted the test for delivery; inbox receipt still depends on the recipient mail system.
+Run `php -d disable_functions=mail tests/test_jobs_contact.php` for the offline check.
+After deployment, verify that `/jobs/` has no inquiry form and that an empty POST to
+`/contact/jobs.php` returns 410.

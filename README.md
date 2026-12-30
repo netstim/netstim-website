@@ -54,15 +54,15 @@ uses `mod_rewrite`, `mod_headers`, and directory indexes. The build keeps manusc
 separately hosted files need to stay reachable. On the GitHub Pages preview, forwarding pages stand in for
 the 301s.
 
-The Jobs contact form also needs PHP on the destination server. Copy the contents of `server/contact/`
-(including its dotfiles) to `contact/` in that directory before packaging a production build. The Hetzner preview workflow
-copies these files automatically. GitHub Pages links to the production form. See [form deployment and testing](server/README.md).
+The Jobs inquiry form is closed. Copy `server/contact/` (including dotfiles) to `contact/`
+in the production package to overwrite the previous mailer. The generated `.htaccess` also
+returns HTTP 410 for that URL. See [deployment and testing](server/README.md).
 
 On Hetzner, the live site shares its hosting account with other sites. Back up the Netstim directory
 outside the web root and verify the backup before switching releases. Preserve `dev/`,
 `published_manuscripts/`, historical media in `wp-content/uploads/` and other files maintained
 outside Hugo. Avoid running `rsync --delete` against the live root. Verify the homepage and its assets,
-legacy addresses, the Jobs form, HTTPS redirects and the access controls on `/dev/` after the switch.
+legacy addresses, HTTP 410 on `/contact/jobs.php`, HTTPS redirects and the access controls on `/dev/` after the switch.
 
 ### Staging preview on Hetzner (`/dev`)
 

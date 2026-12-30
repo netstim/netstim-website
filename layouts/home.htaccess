@@ -21,6 +21,8 @@ Require valid-user
 </IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # A production update can leave the previous Jobs mailer in place.
+  RewriteRule ^contact/jobs\.php(?:/|$) - [G,NC]
 {{- if not site.Params.preview }}
   RewriteRule ^\.well-known/acme-challenge/ - [END]
   RewriteRule ^(?:\.ssh(?:/|$)|wp-content/logs(?:/|$)|wp-content/updraft(?:/|$)|wp-content/cache/view_[^/]*\.php$|release/access\.log$) - [F,NC]

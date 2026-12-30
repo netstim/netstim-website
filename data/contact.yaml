@@ -1,4 +1,4 @@
-# How to reach the institute: shown in the footer of every page and on the Jobs page.
+# How to reach the institute: shown in the footer except on the Jobs page.
 # Matches the previous netstim.org setup: no postal street address in the footer (Andreas Horn's
 # responsible-party address lives on /imprint/ and /privacy/), and mail@andreas-horn.de for contact.
 name: Institute for Network Stimulation

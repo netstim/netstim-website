@@ -24,11 +24,19 @@ script that writes the tracts as data, and do not render further views of them f
 | The podcast's logo | `story-podcast-logo.svg` | `trace_logo.py` | the podcast's own logo file (a PNG from stimulatingbrains.org) |
 | The podcast's guests | `podcast/NN-name.jpg` | by hand | each episode's picture on stimulatingbrains.org, cut to a square of 360px around the face (`NN`: the episode's number) |
 | What the podcast player plays and shows | `podcast/NN-name.json`, beside each portrait (65 to 160 kB) | `podcast_episodes.py` | each guest's episode page on stimulatingbrains.org (`episode` in `content/_index.md`): the title, the episode's id at Spotify and the transcript with the start of every sentence |
-| The newspaper's masthead, "The Spark", as the lab has it (not used now: the page sets it in type) | `the-spark.svg` | `trace_spark.py` | the lab's own lettering (`thespark_logo.png`, black on a clear ground) |
+| The newspaper's masthead, "The Adaptive Times" | `static/fonts/chomsky-masthead.woff2` | FontTools | [Chomsky 2.3](https://github.com/ctrlcctrlv/chomsky) by Fredrick Brennan, licensed under the SIL OFL |
+| The lab's former masthead (archived) | `the-spark.svg` | `trace_spark.py` | the lab's own lettering (`thespark_logo.png`, black on a clear ground) |
 | The journal club's logo, in parts | `story-latte-cup.svg`, `story-latte-name.svg` | `trace_latte.py` | the club's logo as it stands on its page (`5d84ece1bc6e-Stimulate_logo-2-1500x430.png` in `assets/media/`) |
 | The letters of the question's handwritten line | `data/story_script.json` | `script_letters.py` | the single-line font "Hershey Script 1-stroke" (an SVG font of the Inkscape extensions) |
 
 ## The commands
+
+When renaming the newspaper, use the new name from `content/_index.md` to subset
+`dist/Chomsky.otf` with FontTools and Brotli. Check the fit on phones and desktops.
+
+```sh
+python3 -m fontTools.subset Chomsky.otf --text="The Adaptive Times" --flavor=woff2 --name-IDs='*' --output-file=static/fonts/chomsky-masthead.woff2
+```
 
 ```sh
 # the pictures of the symptom circuits (Python 3 with numpy, scipy and Pillow; about a minute).
