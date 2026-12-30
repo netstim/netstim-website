@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to www.netstim.org after checks (main only)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -19,6 +24,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    concurrency:
+      group: netstim-site-${{ github.ref }}
+      cancel-in-progress: false
     env:
       HUGO_VERSION: 0.169.0
       PREVIEW_URL: https://netstim.github.io/netstim-website/
@@ -29,6 +37,8 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
       - name: Test the Zotero importer
         run: python3 -m unittest discover -s tests -p 'test_zotero_sync.py'
+      - name: Test production deployment and rollback
+        run: python3 -m unittest discover -s tests -p 'test_publish.py'
       - name: Check that the old Jobs endpoint rejects submissions
         run: |
           php -l server/contact/jobs.php
@@ -74,3 +84,15 @@ jobs:
           name: browser-evidence
           path: ${{ runner.temp }}/netstim-evidence
           if-no-files-found: ignore
+      - name: Publish the checked production build to www.netstim.org
+        if: >-
+          success() && github.repository == 'netstim/netstim-website' &&
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+          (github.event_name == 'push' || inputs.publish || inputs.ref)
+        timeout-minutes: 20
+        env:
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USER: ${{ secrets.HETZNER_USER }}
+          HETZNER_PORT: ${{ secrets.HETZNER_PORT }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: bash .github/scripts/deploy-live.sh

@@ -17,7 +17,8 @@ A changed bibliography is committed by the GitHub Actions bot. The sync then cal
 **Preview on GitHub Pages**, and **Deploy preview to Hetzner (/dev)** workflows with that commit. These
 explicit calls matter because a push made with `GITHUB_TOKEN` does not trigger other push workflows.
 Only a changed bibliography deploys; a version update without a bibliography change just updates the state.
-The current destinations are the GitHub Pages preview and `www.netstim.org/dev/`, as with other site edits.
+**Site checks** publishes the checked commit to `www.netstim.org` if it is still the tip of `main`.
+The other two workflows refresh the GitHub Pages preview and `www.netstim.org/dev/`.
 
 The group is publicly readable, so no Zotero API key is needed. If access later becomes private, add a
 read-only group key as the repository Actions secret **ZOTERO_API_KEY**. The importer sends it only in an

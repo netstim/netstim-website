@@ -7,19 +7,21 @@ and grants it access to `netstim/netstim-website`. Follow the [Pages CMS quick s
 
 Open Pages CMS, sign in with GitHub, and choose the site's repository and `main` branch. Pick a
 section in the sidebar, fill in the form, and use the image picker to upload or choose photos.
-To publish a news post, choose **News posts** and add a new entry. Saving triggers the usual site preview build.
+To publish a news post, choose **News posts** and add a new entry. Saving to `main` starts the site checks.
 
 ## Editing files directly
 
 Most changes are a few lines in one file under `data/` or `content/`. Run `hugo server` and open
-http://localhost:1313 to see a change before you push it. A push to `main` rebuilds the preview.
+http://localhost:1313 to see a change before you push it. A push to `main` updates www.netstim.org
+once **Site checks** passes. Check the last step of that workflow for the live result.
+The previews build separately.
 
 ## Common tasks
 
 | I want to… | Edit |
 | --- | --- |
 | post news | `hugo new content posts/my-news.md`, write Markdown, set `date`; the address is `/<slug>/` |
-| add or correct a paper | the [Netstim Publications Zotero group](https://www.zotero.org/groups/5249585/netstim_publications). GitHub checks it once a day and rebuilds the previews when the bibliography changes; allow extra time for the scheduled job and deployment. `data/publications.yaml` is generated, so edits there will be overwritten. See [the sync instructions](../scripts/publications/README.md) |
+| add or correct a paper | the [Netstim Publications Zotero group](https://www.zotero.org/groups/5249585/netstim_publications). GitHub checks it once a day and publishes a changed bibliography after site checks pass. Allow extra time for the scheduled job and deployment. `data/publications.yaml` is generated, so edits there will be overwritten. See [the sync instructions](../scripts/publications/README.md) |
 | choose the selected papers at the top of Publications | `data/selected_papers.yaml`: the paper's `key` and an `image` from that paper, in the order shown (a row each; six to nine read well); `whole: true` shows a journal cover uncropped, and an entry without an `image` is not shown |
 | give a paper its topics (the topic select on Publications) | a line `KEY: [dbs, connectomes]` in `data/publication_topics.yaml`, with the paper's `key` from `data/publications.yaml`; the topics are listed at the top of that file, and a paper without a line shows only under “All topics” |
 | add a journal cover | an entry at the top of `data/covers.yaml` (image in `assets/media/`); Home shows them in the scrolling strip (the story: in two rows that drift, on a phone the first 14), Publications as the small wall beside its title (two rows, for 13 to 26 covers). `article` names the paper the cover belongs to: its `title`, `authors` as they should be printed (for a long list the first three, "…" and the last), `year` and `url` (the DOI link). With it, the cover under the pointer shows a box with the article and a link to it, and the image viewer prints the same under the cover; a cover without `article` shows neither |
