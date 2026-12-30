@@ -1,0 +1,28 @@
+name: Netstim one-time release
+on:
+  push:
+    branches: [codex/netstim-production-867b12d]
+permissions:
+  contents: read
+concurrency:
+  group: netstim-hetzner-dev
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.actor == 'andreashorn' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Confirm live Netstim files and backup location
+        shell: bash
+        env:
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USER: ${{ secrets.HETZNER_USER }}
+          HETZNER_PORT: ${{ secrets.HETZNER_PORT }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HETZNER_DEV_PATH: ${{ secrets.HETZNER_DEV_PATH }}
+          HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+        run: bash .github/release/run.sh
